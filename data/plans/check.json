@@ -346,13 +346,8 @@
     },
     {
       "age_days": 39,
-      "dead_sources": [
-        "https://www.codebuddy.ai/docs/ide/Account/pricing",
-        "https://www.codebuddy.ai/docs/ide/Account/credits"
-      ],
-      "flags": [
-        "2 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "codebuddy-intl-pro",
       "verified": "2026-10-20"
     },
@@ -953,11 +948,10 @@
       "age_days": 39,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
-        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-max-china",
       "verified": "2026-10-20"
@@ -966,11 +960,10 @@
       "age_days": 39,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
-        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-max-global",
       "verified": "2026-10-20"
@@ -979,11 +972,10 @@
       "age_days": 39,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
-        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-mini-china",
       "verified": "2026-10-20"
@@ -992,11 +984,10 @@
       "age_days": 39,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
-        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-mini-global",
       "verified": "2026-10-20"
@@ -1005,11 +996,10 @@
       "age_days": 39,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
-        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-pro-china",
       "verified": "2026-10-20"
@@ -1018,11 +1008,10 @@
       "age_days": 39,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
-        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-pro-global",
       "verified": "2026-10-20"
@@ -1031,11 +1020,10 @@
       "age_days": 39,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
-        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-starter-china",
       "verified": "2026-10-20"
@@ -1044,11 +1032,10 @@
       "age_days": 39,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
-        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-starter-global",
       "verified": "2026-10-20"
@@ -1569,11 +1556,10 @@
     {
       "age_days": 39,
       "dead_sources": [
-        "https://www.trae.cn/pricing",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "trae-cn-lite",
       "verified": "2026-10-20"
@@ -1581,11 +1567,10 @@
     {
       "age_days": 39,
       "dead_sources": [
-        "https://www.trae.cn/pricing",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "trae-cn-pro",
       "verified": "2026-10-20"
@@ -1593,11 +1578,10 @@
     {
       "age_days": 39,
       "dead_sources": [
-        "https://www.trae.cn/pricing",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "trae-cn-pro-plus",
       "verified": "2026-10-20"
@@ -1605,11 +1589,10 @@
     {
       "age_days": 39,
       "dead_sources": [
-        "https://www.trae.cn/pricing",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "trae-cn-ultra",
       "verified": "2026-10-20"
@@ -1835,7 +1818,7 @@
   ],
   "sources": {
     "total": 198,
-    "unreachable": 17
+    "unreachable": 13
   },
   "stale_after_days": 90
 }
