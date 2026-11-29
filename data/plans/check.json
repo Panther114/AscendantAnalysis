@@ -149,9 +149,7 @@
     },
     {
       "age_days": 40,
-      "dead_sources": [
-        "https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026"
-      ],
+      "dead_sources": [],
       "devforth": {
         "baseline": 60.9,
         "class": "All",
@@ -168,9 +166,7 @@
         "price_usd": 20,
         "updated": "2026-09-17T10:03:43.286Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "flags": [],
       "id": "anthropic-claude-pro",
       "verified": "2026-10-20"
     },
@@ -957,10 +953,11 @@
       "age_days": 40,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
+        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-max-china",
       "verified": "2026-10-20"
@@ -969,10 +966,11 @@
       "age_days": 40,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
+        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-max-global",
       "verified": "2026-10-20"
@@ -981,10 +979,11 @@
       "age_days": 40,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
+        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-mini-china",
       "verified": "2026-10-20"
@@ -993,10 +992,11 @@
       "age_days": 40,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
+        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-mini-global",
       "verified": "2026-10-20"
@@ -1005,10 +1005,11 @@
       "age_days": 40,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
+        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-pro-china",
       "verified": "2026-10-20"
@@ -1017,10 +1018,11 @@
       "age_days": 40,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
+        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-pro-global",
       "verified": "2026-10-20"
@@ -1029,10 +1031,11 @@
       "age_days": 40,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
+        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-starter-china",
       "verified": "2026-10-20"
@@ -1041,10 +1044,11 @@
       "age_days": 40,
       "dead_sources": [
         "https://www.yiboot.com/article/ai-tools/from-patching-code-to-running-entire-projects-what-makes-kuaishou-kat-coder-pro-v2-5-stand-out.html",
+        "https://github.com/AIddlx/coding-plans/blob/main/%E5%BF%AB%E6%89%8BKwaiKAT_Coding_Plan_%E8%AE%B0%E5%BD%95.md",
         "https://vercel.com/ai-gateway/models/kat-coder-pro-v2.5"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "kwaikat-coding-plan-starter-global",
       "verified": "2026-10-20"
@@ -1264,9 +1268,7 @@
     },
     {
       "age_days": 40,
-      "dead_sources": [
-        "https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026"
-      ],
+      "dead_sources": [],
       "devforth": {
         "baseline": 15.2,
         "class": "All",
@@ -1283,17 +1285,13 @@
         "price_usd": 20,
         "updated": "2026-09-17T10:35:47.298Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "flags": [],
       "id": "openai-chatgpt-plus",
       "verified": "2026-10-20"
     },
     {
       "age_days": 40,
-      "dead_sources": [
-        "https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026"
-      ],
+      "dead_sources": [],
       "devforth": {
         "baseline": 15.2,
         "class": "All",
@@ -1310,17 +1308,13 @@
         "price_usd": 100,
         "updated": "2026-09-17T10:35:50.128Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "flags": [],
       "id": "openai-chatgpt-pro-100",
       "verified": "2026-10-20"
     },
     {
       "age_days": 40,
-      "dead_sources": [
-        "https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026"
-      ],
+      "dead_sources": [],
       "devforth": {
         "baseline": 55.7,
         "class": "All",
@@ -1337,20 +1331,14 @@
         "price_usd": 200,
         "updated": "2026-09-17T10:03:43.286Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "flags": [],
       "id": "openai-chatgpt-pro-200",
       "verified": "2026-10-20"
     },
     {
       "age_days": 40,
-      "dead_sources": [
-        "https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "openai-chatgpt-pro-500",
       "verified": "2026-10-20"
     },
