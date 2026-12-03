@@ -145,7 +145,10 @@ export default function MethodologyPage() {
           <p>
             Scoring is a pure function of (snapshot, configuration): pure-Python arithmetic, stable tie-breaks by id, 6-decimal rounding at stage
             boundaries, and no wall-clock time. CI rebuilds the export three times, twice with shuffled input order, and refuses to deploy unless the
-            hashes match. History is <em>reconstructed</em> by replaying every day with only the models released by then.
+            hashes match. Each day is scored with only the models released by then. Days from the first recorded snapshot onward are scored
+            from that day&apos;s own snapshot and kept in an append-only ledger, so a past rank never moves when Artificial Analysis re-measures
+            prices, speeds or cost per task; the ledger is restated only when the methodology version or the Intelligence Index major version
+            changes. Days before the first recorded snapshot are <em>reconstructed</em> from it.
           </p>
         </Section>
 

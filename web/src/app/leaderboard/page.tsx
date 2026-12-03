@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { IndexExplorer } from "@/components/charts/IndexExplorer";
 import { LeaderboardTable } from "@/components/LeaderboardTable";
 import { BandBadge, Card, Delta, LabLink, LabLogo, MoreLink, PageHeader } from "@/components/ui";
+import { UnrankedLabs } from "@/components/UnrankedLabs";
 import { ViewSwitch } from "@/components/ViewSwitch";
-import { field, labName, leaderboard, meta } from "@/lib/data";
+import { field, labName, leaderboard, meta, unrankedLabs } from "@/lib/data";
 import { EXPLORER_METRICS, explorerRows } from "@/lib/explorer";
 import { fmtDate, fmtHealth, TIER_LABEL } from "@/lib/format";
 import type { Tier } from "@/lib/types";
@@ -81,6 +82,15 @@ export default function LeaderboardPage() {
           ))}
         </div>
       </div>
+
+      <Card
+        className="mt-4"
+        title={`${unrankedLabs().length} labs not currently ranked`}
+        keyColor="blue"
+        subtitle="Tracked by the index, but without a model released in the last 365 days or without a published price"
+      >
+        <UnrankedLabs />
+      </Card>
     </div>
   );
 }

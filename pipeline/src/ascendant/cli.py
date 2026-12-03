@@ -7,9 +7,10 @@ import random
 import sys
 from pathlib import Path
 
-from ascendant import config, export, normalize
+from ascendant import config, export, normalize, replay
+from ascendant import ledger as ledger_mod
 from ascendant.ingest import plans_check, snapshot
-from ascendant.paths import SNAPSHOTS, WEB_DATA
+from ascendant.paths import LEDGER, SNAPSHOTS, WEB_DATA
 from ascendant.scoring import Engine
 
 
@@ -48,18 +49,73 @@ def cmd_score(args: argparse.Namespace) -> None:
 
 def cmd_export(args: argparse.Namespace) -> None:
     manifest, u, cfg, raw = _universe(args.snapshot)
-    files = export.build(u, cfg, manifest, with_sensitivity=not args.fast, raw=raw)
+    stored = ledger_mod.load(LEDGER)
+    built = export.build(u, cfg, manifest, with_sensitivity=not args.fast, raw=raw, ledger=stored)
     out = Path(args.out) if args.out else WEB_DATA
-    export.write(files, out)
-    h = json.loads(files["manifest.json"])["hash"]
-    print(f"exported {len(files)} files to {out}  hash {h}")
+    export.write(built.files, out)
+    h = json.loads(built.files["manifest.json"])["hash"]
+    print(f"exported {len(built.files)} files to {out}  hash {h}")
+    _save_ledger(built.ledger, stored, u.snapshot_date, args)
+
+
+def _save_ledger(new: ledger_mod.Ledger, stored: ledger_mod.Ledger | None,
+                 snap: dt.date, args: argparse.Namespace) -> None:
+    """Persists the ledger, unless this run must not move it.
+
+    An export to another directory, or of a snapshot older than the ledger's last day, would
+    otherwise overwrite closed days (or the live day) with older data.
+    """
+    if args.out:
+        return
+    last = stored.last_day() if stored and (stored.methodology, stored.index_version) == (
+        new.methodology, new.index_version) else None
+    if last is not None and snap.isoformat() < last:
+        print(f"ledger left as is: snapshot {snap} is older than its last day {last}")
+        return
+    if stored is not None and (stored.methodology, stored.index_version) != (
+            new.methodology, new.index_version):
+        print(f"ledger restated: methodology {stored.methodology} / index v{stored.index_version}"
+              f" -> {new.methodology} / v{new.index_version}")
+    ledger_mod.write(new, LEDGER)
+    print(f"ledger: {len(new.days)} days, last {new.last_day()}")
+
+
+def cmd_ledger_rebuild(args: argparse.Namespace) -> int:
+    """Rebuilds the ledger from every stored snapshot, oldest first.
+
+    Each snapshot closes the days before it with what it knew and scores the days no earlier
+    snapshot held: the same fold the daily run performs. Snapshots on another Intelligence
+    Index version are skipped. This restates the ledger; use it after a methodology change.
+    """
+    cfg = config.load()
+    legacy = snapshot.legacy_api(cfg)
+    led = None
+    used = 0
+    for d in sorted(p for p in SNAPSHOTS.iterdir() if (p / "manifest.json").exists()):
+        manifest, api, board = snapshot.load(d)
+        try:
+            u = normalize.build(manifest, api, board, cfg, legacy)
+        except ValueError as e:
+            print(f"skip {d.name}: {e}")
+            continue
+        series = replay.run(Engine(u, cfg), ledger_mod.usable(led, cfg.version, u.index_version))
+        led = series.ledger
+        used += 1
+    if led is None:
+        print("no usable snapshot")
+        return 1
+    ledger_mod.write(led, LEDGER)
+    print(f"ledger rebuilt from {used} snapshots: {len(led.days)} days, last {led.last_day()}")
+    return 0
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
     hashes = []
+    stored = ledger_mod.load(LEDGER)  # read-only here: the same input for all three builds
     for seed in (None, 1, 2):
         manifest, u, cfg, raw = _universe(args.snapshot, seed)
-        files = export.build(u, cfg, manifest, with_sensitivity=False, raw=raw)
+        files = export.build(u, cfg, manifest, with_sensitivity=False, raw=raw,
+                             ledger=stored).files
         hashes.append(json.loads(files["manifest.json"])["hash"])
     ok = len(set(hashes)) == 1
     print(("OK" if ok else "FAIL") + f": export hashes {hashes}")
@@ -98,6 +154,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--out", help=f"output directory (default: {WEB_DATA})")
     s.add_argument("--fast", action="store_true", help="skip sensitivity analysis")
     s.set_defaults(fn=cmd_export)
+
+    s = sub.add_parser("ledger-rebuild", help="rebuild the daily history ledger from all snapshots")
+    s.set_defaults(fn=cmd_ledger_rebuild)
 
     s = sub.add_parser("verify", help="determinism gate: identical output under shuffled input")
     s.add_argument("--snapshot")

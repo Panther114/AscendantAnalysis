@@ -40,6 +40,13 @@ export function ratio(x: number | null | undefined): string {
   return `${r.toFixed(r >= 10 ? 0 : 1)}×`;
 }
 
+/** Plain statement of why a lab is not ranked. */
+export function scopeReasonText(reason: string | null, windowDays: number): string {
+  if (reason === "inactive") return `No model released in the last ${windowDays} days`;
+  if (reason === "unpriced") return "Current models have no published price";
+  return "No scored release";
+}
+
 export const TIER_LABEL = { frontier: "Frontier", mid: "Mid", small: "Small" } as const;
 
 export const AXIS_LABEL = {

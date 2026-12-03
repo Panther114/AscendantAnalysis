@@ -92,6 +92,7 @@ uv run ascendant score         # print today's table
 uv run ascendant verify        # determinism gate (shuffled inputs → identical hashes)
 uv run ascendant plans-check   # audit coding-plan data (network; never edits it)
 uv run ascendant export        # writes web/public/data/*.json
+uv run ascendant ledger-rebuild # regenerate data/history/ledger.json from all snapshots
 uv run pytest
 ```
 
@@ -134,6 +135,17 @@ data commit counts as activity, so this only matters if the API fetch keeps fail
 
 Fetching needs `AA_API_KEY` locally (env var or a git-ignored `.env`). The push triggers the
 workflow, which redeploys the site.
+
+## History ledger
+
+Each day's result is scored once, from that day's snapshot, and written to `data/history/ledger.json`
+(one line per day). A day strictly before the latest snapshot is never rescored, so a past rank
+cannot move when Artificial Analysis re-measures prices, speeds or cost per task (which it does
+continuously). Days with no stored result (before the first snapshot, or a skipped run) are
+reconstructed from the current snapshot and marked as such in `history.json` (`recorded`). The ledger
+is restated, in full, only when `methodology.version` or the Intelligence Index major version changes.
+`uv run ascendant ledger-rebuild` regenerates it from every stored snapshot, oldest first (the same
+fold the daily run performs); run it after a methodology bump.
 
 ## Determinism
 

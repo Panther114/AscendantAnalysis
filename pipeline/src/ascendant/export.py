@@ -11,13 +11,17 @@ import dataclasses
 import hashlib
 import json
 import math
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ascendant import ledger as ledger_mod
 from ascendant import plans, stats
 from ascendant.config import Config
 from ascendant.field import TIERS
+from ascendant.ledger import Ledger
 from ascendant.normalize import Universe
+from ascendant.replay import Series
 from ascendant.replay import run as run_replay
 from ascendant.scoring import Engine, LabScore
 
@@ -115,22 +119,40 @@ def _field_payload(engine: Engine, date) -> dict:
     }
 
 
-def _history_payload(series) -> dict:
-    dates = [d.isoformat() for d, _ in series]
+def _history_payload(series: Series) -> dict:
+    """Per-lab daily series. `recorded[i]` is 1 when day i was scored from that day's own
+    snapshot (frozen since), 0 when it was reconstructed from a later snapshot."""
+    dates = [d.isoformat() for d, _ in series.days]
     labs: dict[str, dict[str, list]] = {}
-    for i, (_, scores) in enumerate(series):
-        for s in scores:
-            row = labs.setdefault(s.lab, {k: [None] * len(dates) for k in
+    for i, (_, rows) in enumerate(series.days):
+        for r in rows:
+            row = labs.setdefault(r.lab, {k: [None] * len(dates) for k in
                                           ("health", "leadership", "lineup", "momentum",
                                            "freshness", "rank")})
-            row["health"][i] = s.health
-            row["leadership"][i] = s.leadership
-            row["lineup"][i] = s.lineup
-            row["momentum"][i] = s.momentum
-            row["freshness"][i] = s.freshness_multiplier
-        for rank, s in enumerate(scores, 1):
-            labs[s.lab]["rank"][i] = rank
-    return {"dates": dates, "labs": labs}
+            row["health"][i] = r.health
+            row["leadership"][i] = r.leadership
+            row["lineup"][i] = r.lineup
+            row["momentum"][i] = r.momentum
+            row["freshness"][i] = r.freshness_multiplier
+            row["rank"][i] = r.rank
+    return {"dates": dates, "recorded": [int(x) for x in series.recorded], "labs": labs}
+
+
+def _lab_status(engine: Engine, series: Series, lab: str, today) -> dict:
+    """Whether a lab is ranked today and, when not, why, plus its latest release and the span it
+    was ranked, so a lab that dropped off the board stays findable on the site."""
+    rs = [r for r in engine.by_lab.get(lab, []) if r.date <= today]
+    latest = rs[-1] if rs else None  # by_lab is in (date, slug) order
+    ranks = [(d.isoformat(), r.rank) for d, rows in series.days for r in rows if r.lab == lab]
+    return {
+        "ranked": engine.in_scope(lab, today),
+        "reason": engine.scope_reason(lab, today),
+        "latest_release": None if latest is None else {
+            "name": latest.name, "date": latest.date.isoformat(), "slug": latest.slug},
+        "releases": len(rs),
+        "last_ranked": ranks[-1][0] if ranks else None,
+        "peak_rank": min((x for _, x in ranks), default=None),
+    }
 
 
 def _release_index(engine: Engine) -> dict:
@@ -198,7 +220,7 @@ def sensitivity(u: Universe, cfg: Config, top_n: int = 15) -> dict:
     }
 
 
-def perception_diff(scores: list[LabScore], series, cfg: Config) -> list[dict]:
+def perception_diff(scores: list[LabScore], series: Series, cfg: Config) -> list[dict]:
     by = {s.lab: s for s in scores}
     hist = _history_payload(series)
     out = []
@@ -229,21 +251,33 @@ def perception_diff(scores: list[LabScore], series, cfg: Config) -> list[dict]:
     return out
 
 
+@dataclass
+class Export:
+    files: dict[str, bytes]  # site data, keyed by file name
+    ledger: Ledger  # the history ledger after this run; the caller decides whether to persist it
+
+
 def build(u: Universe, cfg: Config, manifest: dict, with_sensitivity: bool = True,
-          raw: tuple[dict, dict] | None = None) -> dict[str, bytes]:
+          raw: tuple[dict, dict] | None = None, ledger: Ledger | None = None) -> Export:
+    """Scores the universe and renders the site files.
+
+    `ledger` is the stored daily history (None when there is none). It is continued when it was
+    written under the same methodology and Intelligence Index version and restated otherwise.
+    """
     engine = Engine(u, cfg)
-    series = run_replay(engine)
+    series = run_replay(engine, ledger_mod.usable(ledger, cfg.version, u.index_version))
     today = u.snapshot_date
-    scores = series[-1][1]
-    prev = series[-2][1] if len(series) > 1 else []
-    prev_by = {s.lab: (i, s.health) for i, s in enumerate(prev, 1)}
+    scores = series.today
+    prev = series.days[-2][1] if len(series.days) > 1 else []
+    prev_by = {r.lab: (r.rank, r.health) for r in prev}
     order = cfg.labs.get("palette_order") or []
     labs_meta = {
         lab: {"name": u.labs[lab].name, "aa_color": u.labs[lab].color, "logo": u.labs[lab].logo,
-              "slot": order.index(lab) + 1 if lab in order else None}
-        for lab in sorted({s.lab for _, sc in series for s in sc} | set(engine.by_lab))
+              "slot": order.index(lab) + 1 if lab in order else None,
+              **_lab_status(engine, series, lab, today)}
+        for lab in sorted({r.lab for _, rows in series.days for r in rows} | set(engine.by_lab))
     }
-    prev_scores = {s.lab: s for s in prev}
+    prev_rows = {r.lab: r for r in prev}
     board = []
     for i, s in enumerate(scores, 1):
         p = prev_by.get(s.lab)
@@ -251,7 +285,7 @@ def build(u: Universe, cfg: Config, manifest: dict, with_sensitivity: bool = Tru
         d["rank"] = i
         d["prev_rank"] = p[0] if p else None
         d["prev_health"] = p[1] if p else None
-        ps = prev_scores.get(s.lab)
+        ps = prev_rows.get(s.lab)
         d["prev"] = None if ps is None else {
             "core": ps.core, "leadership": ps.leadership, "lineup": ps.lineup,
             "momentum": ps.momentum, "freshness_multiplier": ps.freshness_multiplier,
@@ -292,7 +326,7 @@ def build(u: Universe, cfg: Config, manifest: dict, with_sensitivity: bool = Tru
         "snapshot_hash": manifest["hash"],
         "methodology": cfg.version,
     })
-    return out
+    return Export(out, series.ledger)
 
 
 def write(files: dict[str, bytes], out_dir: Path) -> None:

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ColumnChart } from "@/components/charts/ColumnChart";
 import { MetricHistory } from "@/components/charts/MetricHistory";
 import { Card, InfoNote, PageHeader } from "@/components/ui";
-import { history, labName, labs, leaderboard, meta, rankedLabs, releases } from "@/lib/data";
+import { history, labName, labs, leaderboard, meta, rankedLabs, releases, unrankedLabs } from "@/lib/data";
 import { fmtDate } from "@/lib/format";
 import { leaderSpans, raceEvents, SURGE_POINTS } from "@/lib/race";
 
@@ -11,10 +11,14 @@ export const metadata: Metadata = { title: "Trends" };
 
 export default function TrendsPage() {
   const ranked = rankedLabs();
+  // Labs that were ranked earlier in the history but have since dropped off stay selectable, after the ranked ones.
+  const former = unrankedLabs().filter(({ lab, meta: m }) => m.last_ranked && history.labs[lab]).map(({ lab }) => lab);
+  const shown = [...ranked, ...former];
   const leaders = leaderSpans(history, labName);
   const runnersUp = [leaderSpans(history, labName, 1), leaderSpans(history, labName, 2)];
   const events = raceEvents(history, releases, labName);
   const n = history.dates.length;
+  const firstRecorded = history.dates[Math.max(0, history.recorded.indexOf(1))];
   const idx13 = Math.max(0, n - 92);
   const changes = leaderboard
     .map((s) => {
@@ -29,19 +33,20 @@ export default function TrendsPage() {
   return (
     <div className="rise">
       <PageHeader eyebrow="Lab Index · Trends" title="Health over time">
-        Every day is rescored using only the models released by then. History is reconstructed from today&apos;s snapshot, so
-        all days share one Intelligence Index version (v{meta.index_version}) and current prices. Models Artificial Analysis has not
-        rescored on that version carry a flagged estimate mapped from their previous-version score.
+        Every day is scored using only the models released by then, on one Intelligence Index version (v{meta.index_version}).
+        From {fmtDate(firstRecorded)} each day is scored from that day&apos;s own snapshot and then frozen: it does not change when
+        Artificial Analysis later re-measures prices, speeds or cost per task. Earlier days are reconstructed from the {fmtDate(firstRecorded)} snapshot.
+        Models Artificial Analysis has not rescored on that version carry a flagged estimate mapped from their previous-version score.
       </PageHeader>
 
-      <Card title="Daily replay" keyColor="blue" subtitle={`All ${ranked.length} ranked labs · your selection is kept when you switch metric`}>
+      <Card title="Daily replay" keyColor="blue" subtitle={`${ranked.length} ranked labs and ${former.length} formerly ranked · your selection is kept when you switch metric`}>
         <MetricHistory
           dates={history.dates}
           initial={ranked.slice(0, 5)}
           leaders={leaders}
           runnersUp={runnersUp}
           events={events}
-          labs={ranked.map((lab) => ({
+          labs={shown.map((lab) => ({
             lab,
             name: labs[lab].name,
             metrics: {
@@ -61,8 +66,9 @@ export default function TrendsPage() {
           <span>· hover a release for details · the bands above show the #1, #2 and #3 labs each day</span>
         </p>
         <InfoNote>
-          Replay starts {fmtDate(history.dates[0])}. Before that, many now-deprecated models lack prices and speeds in the source
-          data, which would make tiers and cost leads unreliable. Gaps mean the lab wasn&apos;t ranked that day.
+          History starts {fmtDate(history.dates[0])}. Before that, many now-deprecated models lack prices and speeds in the source
+          data, which would make tiers and cost leads unreliable. Gaps mean the lab wasn&apos;t ranked that day. A day is restated only
+          when the methodology or the Intelligence Index major version changes.
         </InfoNote>
       </Card>
 

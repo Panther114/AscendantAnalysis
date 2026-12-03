@@ -151,3 +151,17 @@ def test_two_entrant_tier_is_graded_not_binary(cfg):
     e = Engine(universe([a, b], TODAY), cfg)
     slots = e.tier_scores(e.field(TODAY), "frontier")
     assert 0.3 < slots["b"].score < 0.5 < slots["a"].score < 0.7
+
+
+def test_scope_reason_explains_why_a_lab_is_not_ranked(cfg):
+    fresh = release("fresh", "a", D(2026, 8, 1), "A", [(30, 2)], 2)
+    stale = release("stale", "b", D(2025, 6, 1), "B", [(30, 2)], 2)
+    unpriced = release("unpriced", "c", D(2026, 8, 1), "C", [(30, None)], None)
+    e = Engine(universe([fresh, stale, unpriced], TODAY), cfg)
+    assert e.scope_reason("a", TODAY) is None
+    assert e.scope_reason("b", TODAY) == "inactive"
+    assert e.scope_reason("c", TODAY) == "unpriced"
+    assert e.scope_reason("nobody", TODAY) == "no_release"
+    assert {lab for lab in "abc" if e.in_scope(lab, TODAY)} == {"a"}
+    # the same lab was ranked while its release was still inside the window
+    assert e.scope_reason("b", D(2026, 1, 1)) is None

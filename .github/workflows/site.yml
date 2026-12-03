@@ -80,7 +80,7 @@ jobs:
       - name: Commit data
         if: env.FETCH == 'true'
         run: |
-          git add data/snapshots data/plans web/public/data
+          git add data/snapshots data/plans data/history web/public/data
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0

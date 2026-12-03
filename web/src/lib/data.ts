@@ -64,6 +64,19 @@ export function rankedLabs(): string[] {
 }
 
 
+/** Labs with no rank today, most recently ranked first, then by latest release. */
+export function unrankedLabs(): { lab: string; meta: LabMeta }[] {
+  return Object.entries(labs)
+    .filter(([, m]) => !m.ranked)
+    .map(([lab, meta]) => ({ lab, meta }))
+    .sort(
+      (a, b) =>
+        (b.meta.last_ranked ?? "").localeCompare(a.meta.last_ranked ?? "") ||
+        (b.meta.latest_release?.date ?? "").localeCompare(a.meta.latest_release?.date ?? "") ||
+        a.meta.name.localeCompare(b.meta.name),
+    );
+}
+
 export function labNames(): Record<string, string> {
   return Object.fromEntries(Object.entries(labs).map(([k, v]) => [k, v.name]));
 }

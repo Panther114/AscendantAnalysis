@@ -61,15 +61,28 @@ export interface LabScore {
   } | null;
 }
 
+export type ScopeReason = "no_release" | "inactive" | "unpriced";
+
 export interface LabMeta {
   name: string;
   aa_color: string;
   logo: string | null;
   slot: number | null;
+  /** Ranked on the snapshot date. */
+  ranked: boolean;
+  /** Why the lab is not ranked (null when it is). */
+  reason: ScopeReason | null;
+  latest_release: { slug: string; name: string; date: string } | null;
+  releases: number;
+  /** Last day the lab held a rank in the history (null if never ranked). */
+  last_ranked: string | null;
+  peak_rank: number | null;
 }
 
 export interface History {
   dates: string[];
+  /** 1 when the day was scored from its own snapshot (frozen since), 0 when reconstructed from a later one. */
+  recorded: number[];
   labs: Record<
     string,
     {

@@ -32,7 +32,7 @@ try { Step "Build check" { npm run build } } finally { Pop-Location }
 
 Push-Location $root
 try {
-  git add data/snapshots data/plans web/public/data
+  git add data/snapshots data/plans data/history web/public/data
   git diff --cached --quiet
   if ($LASTEXITCODE -eq 0) { Write-Host "No data changes; nothing to publish."; exit 0 }
   $date = (Get-ChildItem data/snapshots -Directory | Sort-Object Name | Select-Object -Last 1).Name

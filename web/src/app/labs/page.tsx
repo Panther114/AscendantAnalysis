@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { BandBadge, LabLogo, PageHeader, Sparkline } from "@/components/ui";
-import { field, history, labs, leaderboard, meta } from "@/lib/data";
+import { UnrankedLabs } from "@/components/UnrankedLabs";
+import { BandBadge, Card, LabLogo, PageHeader, Sparkline } from "@/components/ui";
+import { field, history, labs, leaderboard, meta, unrankedLabs } from "@/lib/data";
 import { fmtDate, fmtHealth } from "@/lib/format";
 import { labColor } from "@/lib/palette";
 
@@ -43,6 +44,15 @@ export default function LabsPage() {
           );
         })}
       </ul>
+
+      <Card
+        className="mt-6"
+        title={`${unrankedLabs().length} labs not currently ranked`}
+        keyColor="blue"
+        subtitle="Tracked by the index, but without a model released in the last 365 days or without a published price"
+      >
+        <UnrankedLabs compact />
+      </Card>
     </div>
   );
 }
