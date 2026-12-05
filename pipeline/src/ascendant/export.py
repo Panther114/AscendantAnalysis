@@ -20,7 +20,7 @@ from ascendant import plans, stats
 from ascendant.config import Config
 from ascendant.field import TIERS
 from ascendant.ledger import Ledger
-from ascendant.normalize import Universe
+from ascendant.normalize import Lab, Universe
 from ascendant.replay import Series
 from ascendant.replay import run as run_replay
 from ascendant.scoring import Engine, LabScore
@@ -64,7 +64,7 @@ def _ownership(engine: Engine, date) -> dict:
     return {"frontier": top, "levels": levels}
 
 
-def _field_payload(engine: Engine, date) -> dict:
+def _field_payload(engine: Engine, date, ranked: set[str]) -> dict:
     f = engine.field(date)
     rels = []
     for r in f.active:
@@ -101,7 +101,7 @@ def _field_payload(engine: Engine, date) -> dict:
     for t in TIERS:
         slots = sorted(engine.tier_scores(f, t).items(), key=lambda kv: kv[1].rank)
         # Scores are computed against every rival; the list shows ranked labs only.
-        shown = [(lab, s) for lab, s in slots if engine.in_scope(lab, date)]
+        shown = [(lab, s) for lab, s in slots if lab in ranked]
         tiers[t] = [
             {"lab": lab, "release": s.release, "variant": s.variant, "score": stats.rnd(s.score),
              "rank": i, "rank_overall": s.rank, "of_overall": s.of,
@@ -144,9 +144,10 @@ def _lab_status(engine: Engine, series: Series, lab: str, today) -> dict:
     rs = [r for r in engine.by_lab.get(lab, []) if r.date <= today]
     latest = rs[-1] if rs else None  # by_lab is in (date, slug) order
     ranks = [(d.isoformat(), r.rank) for d, rows in series.days for r in rows if r.lab == lab]
+    ranked = bool(ranks and ranks[-1][0] == today.isoformat())
     return {
-        "ranked": engine.in_scope(lab, today),
-        "reason": engine.scope_reason(lab, today),
+        "ranked": ranked,
+        "reason": None if ranked else engine.scope_reason(lab, today),
         "latest_release": None if latest is None else {
             "name": latest.name, "date": latest.date.isoformat(), "slug": latest.slug},
         "releases": len(rs),
@@ -186,9 +187,9 @@ SENSITIVITY_PARAMS = [
 ]
 
 
-def sensitivity(u: Universe, cfg: Config, top_n: int = 15) -> dict:
+def sensitivity(u: Universe, cfg: Config, base: list[LabScore], top_n: int = 15) -> dict:
     """Rank stability of today's top labs when each weight moves +/-20% (one at a time)."""
-    base = Engine(u, cfg).score_all(u.snapshot_date)
+    ranked = {s.lab for s in base}
     labs = [s.lab for s in base[:top_n]]
     base_rank = {s.lab: i for i, s in enumerate(base, 1)}
     ranks: dict[str, list[int]] = {lab: [base_rank[lab]] for lab in labs}
@@ -202,7 +203,7 @@ def sensitivity(u: Universe, cfg: Config, top_n: int = 15) -> dict:
                 val = min(val, 0.95)
             m[section][key] = val
             alt = dataclasses.replace(cfg, methodology=m)
-            scores = Engine(u, alt).score_all(u.snapshot_date)
+            scores = Engine(u, alt).score_all(u.snapshot_date, ranked)
             pos = {s.lab: (i, s.health) for i, s in enumerate(scores, 1)}
             for lab in labs:
                 ranks[lab].append(pos[lab][0])
@@ -271,12 +272,12 @@ def build(u: Universe, cfg: Config, manifest: dict, with_sensitivity: bool = Tru
     prev = series.days[-2][1] if len(series.days) > 1 else []
     prev_by = {r.lab: (r.rank, r.health) for r in prev}
     order = cfg.labs.get("palette_order") or []
-    labs_meta = {
-        lab: {"name": u.labs[lab].name, "aa_color": u.labs[lab].color, "logo": u.labs[lab].logo,
-              "slot": order.index(lab) + 1 if lab in order else None,
-              **_lab_status(engine, series, lab, today)}
-        for lab in sorted({r.lab for _, rows in series.days for r in rows} | set(engine.by_lab))
-    }
+    labs_meta = {}
+    for lab in sorted({r.lab for _, rows in series.days for r in rows} | set(engine.by_lab)):
+        detail = u.labs.get(lab) or Lab(lab, lab.replace("-", " ").title(), "#888888", None)
+        labs_meta[lab] = {"name": detail.name, "aa_color": detail.color, "logo": detail.logo,
+                          "slot": order.index(lab) + 1 if lab in order else None,
+                          **_lab_status(engine, series, lab, today)}
     prev_rows = {r.lab: r for r in prev}
     board = []
     for i, s in enumerate(scores, 1):
@@ -310,14 +311,14 @@ def build(u: Universe, cfg: Config, manifest: dict, with_sensitivity: bool = Tru
         "leaderboard.json": board,
         "releases.json": release_index,
         "history.json": _history_payload(series),
-        "field.json": _field_payload(engine, today),
+        "field.json": _field_payload(engine, today, {s.lab for s in scores}),
         "ownership.json": _ownership(engine, today),
         "perception.json": perception_diff(scores, series, cfg),
     }
     if raw is not None:
         files["cost.json"] = plans.build(raw[0], raw[1], cfg, today)
     if with_sensitivity:
-        files["sensitivity.json"] = sensitivity(u, cfg)
+        files["sensitivity.json"] = sensitivity(u, cfg, scores)
     out = {name: _dump(obj) for name, obj in files.items()}
     digest = hashlib.sha256(b"".join(hashlib.sha256(v).digest() for _, v in sorted(out.items())))
     out["manifest.json"] = _dump({

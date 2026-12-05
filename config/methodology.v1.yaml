@@ -1,7 +1,7 @@
 # Ascendant Analysis Health Index, Methodology v1.
 # Every constant that influences a score lives here. Changing any value requires
 # bumping `version`, and the full history is recomputed.
-version: "1.9.0"
+version: "1.10.0"
 
 index:
   # Major version of the Artificial Analysis Intelligence Index every score is taken from. AA
@@ -100,9 +100,8 @@ lab_scope:
   # One release is enough: the Intelligence Index v5 rescore left most labs with a single
   # scored release, and a lab's current flagship is a fair basis for a rank.
   min_releases: 1
-  active_window_days: 365
-  # Rank only labs with at least one active, priced model. Unpriced labs still count as
-  # rivals (their models shape the field) but can't be tiered or compared on cost.
+  # A lab stays ranked after its first priced release that qualifies for the field,
+  # even when its releases age out of the active lineup.
   require_priced_release: true
 
 bands:

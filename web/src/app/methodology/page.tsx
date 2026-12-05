@@ -71,6 +71,10 @@ export default function MethodologyPage() {
             release (a ChatGPT, vision or instruct cut) sits next to its flagship instead of hiding it.
           </p>
           <p>
+            A lab enters the ranking with its first scored, priced release that qualifies for the field. It stays ranked through periods
+            of inactivity. Health falls to zero when all of its releases age out of the competitive field.
+          </p>
+          <p>
             <strong>Cost</strong> blends what a model costs to actually use with its list price, as a geometric mean:
           </p>
           <TeX block>{String.raw`\log C = \tfrac12 \log(\text{cost per index task}) + \tfrac12 \log(\text{blended \$/1M tokens})`}</TeX>

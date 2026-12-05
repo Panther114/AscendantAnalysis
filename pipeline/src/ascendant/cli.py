@@ -38,7 +38,10 @@ def cmd_ingest(args: argparse.Namespace) -> None:
 def cmd_score(args: argparse.Namespace) -> None:
     _, u, cfg, _ = _universe(args.snapshot)
     date = dt.date.fromisoformat(args.date) if args.date else u.snapshot_date
-    scores = Engine(u, cfg).score_all(date)
+    stored = ledger_mod.usable(ledger_mod.load(LEDGER), cfg.version, u.index_version)
+    ranked = {lab for day, entry in stored.days.items() if day < date.isoformat()
+              for lab in entry["labs"]}
+    scores = Engine(u, cfg).score_all(date, ranked)
     print(f"Ascendant Health Index  methodology {cfg.version}  as of {date}\n")
     print(f"{'#':>3} {'lab':24} {'health':>6}  {'band':11} {'FL':>5} {'LS':>5} {'M':>5} {'F':>5}")
     for i, s in enumerate(scores[: args.top], 1):

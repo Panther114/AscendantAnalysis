@@ -49,7 +49,7 @@ export default function LabsPage() {
         className="mt-6"
         title={`${unrankedLabs().length} labs not currently ranked`}
         keyColor="blue"
-        subtitle="Tracked by the index, but without a model released in the last 365 days or without a published price"
+        subtitle="Tracked by the index and awaiting a qualifying scored release with a published price"
       >
         <UnrankedLabs compact />
       </Card>

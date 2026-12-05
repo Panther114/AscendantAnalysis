@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import math
+from collections.abc import Set
 from dataclasses import dataclass, field, replace
 
 from ascendant import stats
@@ -375,20 +376,16 @@ class Engine:
     def scope_reason(self, lab: str, date: dt.date) -> str | None:
         """Why `lab` is not ranked on `date`, or None when it is.
 
-        "no_release": too few releases yet; "inactive": none within the active window;
-        "unpriced": no active release has a published price.
+        "no_release": too few releases yet; "unpriced": no qualifying release with a price.
         """
         sc = self.cfg.m("lab_scope")
         rs = [r for r in self.by_lab.get(lab, []) if r.date <= date]
         if len(rs) < sc["min_releases"]:
             return "no_release"
-        if not any((date - r.date).days <= sc["active_window_days"] for r in rs):
-            return "inactive"
-        # A lab whose active models have no published price can't be tiered or compared on
-        # cost; it stays in the field as a rival but isn't ranked.
-        if sc.get("require_priced_release") and not any(
-                r.priced for r in self.field(date).active if r.lab == lab):
-            return "unpriced"
+        if sc.get("require_priced_release"):
+            minimum = self.cfg.m("field")["min_intelligence"]
+            if not any(r.priced and r.intelligence >= minimum for r in rs):
+                return "unpriced"
         return None
 
     def in_scope(self, lab: str, date: dt.date) -> bool:
@@ -424,8 +421,8 @@ class Engine:
             last_material=last, leads=leads, tiers=slots, history=hist,
         )
 
-    def score_all(self, date: dt.date) -> list[LabScore]:
-        labs = [lab for lab in sorted(self.by_lab) if self.in_scope(lab, date)]
-        scores = [self.score_lab(lab, date) for lab in labs]
+    def score_all(self, date: dt.date, previously_ranked: Set[str] = frozenset()) -> list[LabScore]:
+        labs = previously_ranked | {lab for lab in self.by_lab if self.in_scope(lab, date)}
+        scores = [self.score_lab(lab, date) for lab in sorted(labs)]
         scores.sort(key=lambda s: (-s.health, s.lab))
         return scores

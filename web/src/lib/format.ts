@@ -41,9 +41,8 @@ export function ratio(x: number | null | undefined): string {
 }
 
 /** Plain statement of why a lab is not ranked. */
-export function scopeReasonText(reason: string | null, windowDays: number): string {
-  if (reason === "inactive") return `No model released in the last ${windowDays} days`;
-  if (reason === "unpriced") return "Current models have no published price";
+export function scopeReasonText(reason: string | null): string {
+  if (reason === "unpriced") return "No qualifying model with a published price";
   return "No scored release";
 }
 

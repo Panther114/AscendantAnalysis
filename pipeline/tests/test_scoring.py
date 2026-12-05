@@ -159,9 +159,21 @@ def test_scope_reason_explains_why_a_lab_is_not_ranked(cfg):
     unpriced = release("unpriced", "c", D(2026, 8, 1), "C", [(30, None)], None)
     e = Engine(universe([fresh, stale, unpriced], TODAY), cfg)
     assert e.scope_reason("a", TODAY) is None
-    assert e.scope_reason("b", TODAY) == "inactive"
+    assert e.scope_reason("b", TODAY) is None
     assert e.scope_reason("c", TODAY) == "unpriced"
     assert e.scope_reason("nobody", TODAY) == "no_release"
-    assert {lab for lab in "abc" if e.in_scope(lab, TODAY)} == {"a"}
-    # the same lab was ranked while its release was still inside the window
-    assert e.scope_reason("b", D(2026, 1, 1)) is None
+    assert {lab for lab in "abc" if e.in_scope(lab, TODAY)} == {"a", "b"}
+
+
+def test_lab_stays_ranked_between_releases_after_its_lineup_expires(cfg):
+    first = D(2025, 6, 1)
+    second = D(2026, 8, 1)
+    old = release("lab-1", "lab", first, "Line", [(30, 2)], 2)
+    new = release("lab-2", "lab", second, "Line", [(35, 2)], 2)
+    e = Engine(universe([old, new], TODAY), cfg)
+    gap = second - dt.timedelta(days=1)
+    assert e.score_all(first - dt.timedelta(days=1)) == []
+    assert e.score_all(first)[0].health > 0
+    assert e.field(gap).active == ()
+    assert e.score_all(gap)[0].health == 0
+    assert e.score_all(second)[0].health > 0

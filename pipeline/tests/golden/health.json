@@ -1,21 +1,21 @@
 {
-  "snapshot": "2026-11-05",
-  "methodology": "1.9.0",
+  "snapshot": "2026-12-05",
+  "methodology": "1.10.0",
   "health": {
-    "anthropic": 85.6,
-    "openai": 78.7,
-    "google": 70.1,
-    "meta": 60.2,
-    "minimax": 59.9,
-    "kimi": 59.3,
-    "deepseek": 54.2,
-    "inclusionai": 49.5,
-    "xiaomi": 45.8,
-    "alibaba": 43.4,
-    "zai": 38.6,
-    "reflection": 38.0,
-    "xai": 35.5,
-    "tencent": 31.1,
-    "mistral": 29.1
+    "anthropic": 92.7,
+    "openai": 90.0,
+    "google": 86.1,
+    "minimax": 60.4,
+    "meta": 59.1,
+    "alibaba": 48.0,
+    "baidu": 47.7,
+    "tencent": 44.5,
+    "thinking-machines": 42.5,
+    "zai": 41.7,
+    "stepfun": 40.5,
+    "inclusionai": 40.0,
+    "deepseek": 39.0,
+    "agnes-ai": 38.6,
+    "xiaomi": 34.8
   }
 }

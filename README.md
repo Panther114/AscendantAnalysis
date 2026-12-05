@@ -60,6 +60,9 @@ AA's own scores as they appear. Models that never had a score are left out.
 - **Freshness (×0.5–1.0):** decays with a 45-day half-life after a 21-day grace period since
   the last *material* release.
 
+A lab stays ranked from its first qualifying scored, priced release. Releases still age out of
+the competitive field, and a lab with no active models has zero health until it ships again.
+
 The full write-up is on the site's Methodology page.
 
 ## Cost & Plans

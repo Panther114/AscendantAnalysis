@@ -80,6 +80,16 @@ def test_new_days_are_recorded_with_the_snapshot_that_scored_them(market, cfg):
     assert s3.recorded[-3:] == [True, False, True]
 
 
+def test_lab_remains_ranked_when_a_later_snapshot_drops_its_models(market, cfg):
+    cfg = short_replay(cfg)
+    original = run(market, cfg, D(2026, 9, 1))
+    revised = [r for r in market if r.lab != "alpha"]
+    next_day = run(revised, cfg, D(2026, 9, 3), original.ledger)
+    original_health = next(s.health for s in original.today if s.lab == "alpha")
+    assert [next(r.health for r in rows if r.lab == "alpha")
+            for _, rows in next_day.days[-3:]] == [original_health, 0.0, 0.0]
+
+
 def test_ledger_restates_only_on_methodology_or_index_major_change(market, cfg):
     cfg = short_replay(cfg)
     led = run(market, cfg, D(2026, 9, 1)).ledger

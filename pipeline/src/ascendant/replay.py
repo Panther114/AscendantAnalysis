@@ -44,14 +44,18 @@ def run(engine: Engine, ledger: Ledger) -> Series:
     days: list[tuple[dt.date, list[DayRow]]] = []
     recorded: list[bool] = []
     today: list[LabScore] = []
+    ranked: set[str] = set()
     for d in dates(engine):
         iso = d.isoformat()
         if d < snap and iso in ledger.days:
-            days.append((d, ledger.rows(iso)))
+            rows = ledger.rows(iso)
+            days.append((d, rows))
+            ranked.update(row.lab for row in rows)
             recorded.append(ledger.days[iso]["asof"] == iso)
             continue
-        scores = engine.score_all(d)
+        scores = engine.score_all(d, ranked)
         days.append((d, ledger.record(d, snap, scores)))
+        ranked.update(score.lab for score in scores)
         recorded.append(d == snap)
         if d == snap:
             today = scores

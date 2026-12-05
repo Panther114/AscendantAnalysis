@@ -67,7 +67,7 @@ export default function TrendsPage() {
         </p>
         <InfoNote>
           History starts {fmtDate(history.dates[0])}. Before that, many now-deprecated models lack prices and speeds in the source
-          data, which would make tiers and cost leads unreliable. Gaps mean the lab wasn&apos;t ranked that day. A day is restated only
+          data, which would make tiers and cost leads unreliable. A lab&apos;s line starts with its first qualifying priced release and continues through inactivity. A day is restated only
           when the methodology or the Intelligence Index major version changes.
         </InfoNote>
       </Card>

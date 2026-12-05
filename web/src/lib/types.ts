@@ -61,7 +61,7 @@ export interface LabScore {
   } | null;
 }
 
-export type ScopeReason = "no_release" | "inactive" | "unpriced";
+export type ScopeReason = "no_release" | "unpriced";
 
 export interface LabMeta {
   name: string;
