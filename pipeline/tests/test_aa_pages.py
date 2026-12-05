@@ -27,10 +27,20 @@ def _release(name="Qwen4 Max", slug="qwen4-max"):
             "modelNames": [], "creator": {"slug": "alibaba", "name": "Alibaba", "logo": None}}
 
 
+def _evaluations(*versions: str) -> dict:
+    return {"generalEvaluations": [
+        {"name": f"Artificial Analysis Intelligence Index v{version}",
+         "href": "/evaluations/artificial-analysis-intelligence-index"}
+        for version in versions
+    ]}
+
+
 def test_extract_reads_current_payload_shape():
     board = aa_pages.extract(_page(
-        _model(), _release(), "Artificial Analysis Intelligence Index v5.0.1"))
-    assert board["index_version"] == "5.0.1"
+        _model(), _release(), _evaluations("5.0.2"),
+        {"title": "Announcing the Artificial Analysis Intelligence Index v4.3"},
+        {"title": "Announcing Artificial Analysis Intelligence Index v5"}))
+    assert board["index_version"] == "5.0.2"
     assert [m["id"] for m in board["models"]] == [MODEL_ID]
     assert [r["slug"] for r in board["releases"]] == ["qwen4-max"]
 
@@ -38,20 +48,25 @@ def test_extract_reads_current_payload_shape():
 def test_extract_ignores_id_objects_that_are_not_models():
     board = aa_pages.extract(_page(
         {"id": "nav", "name": "navigation"}, _model(), _release(),
-        "Artificial Analysis Intelligence Index v5.0.1"))
+        _evaluations("5.0.1")))
     assert len(board["models"]) == 1
 
 
 def test_extract_rejects_payload_without_models():
     with pytest.raises(RuntimeError, match="no model objects"):
-        aa_pages.extract(_page(_release(), "Artificial Analysis Intelligence Index v5.0.1"))
+        aa_pages.extract(_page(_release(), _evaluations("5.0.1")))
 
 
 def test_extract_rejects_ambiguous_index_version():
     with pytest.raises(RuntimeError, match="Index version"):
+        aa_pages.extract(_page(_model(), _release(), _evaluations("5.0.1", "4.0")))
+
+
+def test_extract_does_not_use_news_as_the_version_source():
+    with pytest.raises(RuntimeError, match="Index version"):
         aa_pages.extract(_page(
-            _model(), _release(), "Artificial Analysis Intelligence Index v5.0.1",
-            "Artificial Analysis Intelligence Index v4.0"))
+            _model(), _release(),
+            {"title": "Announcing Artificial Analysis Intelligence Index v5"}))
 
 
 def test_attach_slugs_takes_the_slug_from_the_api_row_with_the_same_id():

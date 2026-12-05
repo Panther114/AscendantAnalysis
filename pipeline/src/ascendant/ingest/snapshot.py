@@ -58,19 +58,36 @@ def backfill(api: dict, board: dict, prior: dict | None) -> dict:
     was recorded) has its index-scale fields cleared on carry: AA rescores models on every
     major version, so a carried v4 score or cost per task would otherwise sit beside v5 ones.
     """
+    prior = prior or {}
     have = {m["slug"] for m in board["models"]}
-    old = {m["slug"]: m for m in (prior or {}).get("models", [])}
-    same_scale = (prior or {}).get("index_version") == board.get("index_version")
-    carried = sorted(r["slug"] for r in api["data"] if r["slug"] not in have and r["slug"] in old)
-
-    def carry(slug: str) -> dict:
-        obj = {**old[slug], "deprecated": True}
+    # AA can rename a model's slug and assign the old slug to a different model.
+    old = {m["id"]: m for m in prior.get("models", []) if m.get("id")}
+    # Leaderboard snapshots from before the ID-based join only recorded slugs.
+    legacy = {m["slug"]: m for m in prior.get("models", []) if not m.get("id")}
+    prior_releases = prior.get("release_of", {})
+    same_scale = prior.get("index_version") == board.get("index_version")
+    release_of = dict(board.get("release_of", {}))
+    models = list(board["models"])
+    carried = []
+    for row in api["data"]:
+        slug = row["slug"]
+        previous = old.get(row["id"]) or legacy.get(slug)
+        if slug in have or previous is None:
+            continue
+        obj = {**previous, "slug": slug, "deprecated": True}
         if not same_scale:
             obj.update({f: None for f in INDEX_SCALE_FIELDS}, intelligenceIndexIsEstimated=False)
-        return obj
-
-    models = board["models"] + [carry(s) for s in carried]
-    return {**board, "models": sorted(models, key=lambda m: m["slug"]), "carried": carried}
+        release = prior_releases.get(previous["slug"]) or (previous.get("release") or {}).get("slug")
+        if release:
+            release_of[slug] = release
+        models.append(obj)
+        carried.append(slug)
+    return {
+        **board,
+        "models": sorted(models, key=lambda m: m["slug"]),
+        "release_of": dict(sorted(release_of.items())),
+        "carried": sorted(carried),
+    }
 
 
 def _prior(date: dt.date) -> tuple[dict, dict] | tuple[None, None]:
@@ -92,10 +109,11 @@ def carry_api(api: dict, prior_api: dict | None, prior_board: dict | None, versi
     if not prior_api:
         return {**api, "carried": []}
     have = {r["slug"] for r in api["data"]}
+    ids = {r.get("id") for r in api["data"]} - {None}
     same_scale = (prior_board or {}).get("index_version") == version
     carried = []
     for r in prior_api["data"]:
-        if r["slug"] in have:
+        if r["slug"] in have or r.get("id") in ids:
             continue
         row = dict(r)
         if not same_scale:

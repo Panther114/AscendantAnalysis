@@ -4,11 +4,11 @@ from ascendant.ingest.snapshot import backfill, check_coverage
 
 
 def _api(n: int) -> dict:
-    return {"data": [{"slug": f"m{i}"} for i in range(n)]}
+    return {"data": [{"slug": f"m{i}", "id": f"id-{i}"} for i in range(n)]}
 
 
 def _board(n: int) -> dict:
-    return {"models": [{"slug": f"m{i}"} for i in range(n)]}
+    return {"models": [{"slug": f"m{i}", "id": f"id-{i}"} for i in range(n)]}
 
 
 def test_full_coverage_passes():
@@ -37,9 +37,9 @@ def test_empty_api_fails():
 
 def test_backfill_carries_missing_models_as_deprecated():
     api = _api(4)
-    board = {"models": [{"slug": "m0", "deprecated": False}], "release_of": {}}
-    prior = {"models": [{"slug": "m1", "deprecated": False, "modelCreatorColor": "#123456"},
-                        {"slug": "m2", "deprecated": True}, {"slug": "gone"}]}
+    board = {"models": [{"slug": "m0", "id": "id-0", "deprecated": False}], "release_of": {}}
+    prior = {"models": [{"slug": "m1", "id": "id-1", "deprecated": False, "modelCreatorColor": "#123456"},
+                        {"slug": "m2", "deprecated": True}, {"slug": "gone", "id": "id-gone"}]}
     out = backfill(api, board, prior)
     assert out["carried"] == ["m1", "m2"]
     assert [m["slug"] for m in out["models"]] == ["m0", "m1", "m2"]
@@ -50,17 +50,17 @@ def test_backfill_carries_missing_models_as_deprecated():
 
 
 def test_backfill_prefers_page_objects_and_handles_no_prior():
-    board = {"models": [{"slug": "m0", "deprecated": False}]}
-    out = backfill(_api(1), board, {"models": [{"slug": "m0", "deprecated": True}]})
+    board = {"models": [{"slug": "m0", "id": "id-0", "deprecated": False}]}
+    out = backfill(_api(1), board, {"models": [{"slug": "m0", "id": "id-0", "deprecated": True}]})
     assert out["carried"] == [] and out["models"][0]["deprecated"] is False
     assert backfill(_api(2), board, None)["carried"] == []
 
 
 def test_backfill_clears_index_scale_fields_across_index_versions():
     api = _api(2)
-    board = {"index_version": "5.0", "models": [{"slug": "m0"}]}
+    board = {"index_version": "5.0", "models": [{"slug": "m0", "id": "id-0"}]}
     prior = {"index_version": "4.0", "models": [
-        {"slug": "m1", "intelligenceIndex": 48.1, "intelligenceIndexCostPerTask": 1.6,
+        {"slug": "m1", "id": "id-1", "intelligenceIndex": 48.1, "intelligenceIndexCostPerTask": 1.6,
          "intelligenceIndexIsEstimated": True, "shortName": "M1"}]}
     carried = backfill(api, board, prior)["models"][1]
     assert carried["intelligenceIndex"] is None and carried["intelligenceIndexCostPerTask"] is None
@@ -68,15 +68,30 @@ def test_backfill_clears_index_scale_fields_across_index_versions():
     assert carried["shortName"] == "M1" and carried["deprecated"] is True
 
 
+def test_backfill_uses_model_id_when_aa_reassigns_a_slug():
+    api = {"data": [{"id": "new", "slug": "step-5"},
+                    {"id": "preview", "slug": "step-5-preview"},
+                    {"id": "different", "slug": "unrelated"}]}
+    board = {"models": [{"id": "new", "slug": "step-5"}], "release_of": {"step-5": "step-5"}}
+    prior = {"models": [{"id": "preview", "slug": "step-5"},
+                        {"id": "old", "slug": "unrelated"}],
+             "release_of": {"step-5": "step-5-preview"}}
+    out = backfill(api, board, prior)
+    assert [(m["id"], m["slug"]) for m in out["models"]] == [
+        ("new", "step-5"), ("preview", "step-5-preview")]
+    assert out["carried"] == ["step-5-preview"]
+    assert out["release_of"] == {"step-5": "step-5", "step-5-preview": "step-5-preview"}
+
+
 def test_backfill_clears_index_scale_fields_when_prior_has_no_version():
     board = {"index_version": "5.0", "models": []}
-    prior = {"models": [{"slug": "m0", "intelligenceIndex": 30.0}]}
+    prior = {"models": [{"slug": "m0", "id": "id-0", "intelligenceIndex": 30.0}]}
     assert backfill(_api(1), board, prior)["models"][0]["intelligenceIndex"] is None
 
 
 def test_backfill_keeps_index_scale_fields_within_one_version():
     board = {"index_version": "5.0", "models": []}
     prior = {"index_version": "5.0", "models": [
-        {"slug": "m0", "intelligenceIndex": 30.0, "intelligenceIndexCostPerTask": 2.0}]}
+        {"slug": "m0", "id": "id-0", "intelligenceIndex": 30.0, "intelligenceIndexCostPerTask": 2.0}]}
     carried = backfill(_api(1), board, prior)["models"][0]
     assert carried["intelligenceIndex"] == 30.0 and carried["intelligenceIndexCostPerTask"] == 2.0

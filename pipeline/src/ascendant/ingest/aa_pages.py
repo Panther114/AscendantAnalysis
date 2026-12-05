@@ -22,8 +22,9 @@ import httpx
 LEADERBOARD_URL = "https://artificialanalysis.ai/leaderboards/models"
 _PUSH = re.compile(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)')
 _OBJ = re.compile(r'\{"(?:id|slug)":')
-# 'Artificial Analysis Intelligence Index v5.0' -> '5.0'
-_INDEX_VERSION = re.compile(r"Artificial Analysis Intelligence Index v(\d+(?:\.\d+)*)")
+_INDEX_NAME = re.compile(r"Artificial Analysis Intelligence Index v(\d+(?:\.\d+)*)")
+_EVALUATIONS = re.compile(r'"generalEvaluations":\s*(?=\[)')
+_INDEX_HREF = "/evaluations/artificial-analysis-intelligence-index"
 _NON_SLUG = re.compile(r"[^a-z0-9]+")
 
 
@@ -65,11 +66,19 @@ def extract(html: str) -> dict:
             releases.setdefault(obj["slug"], obj)
     if not models or not releases:
         raise RuntimeError("leaderboard payload changed: no model objects found")
-    versions = sorted(set(_INDEX_VERSION.findall(flight)))
+    # The navigation's evaluation entry names the active version. News headlines in
+    # the same payload also mention historical versions.
+    versions = set()
+    for match in _EVALUATIONS.finditer(flight):
+        evaluations, _ = dec.raw_decode(flight, match.end())
+        for evaluation in evaluations:
+            if isinstance(evaluation, dict) and evaluation.get("href") == _INDEX_HREF:
+                if version := _INDEX_NAME.fullmatch(evaluation.get("name", "")):
+                    versions.add(version[1])
     if len(versions) != 1:
-        raise RuntimeError(f"cannot determine the Intelligence Index version (found {versions})")
+        raise RuntimeError(f"cannot determine the Intelligence Index version (found {sorted(versions)})")
     return {
-        "index_version": versions[0],
+        "index_version": versions.pop(),
         "models": [models[k] for k in sorted(models)],
         "releases": [releases[k] for k in sorted(releases)],
     }

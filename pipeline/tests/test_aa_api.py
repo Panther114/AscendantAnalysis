@@ -67,3 +67,10 @@ def test_version_mismatch_is_rejected():
     check_versions({"index_version": 5}, {"index_version": "5.0.1"})
     with pytest.raises(RuntimeError, match="mismatch"):
         check_versions({"index_version": 6}, {"index_version": "5.0.1"})
+
+
+def test_carry_api_does_not_keep_the_old_slug_of_a_renamed_model():
+    new = {"data": [{"id": "a", "slug": "renamed"}]}
+    prior = {"data": [{"id": "a", "slug": "original"}]}
+    assert carry_api(new, prior, {"index_version": "5.0.1"}, "5.0.1") == {
+        **new, "carried": []}
