@@ -41,7 +41,7 @@ interface Props {
 }
 
 const M = { top: 14, right: 132, bottom: 28, left: 40 };
-const MAX_END_LABELS = 8; // beyond this, end labels collide; the tooltip and picker carry identity
+const END_LABEL_GAP = 18;
 const MAX_TIP_ROWS = 12;
 const LEADER_BAND = 40; // caption + #1 band above the plot
 const BAND_H = 18; // #1 band height
@@ -118,16 +118,23 @@ export function HealthChart({
   const lb = leaders?.length ? LEADER_BAND + extraRows.reduce((sum, h) => sum + BAND_GAP + h, 0) : 0;
   const lanes = events?.length ? (narrow ? 5 : 6) : 0;
   const eb = lanes ? EVENTS_TOP + lanes * LANE_H : 0;
+  // Keep picker order (rank order) for drawing too, so the leader is painted last (on top).
+  const visible = series.filter((s) => shown.includes(s.lab)).reverse();
+  const endpoints = narrow ? [] : visible.flatMap((s) => {
+    for (let i = s.values.length - 1; i >= 0; i--) {
+      const v = s.values[i];
+      if (v != null) return [{ s, i, v }];
+    }
+    return [];
+  });
+
   const m = { ...M, top: M.top + lb, right: narrow ? 14 : M.right };
   const iw = Math.max(10, width - m.left - m.right);
-  const ih = height - M.top - M.bottom;
-  const svgH = height + lb + eb;
+  const ih = Math.max(height - M.top - M.bottom, endpoints.length * END_LABEL_GAP);
+  const svgH = m.top + ih + m.bottom + eb;
   const t = useMemo(() => dates.map((d) => new Date(`${d}T00:00:00Z`)), [dates]);
   const x = scaleUtc().domain([t[0], t[t.length - 1]]).range([0, iw]);
   const y = scaleLinear().domain(domain).range([ih, 0]).nice();
-  // keep picker order (rank order) for drawing too, so the leader is painted last (on top)
-  const visible = series.filter((s) => shown.includes(s.lab)).reverse();
-
   // Tween in pixel space so lines glide between metrics even when the axis range changes.
   const targetPx: Record<string, (number | null)[]> = {};
   for (const s of visible) targetPx[s.lab] = s.values.map((v) => (v == null ? null : +y(v).toFixed(2)));
@@ -139,24 +146,21 @@ export function HealthChart({
     .x((_, i) => x(t[i]))
     .y((v) => v as number);
 
-  // End labels (only when few enough to place): stack to avoid collisions, clamp to the plot.
-  const ends = visible
-    .map((s) => {
-      let i = s.values.length - 1;
-      while (i >= 0 && s.values[i] == null) i--;
-      const py = px[s.lab]?.[i] ?? targetPx[s.lab]?.[i];
-      return i < 0 || py == null ? null : { s, i, v: s.values[i] as number, y: py };
-    })
-    .filter((e): e is NonNullable<typeof e> => e !== null)
-    .sort((a, b) => a.y - b.y);
-  const showEnds = !narrow && ends.length <= MAX_END_LABELS;
-  const gap = 15;
-  const placed = ends.map((e) => ({ ...e, ly: e.y }));
-  for (let k = 1; k < placed.length; k++) {
-    if (placed[k].ly - placed[k - 1].ly < gap) placed[k].ly = placed[k - 1].ly + gap;
+  const placed = endpoints.map((p) => {
+    const py = px[p.s.lab]?.[p.i] ?? y(p.v);
+    return { ...p, y: py, ly: py };
+  }).sort((a, b) => a.y - b.y);
+  // Space labels downward, then work back up from the bottom without collapsing the gaps.
+  let minY = 0;
+  for (const p of placed) {
+    p.ly = Math.max(minY, p.y);
+    minY = p.ly + END_LABEL_GAP;
   }
-  const overflow = placed.length ? placed[placed.length - 1].ly - ih : 0;
-  if (overflow > 0) placed.forEach((p) => (p.ly = Math.max(0, p.ly - overflow)));
+  let maxY = ih;
+  for (let i = placed.length - 1; i >= 0; i--) {
+    placed[i].ly = Math.min(maxY, placed[i].ly);
+    maxY = placed[i].ly - END_LABEL_GAP;
+  }
 
   const onMove = (e: React.PointerEvent<SVGRectElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -309,17 +313,16 @@ export function HealthChart({
                 strokeLinecap="round"
               />
             ))}
-            {showEnds &&
-              placed.map((p) => (
-                <g key={p.s.lab} className="fade-in-late">
-                  <circle cx={x(t[p.i])} cy={p.y} r={4} fill={colorOf(p.s)} stroke="var(--surface)" strokeWidth={2} />
-                  {Math.abs(p.ly - p.y) > 1 && <line x1={x(t[p.i]) + 6} x2={iw + 10} y1={p.y} y2={p.ly} stroke="var(--axis)" strokeWidth={1} />}
-                  <text x={iw + 12} y={p.ly} dy="0.32em" style={{ fill: "var(--ink-2)", fontSize: 12 }}>
-                    {p.s.name.length > 13 ? `${p.s.name.slice(0, 12)}…` : p.s.name}{" "}
-                    <tspan style={{ fill: "var(--ink)", fontWeight: 600 }}>{fmt(p.v)}</tspan>
-                  </text>
-                </g>
-              ))}
+            {placed.map((p) => (
+              <g key={p.s.lab} className="fade-in-late">
+                <circle cx={x(t[p.i])} cy={p.y} r={4} fill={colorOf(p.s)} stroke="var(--surface)" strokeWidth={2} />
+                {Math.abs(p.ly - p.y) > 1 && <line x1={x(t[p.i]) + 6} x2={iw + 10} y1={p.y} y2={p.ly} stroke="var(--axis)" strokeWidth={1} />}
+                <text x={iw + 12} y={p.ly} dy="0.32em" style={{ fill: "var(--ink-2)", fontSize: 12 }}>
+                  {shortName(p.s.name, 13)}{" "}
+                  <tspan style={{ fill: "var(--ink)", fontWeight: 600 }}>{fmt(p.v)}</tspan>
+                </text>
+              </g>
+            ))}
             {hover != null && (
               <g pointerEvents="none">
                 <line x1={x(t[hover])} x2={x(t[hover])} y1={0} y2={ih} stroke="var(--axis)" strokeWidth={1} />
