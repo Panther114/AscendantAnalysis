@@ -2,7 +2,7 @@
   "checked": "2026-12-07",
   "devforth": {
     "error": null,
-    "plans": 27,
+    "plans": 32,
     "url": "https://devforth.io/agents-for-code/__data.json"
   },
   "drift_tolerance": 0.25,
@@ -123,22 +123,20 @@
       "devforth": {
         "baseline": 60.9,
         "class": "All",
-        "confirmed": null,
-        "drift": -0.415,
-        "implied": 35.655,
+        "confirmed": "2026-12-07",
+        "drift": -0.059,
+        "implied": 57.309,
         "monthly_value_usd": {
-          "All": 713.11
+          "All": 1146.19
         },
         "multiplier": {
-          "All": 35.655
+          "All": 57.309
         },
         "pinned": 58.9,
         "price_usd": 20,
-        "updated": "2026-12-06T23:21:32.334Z"
+        "updated": "2026-12-07T13:56:11.091Z"
       },
-      "flags": [
-        "Devforth moved to x35.7 from x60.9 at review (-41%)"
-      ],
+      "flags": [],
       "id": "anthropic-claude-pro",
       "verified": "2026-10-20"
     },
@@ -1238,21 +1236,21 @@
       "devforth": {
         "baseline": 15.2,
         "class": "All",
-        "confirmed": "2026-12-05",
-        "drift": -0.428,
-        "implied": 8.696,
+        "confirmed": "2026-12-07",
+        "drift": 0.297,
+        "implied": 19.719,
         "monthly_value_usd": {
-          "All": 173.93
+          "All": 394.38
         },
         "multiplier": {
-          "All": 8.696
+          "All": 19.719
         },
         "pinned": 14.4,
         "price_usd": 20,
-        "updated": "2026-12-06T23:21:32.606Z"
+        "updated": "2026-12-07T13:56:00.440Z"
       },
       "flags": [
-        "Devforth moved to x8.7 from x15.2 at review (-43%)"
+        "Devforth moved to x19.7 from x15.2 at review (+30%)"
       ],
       "id": "openai-chatgpt-plus",
       "verified": "2026-10-20"
@@ -1263,20 +1261,22 @@
       "devforth": {
         "baseline": 15.2,
         "class": "All",
-        "confirmed": "2026-12-05",
-        "drift": 0.144,
-        "implied": 17.393,
+        "confirmed": "2026-12-07",
+        "drift": 1.595,
+        "implied": 39.438,
         "monthly_value_usd": {
-          "All": 1739.29
+          "All": 3943.83
         },
         "multiplier": {
-          "All": 17.393
+          "All": 39.438
         },
         "pinned": 14.4,
         "price_usd": 100,
-        "updated": "2026-12-06T23:21:38.481Z"
+        "updated": "2026-12-07T21:19:41.543Z"
       },
-      "flags": [],
+      "flags": [
+        "Devforth moved to x39.4 from x15.2 at review (+159%)"
+      ],
       "id": "openai-chatgpt-pro-100",
       "verified": "2026-10-20"
     },
@@ -1286,21 +1286,21 @@
       "devforth": {
         "baseline": 55.7,
         "class": "All",
-        "confirmed": "2026-12-05",
-        "drift": -0.688,
-        "implied": 17.393,
+        "confirmed": "2026-12-07",
+        "drift": -0.292,
+        "implied": 39.438,
         "monthly_value_usd": {
-          "All": 3478.57
+          "All": 7887.66
         },
         "multiplier": {
-          "All": 17.393
+          "All": 39.438
         },
         "pinned": 14.4,
         "price_usd": 200,
-        "updated": "2026-12-06T23:21:44.737Z"
+        "updated": "2026-12-07T21:19:43.365Z"
       },
       "flags": [
-        "Devforth moved to x17.4 from x55.7 at review (-69%)"
+        "Devforth moved to x39.4 from x55.7 at review (-29%)"
       ],
       "id": "openai-chatgpt-pro-200",
       "verified": "2026-10-20"
