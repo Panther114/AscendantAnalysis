@@ -19,8 +19,7 @@ API_URL = "https://artificialanalysis.ai/api/v2/language/models/free"
 USER_AGENT = "AscendantAnalysis/0.1 (+https://github.com/Panther114/AscendantAnalysis; lab health index)"
 MAX_PAGES = 200  # safety bound; the catalogue is a few pages
 
-_ROW_KEYS = ("id", "name", "slug", "release_date", "model_creator", "evaluations", "pricing",
-             "performance")
+_ROW_KEYS = ("id", "name", "slug", "release_date", "model_creator", "evaluations", "pricing")
 
 
 def load_api_key() -> str:
@@ -66,7 +65,7 @@ def normalize_v2(rows: Iterable[dict], known_slugs: dict[str, str]) -> list[dict
         evals = r["evaluations"] or {}
         if "artificial_analysis_intelligence_index" not in evals:
             raise RuntimeError("AA API: evaluations lack artificial_analysis_intelligence_index")
-        perf = r["performance"] or {}
+        perf = r.get("performance_v3") or {}
         out.append({
             "id": r["id"],
             "name": r["name"],
@@ -76,8 +75,8 @@ def normalize_v2(rows: Iterable[dict], known_slugs: dict[str, str]) -> list[dict
                 "id": c["id"], "name": c["name"], "slug": creator_slug(c, known_slugs)},
             "evaluations": evals,
             "pricing": r["pricing"] or {},
-            "median_output_tokens_per_second": perf.get("median_output_tokens_per_second"),
-            "median_time_to_first_token_seconds": perf.get("median_time_to_first_token_seconds"),
+            "mean_output_tokens_per_second": perf.get("mean_output_tokens_per_second"),
+            "mean_time_to_first_token_seconds": perf.get("mean_time_to_first_token_seconds"),
         })
     return out
 
@@ -108,4 +107,5 @@ def fetch_models(client: httpx.Client, known_slugs: dict[str, str] | None = None
     slugs = [r["slug"] for r in rows]
     if len(slugs) != len(set(slugs)):
         raise RuntimeError("AA API returned duplicate model slugs across pages")
-    return {"data": normalize_v2(rows, known_slugs or {}), "index_version": version, "tier": tier}
+    return {"data": normalize_v2(rows, known_slugs or {}), "index_version": version, "tier": tier,
+            "performance_statistic": "mean"}

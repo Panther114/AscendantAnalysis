@@ -10,8 +10,9 @@ def _row(slug="m", creator=None, **kw):
         "model_creator": creator if creator is not None else {"id": "c1", "name": "Amazon"},
         "evaluations": {"artificial_analysis_intelligence_index": 50.0},
         "pricing": {"price_1m_input_tokens": 1.0, "price_1m_output_tokens": 4.0},
-        "performance": {"median_output_tokens_per_second": 99.0,
-                        "median_time_to_first_token_seconds": 0.5},
+        "performance": None,
+        "performance_v3": {"mean_output_tokens_per_second": 99.0,
+                           "mean_time_to_first_token_seconds": 0.5},
     }
     return {**r, **kw}
 
@@ -19,7 +20,9 @@ def _row(slug="m", creator=None, **kw):
 def test_normalize_maps_v2_shape_to_pipeline_rows():
     (out,) = aa_api.normalize_v2([_row()], {"c1": "aws"})
     assert out["model_creator"] == {"id": "c1", "name": "Amazon", "slug": "aws"}
-    assert out["median_output_tokens_per_second"] == 99.0
+    assert out["mean_output_tokens_per_second"] == 99.0
+    assert out["mean_time_to_first_token_seconds"] == 0.5
+    assert "median_output_tokens_per_second" not in out
     assert out["pricing"]["price_1m_output_tokens"] == 4.0
     assert out["evaluations"]["artificial_analysis_intelligence_index"] == 50.0
 
@@ -74,3 +77,45 @@ def test_carry_api_does_not_keep_the_old_slug_of_a_renamed_model():
     prior = {"data": [{"id": "a", "slug": "original"}]}
     assert carry_api(new, prior, {"index_version": "5.0.1"}, "5.0.1") == {
         **new, "carried": []}
+
+
+def test_missing_v3_does_not_fall_back_to_legacy_medians():
+    row = _row(performance={"median_output_tokens_per_second": 123})
+    del row["performance_v3"]
+    (out,) = aa_api.normalize_v2([row], {})
+    assert out["mean_output_tokens_per_second"] is None
+    assert out["mean_time_to_first_token_seconds"] is None
+
+
+def test_fetch_marks_mean_statistic(monkeypatch):
+    import httpx
+    monkeypatch.setenv("AA_API_KEY", "test")
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json={
+        "data": [_row()], "pagination": {"has_more": False}}))
+    with httpx.Client(transport=transport) as client:
+        assert aa_api.fetch_models(client)["performance_statistic"] == "mean"
+
+
+def test_ingest_entrypoint_writes_mean_snapshot(monkeypatch, tmp_path):
+    import httpx
+
+    from ascendant.cli import main
+    from ascendant.ingest import snapshot
+
+    monkeypatch.setenv("AA_API_KEY", "test")
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json={
+        "data": [_row()], "pagination": {"has_more": False},
+        "intelligence_index_version": "5.0", "tier": "free"}))
+    client = httpx.Client(transport=transport)
+    monkeypatch.setattr(snapshot.httpx, "Client", lambda **kwargs: client)
+    monkeypatch.setattr(snapshot, "SNAPSHOTS", tmp_path)
+    monkeypatch.setattr(snapshot.aa_pages, "fetch_leaderboard_html", lambda client: "")
+    monkeypatch.setattr(snapshot.aa_pages, "extract", lambda html: {})
+    monkeypatch.setattr(snapshot.aa_pages, "attach_slugs", lambda page, rows: {
+        "index_version": "5.0", "models": [{"slug": "m", "id": "id-m"}],
+        "releases": [], "release_of": {}})
+    assert main(["ingest", "--date", "2026-12-08"]) == 0
+    _, api, _ = snapshot.load(tmp_path / "2026-12-08")
+    assert api["performance_statistic"] == "mean"
+    assert api["data"][0]["mean_output_tokens_per_second"] == 99.0
+    assert api["data"][0]["mean_time_to_first_token_seconds"] == 0.5

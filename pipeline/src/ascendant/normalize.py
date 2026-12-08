@@ -36,7 +36,7 @@ class Variant:
     cost_per_task: float | None  # USD per Intelligence Index task
     cost_per_task_imputed: bool
     cost: float | None  # geometric mix, the cost axis used everywhere
-    speed: float | None  # median output tokens/s
+    speed: float | None  # output tokens/s (snapshot-wide mean or legacy median)
     price_imputed: bool = False  # deprecated and unpriced: blend taken from its product line
 
 
@@ -208,6 +208,9 @@ def build(manifest: dict, api: dict, board: dict, cfg: Config,
             f"{cfg.version} requires v{want}. Scores from different versions are not comparable."
         )
 
+    # Old snapshots contain medians; new snapshots use means, including carried rows.
+    speed_field = ("mean_output_tokens_per_second" if api.get("performance_statistic") == "mean"
+                   else "median_output_tokens_per_second")
     page = {m["slug"]: m for m in board["models"]}
     rel_meta = {r["slug"]: r for r in board["releases"]}
     release_of: dict[str, str] = board["release_of"]
@@ -286,7 +289,7 @@ def build(manifest: dict, api: dict, board: dict, cfg: Config,
                 "price_blend": blend,
                 # an estimated score has no measured cost per task on this version: impute it
                 "cpt": None if bridged_row else _pos(pm.get("intelligenceIndexCostPerTask")),
-                "speed": _pos(row.get("median_output_tokens_per_second")),
+                "speed": _pos(row.get(speed_field)),
                 "deprecated": bool(pm.get("deprecated", False)),
                 "price_imputed": False,
             }

@@ -112,3 +112,28 @@ def test_build_drops_models_without_a_score_on_the_index_version():
     u = build({"date": "2026-10-29"}, api, board, config.load())
     assert sorted(r.slug for r in u.releases) == sorted([s for s, _ in scored] + ["a-2"])
     assert u.unscored == 1 and u.index_version == "5.0"
+
+
+def test_snapshot_statistic_keeps_carried_medians_out_of_mean_scoring():
+    from ascendant import config
+    from ascendant.ingest.snapshot import carry_api
+    from ascendant.normalize import build
+
+    rows = [_api_row(f"s-{i}", 10.0 + i * 7, 1.0 + (i * 7) % 5) for i in range(6)]
+    for row in rows:
+        row["mean_output_tokens_per_second"] = 200
+    old = _api_row("old", 30, 2)
+    fresh = {"performance_statistic": "mean", "data": rows}
+    api = carry_api(fresh, {"data": [old]}, {"index_version": "5.0"}, "5.0")
+    page = [{"slug": r["slug"], "intelligenceIndexCostPerTask": 1 + i * 0.3,
+             "isReasoning": i % 2 == 0} for i, r in enumerate(api["data"])]
+    board = {"index_version": "5.0", "models": page, "releases": [], "release_of": {}}
+
+    def speeds(payload):
+        u = build({"date": "2026-10-29"}, payload, board, config.load())
+        return {v.slug: v.speed for release in u.releases for v in release.variants}
+
+    assert speeds(api)["s-0"] == 200
+    assert speeds(api)["old"] is None
+    assert speeds({"data": [*rows, old]})["old"] == 100
+    assert speeds({"data": [*rows, old]})["s-0"] == 100
