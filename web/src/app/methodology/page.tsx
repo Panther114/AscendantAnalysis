@@ -68,7 +68,9 @@ export default function MethodologyPage() {
             date, the <strong>field</strong> is the newest release in every product line, dropped after{" "}
             {String((c.field as Record<string, number>).shelf_life_days)} days without a successor. A newer release only replaces its
             predecessor if it is at most {String((c.field as Record<string, number>).supersede_gap)} points weaker, so a much weaker side
-            release (a ChatGPT, vision or instruct cut) sits next to its flagship instead of hiding it.
+            release (a ChatGPT, vision or instruct cut) sits next to its flagship instead of hiding it. An unpriced release never
+            replaces a priced one: Artificial Analysis often lists a new model days before it prices it, and until then the
+            predecessor remains the line&apos;s only release that can hold a tier.
           </p>
           <p>
             A lab enters the ranking with its first scored, priced release that qualifies for the field. It stays ranked through periods

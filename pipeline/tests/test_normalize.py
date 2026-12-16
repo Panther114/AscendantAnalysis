@@ -137,3 +137,24 @@ def test_snapshot_statistic_keeps_carried_medians_out_of_mean_scoring():
     assert speeds(api)["old"] is None
     assert speeds({"data": [*rows, old]})["old"] == 100
     assert speeds({"data": [*rows, old]})["s-0"] == 100
+
+
+def test_carried_row_of_a_renamed_model_is_dropped():
+    from ascendant import config
+    from ascendant.normalize import build
+
+    rows = [_api_row(f"s-{i}", 10.0 + i * 7, 1.0 + (i * 7) % 5) for i in range(6)]
+    current = _api_row("flash", 30.0, 0.3)
+    stale = {**_api_row("flash-1019", None, 0.3), "id": "flash"}  # same id, old slug, no score
+    api = {"data": [*rows, current, stale], "carried": ["flash-1019"]}
+    page = [{"slug": r["slug"], "intelligenceIndexCostPerTask": 1 + i * 0.3,
+             "isReasoning": i % 2 == 0} for i, r in enumerate(rows)]
+    board = {"index_version": "5.0", "models": page, "releases": [], "release_of": {}}
+    u = build({"date": "2026-11-24"}, api, board, config.load())
+    slugs = {v.slug for r in u.releases for v in r.variants}
+    assert "flash" in slugs and "flash-1019" not in slugs
+    # A carried row whose id the current list no longer returns is kept.
+    gone = {**_api_row("gone", 25.0), "id": "gone-id"}
+    u = build({"date": "2026-11-24"}, {"data": [*rows, gone], "carried": ["gone"]}, board,
+              config.load())
+    assert "gone" in {v.slug for r in u.releases for v in r.variants}

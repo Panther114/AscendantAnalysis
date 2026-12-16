@@ -1,7 +1,7 @@
 # Ascendant Analysis Health Index, Methodology v1.
 # Every constant that influences a score lives here. Changing any value requires
 # bumping `version`, and the full history is recomputed.
-version: "1.10.0"
+version: "1.11.0"
 
 index:
   # Major version of the Artificial Analysis Intelligence Index every score is taken from. AA
@@ -24,7 +24,8 @@ field:
   min_intelligence: 1.0       # releases whose best variant scores below this are ignored
   # A newer release replaces the active one in its product line only if it is no more than
   # this many index points weaker. A much weaker sibling (a ChatGPT, vision or instruct cut
-  # of a flagship) joins the field next to it instead of hiding it.
+  # of a flagship) joins the field next to it instead of hiding it. An unpriced (untiered)
+  # release never replaces a priced one: AA often lists a model days before pricing it.
   supersede_gap: 3.0
 
 cost:

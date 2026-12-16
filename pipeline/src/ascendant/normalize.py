@@ -192,9 +192,26 @@ def _scores(api: dict) -> dict[str, float]:
     return out
 
 
+def _drop_stale_carried(api: dict) -> dict:
+    """Removes carried rows whose model id the current list still returns.
+
+    When AA renames a model's slug, snapshots taken before the ingest matched carried rows by id
+    kept the old-slug row as a carried (deprecated) model beside the current one: one model, two
+    rows. The stale row could lose its score and come back as a bridged estimate that superseded
+    the measured one. The current row is authoritative, so the carried duplicate is dropped.
+    """
+    carried = set(api.get("carried") or [])
+    if not carried:
+        return api
+    current = {r["id"] for r in api["data"] if r["slug"] not in carried}
+    return {**api, "data": [r for r in api["data"]
+                            if r["slug"] not in carried or r["id"] not in current]}
+
+
 def build(manifest: dict, api: dict, board: dict, cfg: Config,
           legacy_api: dict | None = None) -> Universe:
     snap_date = dt.date.fromisoformat(manifest["date"])
+    api = _drop_stale_carried(api)
     aliases: dict[str, str] = cfg.labs.get("aliases") or {}
     display: dict[str, dict] = cfg.labs.get("display") or {}
     ov = cfg.overrides

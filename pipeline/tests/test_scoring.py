@@ -145,6 +145,17 @@ def test_comparable_successor_still_supersedes(cfg):
     assert active == {"o-2"}
 
 
+def test_unpriced_successor_does_not_hide_its_priced_predecessor(cfg):
+    old = release("f-1", "omega", D(2026, 6, 1), "Omega Flash", [(30, 1.2)], 0.45)
+    new = release("f-2", "omega", D(2026, 8, 30), "Omega Flash", [(33, None)], None)
+    e = Engine(universe([old, new], TODAY), cfg)
+    assert {r.slug for r in e.field(TODAY).active} == {"f-1", "f-2"}
+    assert [s.release for s in e.lineup("omega", e.field(TODAY))[1]] == ["f-1"]
+    priced = dataclasses.replace(new, price_blend=0.11)
+    e = Engine(universe([old, priced], TODAY), cfg)
+    assert {r.slug for r in e.field(TODAY).active} == {"f-2"}
+
+
 def test_two_entrant_tier_is_graded_not_binary(cfg):
     a = release("a-1", "a", D(2026, 8, 1), "A", [(50, 10.0)], 10.0)
     b = release("b-1", "b", D(2026, 8, 1), "B", [(49, 10.5)], 10.0)

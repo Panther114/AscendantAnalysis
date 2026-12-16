@@ -68,6 +68,10 @@ def _active(universe: Universe, date: dt.date, cfg: Config) -> list[Release]:
     A later release supersedes an earlier one in its line unless it is more than
     `supersede_gap` points weaker, so a weak side release (a ChatGPT, vision or instruct cut,
     which may sort after its flagship on the same day) can't hide the flagship.
+
+    An untiered (unpriced) release never supersedes a tiered one: AA often lists a new model days
+    before it prices it, and until then the predecessor is still the line's only release that can
+    hold a tier. Otherwise the lab's lineup would lose that tier for those days.
     """
     fc = cfg.m("field")
     shelf = dt.timedelta(days=fc["shelf_life_days"])
@@ -77,7 +81,9 @@ def _active(universe: Universe, date: dt.date, cfg: Config) -> list[Release]:
         if r.date > date or r.intelligence < fc["min_intelligence"]:
             continue
         heads = lines.setdefault((r.lab, r.line), [])
-        heads[:] = [h for h in heads if r.intelligence < h.intelligence - gap]
+        untiered = tier_of(r, cfg) is None
+        heads[:] = [h for h in heads if r.intelligence < h.intelligence - gap
+                    or (untiered and tier_of(h, cfg) is not None)]
         heads.append(r)
     return sorted((r for heads in lines.values() for r in heads if date - r.date <= shelf),
                   key=lambda r: r.slug)
