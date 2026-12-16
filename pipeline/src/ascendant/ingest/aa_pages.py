@@ -10,6 +10,9 @@ opaque AA `id`, points at its release via `release.slug`, and carries its effort
 `suffix`. `attach_slugs` restores the slug the rest of the pipeline uses by joining that `id`
 against the Data API list, which still reports slugs; page-only models fall back to the
 release slug plus their suffix.
+
+Since 2026-12-15 the payload has no standalone release objects either: releases are taken from
+the models' `release` references (slug and name only).
 """
 
 from __future__ import annotations
@@ -64,8 +67,15 @@ def extract(html: str) -> dict:
             models.setdefault(obj["id"], obj)
         elif "slug" in obj and "releaseDate" in obj and "creator" in obj:
             releases.setdefault(obj["slug"], obj)
-    if not models or not releases:
+    if not models:
         raise RuntimeError("leaderboard payload changed: no model objects found")
+    # Since 2026-12-15 the page carries no standalone release objects; each model still names
+    # its release. Without a page date, normalize dates a release by its earliest API variant,
+    # which matched the page's releaseDate for every release while both were published.
+    for model in models.values():
+        rel = model["release"]
+        if rel.get("slug") and rel["slug"] not in releases:
+            releases[rel["slug"]] = {"slug": rel["slug"], "name": rel.get("name")}
     # The navigation's evaluation entry names the active version. News headlines in
     # the same payload also mention historical versions.
     versions = set()

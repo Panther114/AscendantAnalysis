@@ -106,3 +106,17 @@ def test_attach_slugs_keeps_colliding_page_rows_addressable():
          {"id": "bbbb2222-2", "slug": "nova-2-0-omni"}])
     assert [m["slug"] for m in board["models"]] == [
         "nova-2-0-omni", "nova-2-0-omni-bbbb2222"]
+
+
+def test_extract_takes_releases_from_models_when_the_page_has_no_release_objects():
+    board = aa_pages.extract(_page(
+        _model(), _model(name="GPT-6.1 Sol (High)", release="gpt-6-1-sol", suffix="High",
+                         id="bbbb2222-2"),
+        _evaluations("5.0.2")))
+    assert board["releases"] == [{"slug": "gpt-6-1-sol", "name": "GPT-6.1 Sol (High)"},
+                                 {"slug": "qwen4-max", "name": "Qwen4 Max"}]
+
+
+def test_extract_prefers_the_pages_own_release_objects():
+    board = aa_pages.extract(_page(_model(), _release(), _evaluations("5.0.2")))
+    assert board["releases"] == [_release()]

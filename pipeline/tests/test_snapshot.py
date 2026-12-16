@@ -95,3 +95,21 @@ def test_backfill_keeps_index_scale_fields_within_one_version():
         {"slug": "m0", "id": "id-0", "intelligenceIndex": 30.0, "intelligenceIndexCostPerTask": 2.0}]}
     carried = backfill(_api(1), board, prior)["models"][0]
     assert carried["intelligenceIndex"] == 30.0 and carried["intelligenceIndexCostPerTask"] == 2.0
+
+
+def test_backfill_carries_prior_release_records_the_page_no_longer_gives():
+    api = _api(2)
+    board = {"models": [{"slug": "m0", "id": "id-0", "deprecated": False}],
+             "releases": [{"slug": "r0", "name": "R0 renamed"}],
+             "release_of": {"m0": "r0"}}
+    prior = {"models": [{"slug": "m1", "id": "id-1", "release": {"slug": "r1"}}],
+             "release_of": {"m1": "r1"},
+             "releases": [{"slug": "r0", "name": "R0", "releaseDate": "2026-11-01"},
+                          {"slug": "r1", "name": "R1", "releaseDate": "2026-10-01"},
+                          {"slug": "gone", "name": "Gone", "releaseDate": "2025-01-01"}]}
+    out = backfill(api, board, prior)
+    assert out["releases"] == [
+        {"slug": "gone", "name": "Gone", "releaseDate": "2025-01-01"},
+        {"slug": "r0", "name": "R0 renamed", "releaseDate": "2026-11-01"},
+        {"slug": "r1", "name": "R1", "releaseDate": "2026-10-01"},
+    ]

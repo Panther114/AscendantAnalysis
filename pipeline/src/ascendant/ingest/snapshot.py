@@ -82,9 +82,18 @@ def backfill(api: dict, board: dict, prior: dict | None) -> dict:
             release_of[slug] = release
         models.append(obj)
         carried.append(slug)
+    # Release records: the page's own entry wins, but since 2026-12-15 the page lists only the
+    # releases of current models, by slug and name. Prior records (with their page release
+    # dates) are carried for every release the page no longer lists or dates, as models are.
+    releases = {r["slug"]: r for r in board.get("releases", [])}
+    for r in prior.get("releases", []):
+        cur = releases.get(r["slug"])
+        if cur is None or "releaseDate" not in cur:
+            releases[r["slug"]] = {**r, **{k: v for k, v in (cur or {}).items() if v is not None}}
     return {
         **board,
         "models": sorted(models, key=lambda m: m["slug"]),
+        "releases": [releases[k] for k in sorted(releases)],
         "release_of": dict(sorted(release_of.items())),
         "carried": sorted(carried),
     }
