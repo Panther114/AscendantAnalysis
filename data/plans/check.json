@@ -205,29 +205,45 @@
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "baidu-token-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "baidu-token-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "baidu-token-mini",
       "verified": "2026-10-20"
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "baidu-token-pro",
       "verified": "2026-10-20"
     },
@@ -316,8 +332,13 @@
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.codebuddy.ai/docs/ide/Account/pricing",
+        "https://www.codebuddy.ai/docs/ide/Account/credits"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "codebuddy-intl-pro",
       "verified": "2026-10-20"
     },
@@ -480,29 +501,45 @@
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "cursor-x-plus",
       "verified": "2026-10-20"
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "cursor-x-premium",
       "verified": "2026-10-20"
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "cursor-x-super",
       "verified": "2026-10-20"
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "cursor-x-ultra",
       "verified": "2026-10-20"
     },
@@ -1534,11 +1571,12 @@
     {
       "age_days": 62,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-lite",
       "verified": "2026-10-20"
@@ -1546,11 +1584,12 @@
     {
       "age_days": 62,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-pro",
       "verified": "2026-10-20"
@@ -1558,11 +1597,12 @@
     {
       "age_days": 62,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-pro-plus",
       "verified": "2026-10-20"
@@ -1570,11 +1610,12 @@
     {
       "age_days": 62,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-ultra",
       "verified": "2026-10-20"
@@ -1666,29 +1707,45 @@
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "xai-supergrok",
       "verified": "2026-10-20"
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "xai-supergrok-heavy",
       "verified": "2026-10-20"
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "xai-supergrok-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 62,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "xai-supergrok-plus",
       "verified": "2026-10-20"
     },
@@ -1800,7 +1857,7 @@
   ],
   "sources": {
     "total": 198,
-    "unreachable": 14
+    "unreachable": 19
   },
   "stale_after_days": 90
 }
