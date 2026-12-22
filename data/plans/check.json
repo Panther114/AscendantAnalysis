@@ -16,68 +16,47 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://help.aliyun.com/en/model-studio/token-plan-personal-overview"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "alibaba-token-essential",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://help.aliyun.com/en/model-studio/token-plan-personal-overview"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "alibaba-token-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
       "dead_sources": [
-        "https://help.aliyun.com/en/model-studio/token-plan-personal-overview",
         "https://linux.do/t/topic/2984804"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "alibaba-token-pro",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://help.aliyun.com/en/model-studio/token-plan-personal-overview"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "alibaba-token-standard",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://developer.aliyun.com/article/1724169"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "aliyun-coding-plan-pro",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://developer.aliyun.com/article/1765656"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "aliyun-token-essential",
       "verified": "2026-10-20"
     },
@@ -244,75 +223,43 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.baidu.com/doc/COMATE/s/rlnvnio4a"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "baidu-comate-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.baidu.com/doc/COMATE/s/rlnvnio4a"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "baidu-comate-pro",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.baidu.com/doc/qianfan/s/Dmrabu8b6",
-        "https://cloud.baidu.com/product/qianfan_home/token_plan_personal.html",
-        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
-      ],
-      "flags": [
-        "3 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "baidu-token-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.baidu.com/doc/qianfan/s/Dmrabu8b6",
-        "https://cloud.baidu.com/product/qianfan_home/token_plan_personal.html",
-        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
-      ],
-      "flags": [
-        "3 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "baidu-token-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.baidu.com/doc/qianfan/s/Dmrabu8b6",
-        "https://cloud.baidu.com/product/qianfan_home/token_plan_personal.html",
-        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
-      ],
-      "flags": [
-        "3 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "baidu-token-mini",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.baidu.com/doc/qianfan/s/Dmrabu8b6",
-        "https://cloud.baidu.com/product/qianfan_home/token_plan_personal.html",
-        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
-      ],
-      "flags": [
-        "3 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "baidu-token-pro",
       "verified": "2026-10-20"
     },
@@ -401,8 +348,13 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.codebuddy.ai/docs/ide/Account/pricing",
+        "https://www.codebuddy.ai/docs/ide/Account/credits"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "codebuddy-intl-pro",
       "verified": "2026-10-20"
     },
@@ -509,56 +461,36 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://www.ctyun.cn/act/AI/zhuanxiang"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "ctyun-coding-token-plan-10000",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://www.ctyun.cn/act/AI/zhuanxiang"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "ctyun-coding-token-plan-100000",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://www.ctyun.cn/act/AI/zhuanxiang"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "ctyun-coding-token-plan-25000",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://www.ctyun.cn/act/AI/zhuanxiang"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "ctyun-coding-token-plan-3000",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://www.ctyun.cn/act/AI/zhuanxiang"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "ctyun-coding-token-plan-50000",
       "verified": "2026-10-20"
     },
@@ -585,9 +517,7 @@
     },
     {
       "age_days": 0,
-      "dead_sources": [
-        "https://x.ai/news/x-subscription"
-      ],
+      "dead_sources": [],
       "devforth": {
         "baseline": 30.2,
         "class": "All",
@@ -604,17 +534,13 @@
         "price_usd": 8,
         "updated": "2026-12-07T09:15:05.466Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "flags": [],
       "id": "cursor-x-plus",
       "verified": "2026-12-22"
     },
     {
       "age_days": 0,
-      "dead_sources": [
-        "https://x.ai/news/x-subscription"
-      ],
+      "dead_sources": [],
       "devforth": {
         "baseline": 32.2,
         "class": "All",
@@ -631,17 +557,13 @@
         "price_usd": 30,
         "updated": "2026-12-21T23:16:05.156Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "flags": [],
       "id": "cursor-x-premium",
       "verified": "2026-12-22"
     },
     {
       "age_days": 0,
-      "dead_sources": [
-        "https://x.ai/news/x-subscription"
-      ],
+      "dead_sources": [],
       "devforth": {
         "baseline": 36.3,
         "class": "All",
@@ -658,17 +580,13 @@
         "price_usd": 100,
         "updated": "2026-12-21T23:16:10.575Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "flags": [],
       "id": "cursor-x-super",
       "verified": "2026-12-22"
     },
     {
       "age_days": 0,
-      "dead_sources": [
-        "https://x.ai/news/x-subscription"
-      ],
+      "dead_sources": [],
       "devforth": {
         "baseline": 60.4,
         "class": "All",
@@ -685,9 +603,7 @@
         "price_usd": 200,
         "updated": "2026-12-21T23:16:07.921Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "flags": [],
       "id": "cursor-x-ultra",
       "verified": "2026-12-22"
     },
@@ -907,23 +823,15 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://www.xfyun.cn/doc/spark/CodingPlan.html"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "iflytek-astron-efficient",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://www.xfyun.cn/doc/spark/CodingPlan.html"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "iflytek-astron-express",
       "verified": "2026-10-20"
     },
@@ -1269,34 +1177,28 @@
     {
       "age_days": 63,
       "dead_sources": [
-        "https://platform.minimaxi.com/docs/guides/pricing-token-plan",
         "https://github.com/yacuo/ai-coding-plan/blob/main/vendors/minimax-coding-plan.md"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "minimax-token-cn-build",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://platform.minimaxi.com/docs/guides/pricing-token-plan"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "minimax-token-cn-explore",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
       "dead_sources": [
-        "https://platform.minimaxi.com/docs/guides/pricing-token-plan",
         "https://github.com/yacuo/ai-coding-plan/blob/main/vendors/minimax-coding-plan.md"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "minimax-token-cn-go",
       "verified": "2026-10-20"
@@ -1668,100 +1570,69 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.tencent.com/act/pro/tokenplan"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "tencent-hy-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.tencent.com/act/pro/tokenplan"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "tencent-hy-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.tencent.com/act/pro/tokenplan"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "tencent-hy-pro",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.tencent.com/act/pro/tokenplan"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "tencent-hy-standard",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.tencent.com/act/pro/tokenplan"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "tencent-token-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.tencent.com/act/pro/tokenplan"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "tencent-token-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.tencent.com/act/pro/tokenplan"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "tencent-token-pro",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://cloud.tencent.com/act/pro/tokenplan"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "tencent-token-standard",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-lite",
       "verified": "2026-10-20"
@@ -1769,11 +1640,12 @@
     {
       "age_days": 63,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-pro",
       "verified": "2026-10-20"
@@ -1781,11 +1653,12 @@
     {
       "age_days": 63,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-pro-plus",
       "verified": "2026-10-20"
@@ -1793,11 +1666,12 @@
     {
       "age_days": 63,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-ultra",
       "verified": "2026-10-20"
@@ -1840,11 +1714,10 @@
     {
       "age_days": 63,
       "dead_sources": [
-        "https://linux.do/t/topic/2134094",
-        "https://post.smzdm.com/p/agg48d5w/"
+        "https://linux.do/t/topic/2134094"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "volcengine-ark-coding-lite",
       "verified": "2026-10-20"
@@ -1852,11 +1725,10 @@
     {
       "age_days": 63,
       "dead_sources": [
-        "https://linux.do/t/topic/2134094",
-        "https://post.smzdm.com/p/agg48d5w/"
+        "https://linux.do/t/topic/2134094"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "volcengine-ark-coding-pro",
       "verified": "2026-10-20"
@@ -2025,7 +1897,7 @@
   ],
   "sources": {
     "total": 189,
-    "unreachable": 27
+    "unreachable": 17
   },
   "stale_after_days": 90
 }
