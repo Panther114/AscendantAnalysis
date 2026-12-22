@@ -17,7 +17,7 @@ export function LabMark({ lab, name, size = 20 }: { lab: string; name?: string; 
     >
       {logo ? (
         // eslint-disable-next-line @next/next/no-img-element -- static export, tiny SVGs
-        <img src={`${BASE}/logos/${logo.file}`} alt="" width={size - pad * 2} height={size - pad * 2} className="h-full w-full object-contain" loading="lazy" decoding="async" />
+        <img src={`${BASE}/logos/${logo.file}`} alt="" width={size - pad * 2} height={size - pad * 2} className="h-full w-full object-contain" decoding="async" />
       ) : (
         <span className="text-[10px] font-semibold text-black">{(name ?? lab).slice(0, 2).toUpperCase()}</span>
       )}
