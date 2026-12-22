@@ -17,10 +17,10 @@ const controlClass = "w-full rounded-md border border-rule bg-surface px-2.5 py-
 const PERIODS: [string, string][] = [["30", "Past 30 days"], ["90", "Past 90 days"], ["365", "Past year"], ["all", "All releases"]];
 const DEFAULT_PERIOD = "90";
 const SORTS = [
-  { key: "impact", label: "Impact points" },
-  { key: "rivals", label: "Effect on rivals" },
+  { key: "impact", label: "Impact" },
+  { key: "rivals", label: "Rivals" },
   { key: "index", label: "Index" },
-  { key: "date", label: "Newest" },
+  { key: "date", label: "Date" },
 ];
 
 function Pagination({ page, pages, setPage }: { page: number; pages: number; setPage: (page: number) => void }) {
@@ -62,6 +62,8 @@ export function ReleaseExplorer({ records, today }: { records: ReleaseRecord[]; 
   const tier = ["frontier", "mid", "small", "untiered"].includes(tierParam) ? tierParam : "";
   const period = years.includes(periodParam) || PERIODS.some(([k]) => k === periodParam) ? periodParam : DEFAULT_PERIOD;
   const sort = SORTS.find(({ key }) => key === params.get("sort"))?.key ?? "impact";
+  const ascending = params.get("order") === "asc";
+  const orderLabel = ascending ? "Sort descending" : "Sort ascending";
   const debuts = params.get("debuts") !== "hide";
 
   const rows = useMemo(() => {
@@ -71,11 +73,11 @@ export function ReleaseExplorer({ records, today }: { records: ReleaseRecord[]; 
       (!term || `${r.name} ${r.labName} ${r.slug}`.toLowerCase().includes(term)) &&
       (!lab || r.lab === lab) && inPeriod(r.date) && (!tier || (r.tier ?? "untiered") === tier) && (debuts || !r.debut),
     );
-    if (sort === "date") return out;
-    if (sort === "rivals") return out.sort(byRivalEffect);
-    if (sort === "index") return out.sort((a, b) => b.intelligence - a.intelligence);
-    return out.sort(byImpact);
-  }, [records, years, today, query, lab, tier, period, sort, debuts]);
+    if (sort === "date") return ascending ? out.sort((a, b) => a.date.localeCompare(b.date)) : out;
+    if (sort === "index") return out.sort((a, b) => ascending ? a.intelligence - b.intelligence : b.intelligence - a.intelligence);
+    const compare = sort === "rivals" ? byRivalEffect : byImpact;
+    return out.sort((a, b) => compare(a, b, ascending));
+  }, [records, years, today, query, lab, tier, period, sort, ascending, debuts]);
   const max = Math.max(1, ...rows.map((r) => Math.abs(r.impact?.points ?? 0)));
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const page = Math.min(pageState, pages - 1);
@@ -111,7 +113,13 @@ export function ReleaseExplorer({ records, today }: { records: ReleaseRecord[]; 
         </select>
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-[13px] text-ink-2">
-        <Tabs options={SORTS} value={sort} onChange={(k) => update("sort", k === "impact" ? "" : k)} className="" />
+        <div className="flex max-w-full items-center gap-1.5">
+          <Tabs options={SORTS} value={sort} onChange={(k) => update("sort", k === "impact" ? "" : k)} className="[&_button]:px-1.5 sm:[&_button]:px-2" />
+          <button type="button" title={orderLabel} aria-label={orderLabel} onClick={() => update("order", ascending ? "" : "asc")}
+            className="grid size-7 shrink-0 place-items-center rounded-md border border-rule text-base leading-none hover:border-ink-3 hover:text-ink">
+            {ascending ? "↑" : "↓"}
+          </button>
+        </div>
         <label className="flex cursor-pointer items-center gap-1.5">
           <input type="checkbox" checked={debuts} onChange={(e) => update("debuts", e.target.checked ? "" : "hide")} className="accent-current" />
           Include debuts

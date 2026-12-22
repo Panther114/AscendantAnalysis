@@ -16,6 +16,8 @@ test("rival effects sort by magnitude, newest first for ties, with missing value
     largest: release("Largest", "a", "2026-01-01", impact(1, { rivals: -8 })),
   }, {}, ["a"], "2026-01-05");
   assert.deepEqual(rows.sort(byRivalEffect).map((r) => r.slug), ["largest", "gain", "loss", "zero", "missing"]);
+  assert.deepEqual(rows.sort((a, b) => byRivalEffect(a, b, true)).map((r) => r.slug), ["zero", "gain", "loss", "largest", "missing"]);
+  assert.deepEqual(rows.sort((a, b) => byImpact(a, b, true)).map((r) => r.slug), ["largest", "gain", "loss", "zero", "missing"]);
 });
 
 test("same-day releases keep their own impact", () => {

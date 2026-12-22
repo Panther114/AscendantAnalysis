@@ -44,14 +44,23 @@ export function releaseHistory(
     .sort((a, b) => b.date.localeCompare(a.date) || (b.impact?.points ?? 0) - (a.impact?.points ?? 0) || a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug));
 }
 
-/** Largest impact first; releases without a measured impact last. */
-export function byImpact(a: ReleaseRecord, b: ReleaseRecord): number {
-  return (b.impact?.points ?? -Infinity) - (a.impact?.points ?? -Infinity) || b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug);
+/** Missing measurements stay last in either direction. */
+function compareMeasured(a: number | undefined, b: number | undefined, ascending: boolean): number {
+  if (a == null || b == null) return Number(a == null) - Number(b == null);
+  return ascending ? a - b : b - a;
 }
 
-/** Largest change in rival health first, in either direction. Ties retain newest-first order. */
-export function byRivalEffect(a: ReleaseRecord, b: ReleaseRecord): number {
-  return (b.impact ? Math.abs(b.impact.rivals) : -1) - (a.impact ? Math.abs(a.impact.rivals) : -1);
+export function byImpact(a: ReleaseRecord, b: ReleaseRecord, ascending = false): number {
+  return compareMeasured(a.impact?.points, b.impact?.points, ascending) || b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug);
+}
+
+/** Compare magnitudes, retaining newest-first order for ties. */
+export function byRivalEffect(a: ReleaseRecord, b: ReleaseRecord, ascending = false): number {
+  return compareMeasured(
+    a.impact ? Math.abs(a.impact.rivals) : undefined,
+    b.impact ? Math.abs(b.impact.rivals) : undefined,
+    ascending,
+  );
 }
 
 /** ISO date `days` before `date`. */
