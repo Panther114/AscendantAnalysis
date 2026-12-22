@@ -203,6 +203,10 @@
   "file": "stepfun.svg",
   "source": "lobehub:stepfun-color"
  },
+ "subquadratic": {
+  "file": "subquadratic.svg",
+  "source": "artificialanalysis"
+ },
  "swiss-ai-initiative": {
   "file": "swiss-ai-initiative.png",
   "source": "artificialanalysis"
