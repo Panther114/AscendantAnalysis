@@ -27,7 +27,8 @@ def _universe(arg: str | None, shuffle_seed: int | None = None):
         rng.shuffle(board["releases"])
     cfg = config.load()
     legacy = snapshot.legacy_api(cfg)
-    return manifest, normalize.build(manifest, api, board, cfg, legacy), cfg, (api, board)
+    return manifest, normalize.build(manifest, api, board, cfg, legacy,
+                                     snapshot.known_groups(cfg)), cfg, (api, board)
 
 
 def cmd_ingest(args: argparse.Namespace) -> None:
@@ -91,13 +92,13 @@ def cmd_ledger_rebuild(args: argparse.Namespace) -> int:
     Index version are skipped. This restates the ledger; use it after a methodology change.
     """
     cfg = config.load()
-    legacy = snapshot.legacy_api(cfg)
+    legacy, groups = snapshot.legacy_api(cfg), snapshot.known_groups(cfg)
     led = None
     used = 0
     for d in sorted(p for p in SNAPSHOTS.iterdir() if (p / "manifest.json").exists()):
         manifest, api, board = snapshot.load(d)
         try:
-            u = normalize.build(manifest, api, board, cfg, legacy)
+            u = normalize.build(manifest, api, board, cfg, legacy, groups)
         except ValueError as e:
             print(f"skip {d.name}: {e}")
             continue

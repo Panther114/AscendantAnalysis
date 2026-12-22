@@ -188,3 +188,29 @@ def test_lab_stays_ranked_between_releases_after_its_lineup_expires(cfg):
     assert e.field(gap).active == ()
     assert e.score_all(gap)[0].health == 0
     assert e.score_all(second)[0].health > 0
+
+
+def test_lineup_weights_a_tier_win_by_capability(cfg):
+    """Winning a cheap tier with a weak model is worth less than the same win at the frontier."""
+    top = release("top-1", "top", D(2026, 8, 1), "T", [(60, 10)], 10.0)
+    tiny = release("tiny-1", "tiny", D(2026, 8, 1), "S", [(30, 0.1)], 0.1)
+    e = Engine(universe([top, tiny], TODAY), cfg)
+    f = e.field(TODAY)
+    (strong,), (weak,) = e.lineup("top", f)[1], e.lineup("tiny", f)[1]
+    floor = cfg.m("lineup")["capability_floor"]
+    assert strong.capability == 1.0
+    assert weak.capability == floor + (1 - floor) * 0.5
+    assert e.lineup("top", f)[0] / strong.score > e.lineup("tiny", f)[0] / weak.score
+
+
+def test_tier_slot_is_the_release_with_the_best_weighted_score(cfg):
+    top = release("top-1", "top", D(2026, 8, 1), "T", [(60, 10)], 10.0)
+    rival = release("r-1", "rival", D(2026, 8, 1), "R", [(35, 0.5)], 0.5)
+    cheap = release("a-1", "a", D(2026, 8, 1), "Nano", [(20, 0.01)], 0.05)
+    for iq in (15, 25, 36, 45):
+        extra = release("a-2", "a", D(2026, 8, 2), "Flash", [(iq, 0.6)], 0.6)
+        e = Engine(universe([top, rival, cheap, extra], TODAY), cfg)
+        f = e.field(TODAY)
+        slot = e.tier_scores(f, "small")["a"]
+        alone = e.tier_scores(f, "small", force=cheap)["a"]
+        assert slot.score * slot.capability >= alone.score * alone.capability

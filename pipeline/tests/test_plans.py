@@ -52,6 +52,24 @@ def test_plan_only_reprices_its_own_lineup():
     assert plans.best_plans(rows, [_plan("a", 20, 50)]) == {}
 
 
+def test_successor_inherits_the_multiplier_with_lower_confidence():
+    import datetime as dt
+
+    from conftest import release, universe
+    u = universe([release("r1", "a", dt.date(2026, 9, 1), "Opus", [(50, 1)], 1),
+                  release("r2", "a", dt.date(2026, 12, 1), "Opus", [(60, 1)], 1),
+                  release("other", "a", dt.date(2026, 12, 1), "Haiku", [(30, 1)], 1)],
+                 dt.date(2026, 12, 22))
+    raw = {"id": "p", "provider": "P", "product": "X", "plan": "p", "region": "global",
+           "price_usd": 20, "verified": "2026-12-22", "sources": [{"url": "https://e.x"}],
+           "confidence": "measured", "default_multiplier": 50,
+           "models": [{"name": "Opus 1", "release": "r1"}]}
+    carried = plans._plan_payload({**raw, "carry_forward": True}, {"r2", "other"}, 10, u)["models"][1:]
+    assert [(m["release"], m["multiplier"], m["confidence"], m["inherited_from"]) for m in carried] == [
+        ("r2", 50, "derived", "Opus 1")]
+    assert len(plans._plan_payload(raw, {"r2"}, 10, u)["models"]) == 1  # only plans that opt in
+
+
 def test_plan_below_api_value_is_no_subsidy():
     rows = [{"slug": "v", "release": "r1", "cost_per_task": 2.0}]
     assert plans.best_plans(rows, [_plan("a", 20, 0.7)]) == {}

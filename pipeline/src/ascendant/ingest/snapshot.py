@@ -178,6 +178,18 @@ def legacy_api(cfg) -> dict | None:
     return load(path)[1] if path and (path / "manifest.json").exists() else None
 
 
+def known_groups(cfg) -> dict[str, str]:
+    """AA model id -> release slug from the last snapshot with the full grouping (see
+    `normalize._restore_groups`); empty when that snapshot is not present."""
+    name = cfg.m("index").get("grouping_snapshot")
+    path = SNAPSHOTS / name if name else None
+    if not path or not (path / "manifest.json").exists():
+        return {}
+    _, api, board = load(path)
+    of = board["release_of"]
+    return {r["id"]: of[r["slug"]] for r in api["data"] if of.get(r["slug"])}
+
+
 def latest() -> Path:
     dirs = sorted(p for p in SNAPSHOTS.iterdir() if (p / "manifest.json").exists())
     if not dirs:

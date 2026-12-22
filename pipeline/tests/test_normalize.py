@@ -158,3 +158,40 @@ def test_carried_row_of_a_renamed_model_is_dropped():
     u = build({"date": "2026-11-24"}, {"data": [*rows, gone], "carried": ["gone"]}, board,
               config.load())
     assert "gone" in {v.slug for r in u.releases for v in r.variants}
+
+
+def _retired(slug, date, name=None):
+    return {"id": f"id-{slug}", "slug": slug, "name": name or slug, "release_date": date}
+
+
+def test_retired_models_regain_their_release():
+    from ascendant.normalize import _restore_groups
+    rows = [_retired("x-max", "2026-07-09", "X (Max)"), _retired("x-low", "2026-07-09", "X (Low)"),
+            _retired("y-high", "2026-06-01"), _retired("orphan", "2026-05-01")]
+    releases = [{"slug": "x", "modelNames": ["X (Max)", "X (Low)"]}]
+    got = _restore_groups(rows, {}, releases, {"id-y-high": "y"})
+    assert got == {"x-max": "x", "x-low": "x", "y-high": "y"}
+
+
+def test_reused_release_slug_does_not_merge_the_retired_model():
+    from ascendant.normalize import _restore_groups
+    rows = [_retired("flash-new", "2026-12-14"), _retired("flash-old", "2026-09-10")]
+    got = _restore_groups(rows, {"flash-new": "flash"}, [], {"id-flash-old": "flash"})
+    assert got == {"flash-new": "flash", "flash-old": "flash-2026-09-10"}
+
+
+def test_carried_model_is_split_from_a_release_that_reused_its_slug():
+    from ascendant.normalize import _restore_groups
+    rows = [_retired("new-hi", "2026-12-14"), _retired("new-lo", "2026-12-14"),
+            _retired("old", "2026-09-10"), _retired("retired-sibling", "2026-12-14")]
+    of = {r["slug"]: "flash" for r in rows}
+    got = _restore_groups(rows, of, [], {}, {"old", "retired-sibling"})
+    assert got == {**of, "old": "flash-2026-09-10"}
+
+
+def test_release_is_not_dated_before_its_earliest_variant():
+    import datetime as dt
+
+    from ascendant.normalize import _release_name_date
+    day = dt.date(2026, 12, 14)
+    assert _release_name_date({"releaseDate": "2026-09-10"}, "Flash (High)", [day]) == ("Flash", day)

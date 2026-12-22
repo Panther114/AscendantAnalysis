@@ -1,7 +1,7 @@
 # Ascendant Analysis Health Index, Methodology v1.
 # Every constant that influences a score lives here. Changing any value requires
 # bumping `version`, and the full history is recomputed.
-version: "1.11.0"
+version: "1.13.0"
 
 index:
   # Major version of the Artificial Analysis Intelligence Index every score is taken from. AA
@@ -18,6 +18,10 @@ index:
   bridge:
     snapshot: "2026-10-27"
     lab_shrinkage: 2.0
+  # Last snapshot in which AA still published the release of every model, retired ones included.
+  # Later snapshots take the grouping of retired models from it, so the reasoning efforts of one
+  # release are never counted as separate releases.
+  grouping_snapshot: "2026-11-13"
 
 field:
   shelf_life_days: 365        # a release with no successor in its product line drops out after this
@@ -69,7 +73,11 @@ lineup:
   tau_intelligence: 3.0       # index points
   tau_value: 3.0              # index points of value residual
   tau_speed: 0.25             # log units of speed residual
-  # LS = mw * best tier + (1 - mw) * mean over all tiers: a specialist that wins its tier
+  # A tier score only says how a release compares with others at its price, so winning the small
+  # tier used to count as much as winning the frontier. Each score is therefore multiplied by
+  # floor + (1 - floor) * (release's index / best index in the field). At 1.0 this has no effect.
+  capability_floor: 0.5
+  # LS = mw * best tier + (1 - mw) * mean over all tiers, both on the weighted scores: a specialist that wins its tier
   # scores well, a full lineup earns the breadth bonus.
   max_weight: 0.5
   # A missing tier counts missing_tier_credit * best tier score toward the mean (not 0).
@@ -94,7 +102,9 @@ momentum:
 freshness:
   grace_days: 21
   half_life_days: 45
-  floor: 0.5                  # applied as floor + (1 - floor) * phi
+  # Applied as floor + (1 - floor) * phi. At 0.5 a lab lost up to half its score between releases
+  # and regained it on the next launch day, so the ranking followed release timing.
+  floor: 0.7
   material_frontier_gap: 3.0  # within N index points of the tier leader at release
 
 lab_scope:
@@ -106,10 +116,12 @@ lab_scope:
   require_priced_release: true
 
 bands:
-  - [80, Ascendant]
-  - [65, Contending]
-  - [50, Competitive]
-  - [35, Trailing]
+  # Set in 1.13.0 so that each band keeps about the share of labs it had before the capability
+  # weight and the higher freshness floor lowered the scores (weekly replay since 2025).
+  - [75, Ascendant]
+  - [55, Contending]
+  - [40, Competitive]
+  - [25, Trailing]
   - [0, Peripheral]
 
 replay:

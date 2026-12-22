@@ -22,6 +22,7 @@ import yaml
 
 from ascendant import stats
 from ascendant.config import Config
+from ascendant.normalize import Universe
 from ascendant.paths import CONFIG, DATA
 
 PLANS_FILE = CONFIG / "coding_plans.yaml"
@@ -31,6 +32,10 @@ CHECK_FILE = DATA / "plans" / "check.json"
 # shows the raw multiplier; the weight only decides who wins, so a derived or generic figure
 # (a marketing "up to $X") cannot outrank a measured or official per-model one by being bigger.
 CONFIDENCE_WEIGHT = {"official": 1.0, "measured": 1.0, "derived": 0.85, "estimate": 0.6, "unknown": 0.5}
+
+# Confidence of a multiplier carried over to a newer release: one step below the reviewed figure.
+# "estimate" is the lowest level that still has a figure, so it stays.
+CARRIED_CONFIDENCE = {"official": "derived", "measured": "derived", "derived": "estimate"}
 
 
 def rank_value(multiplier: float, confidence: str | None) -> float:
@@ -67,10 +72,12 @@ def load_plans() -> dict[str, Any]:
     return _plain(yaml.safe_load(PLANS_FILE.read_text(encoding="utf-8")) or {})
 
 
-def models(api: dict, board: dict, cfg: Config, *, deprecated: bool = False) -> list[dict]:
+def models(api: dict, board: dict, cfg: Config, *, deprecated: bool = False,
+           universe: Universe | None = None) -> list[dict]:
     """Models with a measured cost per task, one row per AA variant (reasoning effort).
 
     Current models by default; `deprecated=True` returns the retired ones instead (the archive).
+    `universe` supplies the release grouping, which the page no longer has for retired models.
     """
     aliases: dict[str, str] = cfg.labs.get("aliases") or {}
     creator = {r["slug"]: aliases.get(r["model_creator"]["slug"], r["model_creator"]["slug"])
@@ -78,7 +85,10 @@ def models(api: dict, board: dict, cfg: Config, *, deprecated: bool = False) -> 
     api_intel = {r["slug"]: (r["evaluations"] or {}).get("artificial_analysis_intelligence_index")
                  for r in api["data"]}
     rel_name = {r["slug"]: r.get("name") for r in board["releases"]}
-    release_of: dict[str, str] = board["release_of"]
+    release_of: dict[str, str] = dict(board["release_of"])
+    for r in universe.releases if universe else []:
+        rel_name[r.slug] = r.name
+        release_of.update((v.slug, r.slug) for v in r.variants)
     rows = []
     for m in board["models"]:
         cpt = m.get("intelligenceIndexCostPerTask")
@@ -107,7 +117,31 @@ def models(api: dict, board: dict, cfg: Config, *, deprecated: bool = False) -> 
     return sorted(rows, key=lambda r: r["slug"])
 
 
-def _plan_payload(p: dict, known_releases: set[str], min_price: float) -> dict:
+def _carry_forward(lineup: list[dict], current: set[str], universe: Universe) -> list[dict]:
+    """Entries for current releases that succeed a reviewed one in the same product line.
+
+    A plan whose allowance is a pool of dollars at list price is worth the same multiple of the
+    price on a new model as on its predecessor. Each carried entry names the release it came from
+    and has its confidence lowered one step, until a review confirms or corrects it.
+    """
+    rel = {r.slug: r for r in universe.releases}
+    listed = {e["release"] for e in lineup}
+    out = []
+    for slug in sorted(current - listed):
+        new = rel.get(slug)
+        prior = [e for e in lineup if new and (old := rel.get(e["release"] or "")) and e["multiplier"]
+                 and (old.lab, old.line) == (new.lab, new.line) and old.date < new.date]
+        if not prior:
+            continue
+        src = max(prior, key=lambda e: (rel[e["release"]].date, e["release"]))
+        out.append({**src, "name": new.name, "release": slug, "in_snapshot": True,
+                    "confidence": CARRIED_CONFIDENCE.get(src["confidence"], src["confidence"]),
+                    "inherited_from": src["name"]})
+    return out
+
+
+def _plan_payload(p: dict, known_releases: set[str], min_price: float,
+                  universe: Universe | None = None) -> dict:
     default = p.get("default_multiplier")
     lineup = []
     for e in p.get("models") or []:
@@ -119,7 +153,11 @@ def _plan_payload(p: dict, known_releases: set[str], min_price: float) -> dict:
             "multiplier": stats.rnd(mult) if mult is not None else None,
             "basis": e.get("basis") or p.get("default_basis"),
             "confidence": e.get("confidence") or p.get("confidence"),
+            "inherited_from": None,
+            "range": e.get("range") or (p.get("range") if mult == default else None),
         })
+    if p.get("carry_forward") and universe:
+        lineup += _carry_forward(lineup, known_releases, universe)
     price = float(p["price_usd"])
     return {
         "id": p["id"],
@@ -184,6 +222,9 @@ def validate(raw: dict) -> list[str]:
         for s in p.get("sources") or []:
             if not str(s.get("url", "")).startswith("https://"):
                 errs.append(f"{pid}: source without https url")
+        for r in [p.get("range"), *(e.get("range") for e in p.get("models") or [])]:
+            if r is not None and not (len(r) == 2 and 0 < r[0] <= r[1]):
+                errs.append(f"{pid}: range must be [low, high]")
         for e in p.get("models") or []:
             m = e.get("multiplier", p.get("default_multiplier"))
             if m is not None and m <= 0:
@@ -191,25 +232,25 @@ def validate(raw: dict) -> list[str]:
     return errs
 
 
-def build(api: dict, board: dict, cfg: Config, snapshot_date: dt.date) -> dict:
+def build(api: dict, board: dict, cfg: Config, universe: Universe) -> dict:
     raw = load_plans()
     errs = validate(raw)
     if errs:
         raise ValueError("coding_plans.yaml: " + "; ".join(errs))
-    rows = models(api, board, cfg)
+    rows = models(api, board, cfg, universe=universe)
     known = {r["release"] for r in rows}
     min_price = float(raw.get("min_price_usd", 10))
-    plans = sorted((_plan_payload(p, known, min_price) for p in raw.get("plans") or []),
+    plans = sorted((_plan_payload(p, known, min_price, universe) for p in raw.get("plans") or []),
                    key=lambda p: (p["region"], p["provider"], p["price_usd"], p["id"]))
     check = json.loads(CHECK_FILE.read_text(encoding="utf-8")) if CHECK_FILE.exists() else None
     return {
-        "date": snapshot_date.isoformat(),
+        "date": universe.snapshot_date.isoformat(),
         "reviewed": str(raw.get("reviewed")),
         "min_price_usd": min_price,
         "fx": raw.get("fx") or {},
         "definition": raw.get("definition"),
         "models": rows,
-        "archive": models(api, board, cfg, deprecated=True),
+        "archive": models(api, board, cfg, deprecated=True, universe=universe),
         "plans": plans,
         "best": best_plans(rows, plans),
         "check": check,

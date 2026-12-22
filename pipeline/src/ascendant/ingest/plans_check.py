@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
@@ -91,7 +92,9 @@ def run(today: dt.date | None = None) -> dict:
         except (httpx.HTTPError, ValueError, KeyError, IndexError) as e:
             df, df_error = {}, f"{type(e).__name__}: {e}"
         urls = sorted({s["url"] for p in raw.get("plans") or [] for s in p.get("sources") or []})
-        probes = {u: _probe(client, u) for u in urls}
+        # Most of the time goes to slow or dead hosts, so the probes overlap.
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            probes = dict(zip(urls, pool.map(lambda u: _probe(client, u), urls), strict=True))
 
     plans = []
     for p in raw.get("plans") or []:

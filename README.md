@@ -1,21 +1,23 @@
 # Ascendant Analysis
 
-Two lenses on the same AI models, built from [Artificial Analysis](https://artificialanalysis.ai) data:
+Rankings of AI labs, the impact of each model release, and model costs, built from [Artificial Analysis](https://artificialanalysis.ai) data:
 
-- **Lab Index:** a deterministic health index for AI labs: how strong, competitive and current each
+- **Lab rankings:** a deterministic health index for AI labs: how strong, competitive and current each
   lab's model lineup is against its rivals.
-- **Cost & Plans:** Artificial Analysis's Intelligence vs. cost-per-task chart, with a switch that
+- **Releases:** the change each release made to its lab's health, measured separately for releases
+  launched on the same day.
+- **Costs and plans:** Artificial Analysis's Intelligence vs. cost-per-task chart, with a switch that
   re-prices every model through the best coding-plan subscription that serves it (Claude Code,
   Codex, OpenCode Go, GLM Coding Plan, ...), plus a catalog of every plan's price, subsidy, lineup,
   limits and sources.
 
 ![Overview](docs/screenshots/home.png)
 
-| Cost & Plans, API prices | Cost & Plans, through coding plans |
+| Costs at API prices | Costs through coding plans |
 |---|---|
 | ![API prices](docs/screenshots/cost.png) | ![Coding plans](docs/screenshots/cost-plans.png) |
 
-| Leaderboard | Lab page |
+| Lab standings | Lab page |
 |---|---|
 | ![Leaderboard](docs/screenshots/leaderboard.png) | ![Anthropic](docs/screenshots/lab-anthropic.png) |
 
@@ -52,20 +54,27 @@ AA's own scores as they appear. Models that never had a score are left out.
   is enough to score well.
 - **Lineup:** each lab's best-scoring release per tier (frontier / mid / small, by the release's own blended
   price against fixed cut-offs), scored against rivals on intelligence, value residual and speed.
-  A tier the lab has no release in counts half its best tier score, so pricing every model below
+  Each tier score is weighted by the release's index relative to the frontier (×0.5–1.0), so winning
+  the small tier counts for less than winning the frontier.
+  A tier the lab has no release in counts half its best weighted tier score, so pricing every model below
   the frontier cut-off is not penalised as if the lab had no strong model.
 - **Core:** a soft-max of the two, so a specialist that wins its niche can still be healthy.
 - **Momentum (×0.75–1.25):** the trend in at-release competitiveness between successive
   releases of the same product line.
-- **Freshness (×0.5–1.0):** decays with a 45-day half-life after a 21-day grace period since
+- **Freshness (×0.7–1.0):** decays with a 45-day half-life after a 21-day grace period since
   the last *material* release.
 
 A lab stays ranked from its first qualifying scored, priced release. Releases still age out of
 the competitive field, and a lab with no active models has zero health until it ships again.
 
+**Release impact** (`impact.py`): launch day is rescored with and without each release, using only the
+models released by then. Releases a lab ships on one day, plus the rivals' releases of that day, share
+the change by Shapley value, so the impacts add up exactly to the combined effect. Solo effect, rank
+with and without the release, and the effect on rivals are exported next to it (`releases.json`).
+
 The full write-up is on the site's Methodology page.
 
-## Cost & Plans
+## Costs and plans
 
 - **Models:** every current model variant with a measured cost per Intelligence Index task (from the
   same leaderboard snapshot), one dot per reasoning effort.
@@ -77,9 +86,11 @@ The full write-up is on the site's Methodology page.
 - **Data:** `config/coding_plans.yaml` is reviewed by hand and **never updated automatically**. Each
   plan cites dated sources and says how its multiplier was derived (official / measured / derived /
   estimate). Per-model multipliers are kept where they differ (OpenCode Go's per-model caps, Claude
-  Fable's separate cap, GLM's credit weights, ...). Every plan has one committed number per model
-  (no ranges or blanks), and tiers the provider scales linearly with price share one multiplier, so
+  Fable's separate cap, GLM's credit weights, ...). Every plan has one committed number per model;
+  `range` records the spread between independent sources and is shown next to it. Tiers the provider scales linearly with price share one multiplier, so
   a stated tier ratio (e.g. "5× Pro at 5× the price") is kept exactly.
+- **New releases:** plans with `carry_forward: true` pass a model's multiplier on to its successor in
+  the same product line, one confidence step lower (an estimate stays an estimate) and marked as carried over, until a review.
 - **Audit:** `uv run ascendant plans-check` (in CI on each scheduled run, non-blocking) compares the pinned values with
   Devforth's crowd-measured limits (`devforth_baseline` = what Devforth showed at review time), probes
   every source URL and flags plans not re-verified for 90 days. Flags appear as workflow annotations

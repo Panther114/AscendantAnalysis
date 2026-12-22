@@ -39,6 +39,7 @@ class TierSlot:
     pct_intelligence: float
     pct_value: float
     pct_speed: float | None
+    capability: float  # weight of this slot in the lineup: how close the release is to the frontier
 
 
 @dataclass
@@ -68,6 +69,12 @@ class LabScore:
     leads: list[Lead] = field(default_factory=list)
     tiers: list[TierSlot] = field(default_factory=list)
     history: list[ReleasePoint] = field(default_factory=list)
+    raw_health: float = 0.0  # before the 0-100 clamp and rounding
+
+
+def _credit(s: TierSlot) -> float:
+    """What a slot adds to the lineup: its score within the tier, weighted by capability."""
+    return s.score * s.capability
 
 
 # ---------------------------------------------------------------- engine
@@ -86,6 +93,12 @@ class Engine:
         for r in universe.releases:
             self.by_lab.setdefault(r.lab, []).append(r)
         self.tiers = launch_tiers(universe, cfg)
+
+    def seed_at_release(self, other: Engine, before: dt.date) -> None:
+        """Reuses another engine's launch-day results for releases launched before `before`. Valid
+        when both universes agree on everything launched up to then."""
+        self._at_release = {r.slug: hit for r in self.u.releases
+                            if r.date < before and (hit := other._at_release.get(r.slug))}
 
     def field(self, date: dt.date) -> Field:
         f = self._fields.get(date)
@@ -205,8 +218,8 @@ class Engine:
 
     def tier_scores(self, f: Field, tier: str, force: Release | None = None) -> dict[str, TierSlot]:
         """Per-lab slot in a tier. Unless `force` is given, a lab is represented by whichever of
-        its active releases in the tier scores best (rivals held at their most capable release),
-        so adding a release can never lower its lab's slot."""
+        its active releases in the tier has the best capability-weighted score (rivals held at their
+        most capable release), so adding a release next to it can never lower its lab's slot."""
         if force is not None:
             return self._tier_slots(f, tier, force)
         # Depends only on (field, tier), but lineup() asks for every tier once per lab, so compute
@@ -227,7 +240,7 @@ class Engine:
                 if len(rs) < 2 or r.slug == slots[lab].release:
                     continue
                 alt = self._tier_slots(f, tier, r)[lab]
-                if (alt.score, alt.release) > (slots[lab].score, slots[lab].release):
+                if (_credit(alt), alt.release) > (_credit(slots[lab]), slots[lab].release):
                     slots[lab] = alt
         ranked = sorted(slots.values(), key=lambda t: (-t.score, t.release))
         for i, t in enumerate(ranked, 1):
@@ -236,6 +249,7 @@ class Engine:
 
     def _tier_slots(self, f: Field, tier: str, force: Release | None = None) -> dict[str, TierSlot]:
         lc = self.cfg.m("lineup")
+        low, top = lc["capability_floor"], f.frontier_intelligence
         entries = self._tier_entries(f, tier, force)
         if not entries:
             return {}
@@ -252,7 +266,8 @@ class Engine:
                 score = (wi * pi + wv * pv) / (wi + wv)
             else:
                 score = wi * pi + wv * pv + ws * ps
-            slots[r.lab] = TierSlot(tier, r.slug, v.slug, score, 0, len(entries), pi, pv, ps)
+            slots[r.lab] = TierSlot(tier, r.slug, v.slug, score, 0, len(entries), pi, pv, ps,
+                                    low + (1 - low) * min(1.0, r.intelligence / top))
         ranked = sorted(slots.values(), key=lambda s: (-s.score, s.release))
         for i, s in enumerate(ranked, 1):
             s.rank = i
@@ -264,11 +279,12 @@ class Engine:
             return 0.0, slots
         lc = self.cfg.m("lineup")
         mw = lc["max_weight"]
-        best = max(s.score for s in slots)
+        best = max(_credit(s) for s in slots)
         # A missing tier is credited a fraction of the lab's best slot, not 0: tiers are set by
         # price, so a lab that prices low can never fill the frontier tier however strong it is.
         missing = len(TIERS) - len(slots)
-        mean = (math.fsum(s.score for s in slots) + missing * lc["missing_tier_credit"] * best) / len(TIERS)
+        mean = (math.fsum(_credit(s) for s in slots)
+                + missing * lc["missing_tier_credit"] * best) / len(TIERS)
         return mw * best + (1 - mw) * mean, slots
 
     # ------------------------------------------------------------ momentum / freshness
@@ -405,8 +421,8 @@ class Engine:
         core = mw * max(fl, ls) + (1 - mw) * (fl + ls) / 2
         M, m, slope, hist = self.momentum(lab, date)
         phi, fmult, days, last = self.freshness(lab, date)
-        health = max(0.0, min(100.0, 100 * core * M * fmult))
-        health = round(health, 1)
+        raw = 100 * core * M * fmult
+        health = round(max(0.0, min(100.0, raw)), 1)
         r6 = stats.rnd
         for ld in leads:
             ld.score, ld.margin = r6(ld.score), r6(ld.margin)
@@ -414,11 +430,13 @@ class Engine:
         for s in slots:
             s.score, s.pct_intelligence = r6(s.score), r6(s.pct_intelligence)
             s.pct_value, s.pct_speed = r6(s.pct_value), r6(s.pct_speed)
+            s.capability = r6(s.capability)
         return LabScore(
             lab=lab, health=health, band=self.band(health), core=r6(core), leadership=r6(fl),
             lineup=r6(ls), momentum=r6(M), momentum_m=r6(m), momentum_slope=r6(slope),
             freshness=r6(phi), freshness_multiplier=r6(fmult), days_since_material=days,
             last_material=last, leads=leads, tiers=slots, history=hist,
+            raw_health=r6(raw),
         )
 
     def score_all(self, date: dt.date, previously_ranked: Set[str] = frozenset()) -> list[LabScore]:

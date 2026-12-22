@@ -10,6 +10,7 @@ import dataclasses
 import datetime as dt
 import math
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field
 
 from ascendant import bridge as bridge_mod
@@ -143,7 +144,45 @@ def _hex_color(c: str | None) -> str | None:
 def _release_name_date(meta: dict, best_name: str, dates: list[dt.date]) -> tuple[str, dt.date]:
     name = meta.get("name") or re.sub(r"\s*\([^)]*\)", "", best_name).strip()
     date = dt.date.fromisoformat(meta["releaseDate"]) if meta.get("releaseDate") else None
-    return name, date or min(dates)
+    # AA can hand a release's slug to its successor (DeepSeek V4.1 Flash -> V4.1 Flash 1214). The
+    # carried page record then still holds the predecessor's date, earlier than every variant.
+    if date is None or date < min(dates):
+        date = min(dates)
+    return name, date
+
+
+def _restore_groups(rows: list[dict], release_of: dict[str, str], releases: list[dict],
+                    known: dict[str, str], carried: Collection[str] = ()) -> dict[str, str]:
+    """Model slug -> release slug, with the grouping of retired models put back.
+
+    Snapshots since 2026-11-16 have no release for models AA had already retired, so every
+    reasoning effort of, say, GPT-5.6 Sol looked like a release of its own (one launch day counted
+    18 releases) and competed with its siblings in the field and in momentum. The release is
+    recovered from the page's own record of a release's model names, then from `known` (AA model
+    id -> release slug, read from the last snapshot that had the full grouping).
+
+    A release slug can since have been reused for a newer model. Retired models recovered here, or
+    `carried` over from an earlier snapshot with their old mapping, then form their own release,
+    keyed by the old slug and their launch date.
+    """
+    by_name = {n: r["slug"] for r in sorted(releases, key=lambda r: r["slug"])
+               for n in r.get("modelNames") or []}
+    out = {r["slug"]: g for r in rows if (g := release_of.get(r["slug"]))}
+    launched: dict[str, str] = {}
+    for r in rows:
+        if (g := out.get(r["slug"])) and r.get("release_date") and r["slug"] not in carried:
+            launched[g] = min(launched.get(g, r["release_date"]), r["release_date"])
+    for r in rows:
+        if r["slug"] in out and r["slug"] not in carried:
+            continue
+        g = out.get(r["slug"]) or by_name.get(r["name"]) or known.get(r["id"])
+        if g is None:
+            continue
+        date = r.get("release_date")
+        if g in launched and date and date < launched[g]:
+            g = f"{g}-{date}"
+        out[r["slug"]] = g
+    return out
 
 
 def _impute_deprecated_prices(raw: list[dict], rel_meta: dict, line_ov: dict[str, str]) -> None:
@@ -209,7 +248,8 @@ def _drop_stale_carried(api: dict) -> dict:
 
 
 def build(manifest: dict, api: dict, board: dict, cfg: Config,
-          legacy_api: dict | None = None) -> Universe:
+          legacy_api: dict | None = None,
+          known_groups: dict[str, str] | None = None) -> Universe:
     snap_date = dt.date.fromisoformat(manifest["date"])
     api = _drop_stale_carried(api)
     aliases: dict[str, str] = cfg.labs.get("aliases") or {}
@@ -230,7 +270,8 @@ def build(manifest: dict, api: dict, board: dict, cfg: Config,
                    else "median_output_tokens_per_second")
     page = {m["slug"]: m for m in board["models"]}
     rel_meta = {r["slug"]: r for r in board["releases"]}
-    release_of: dict[str, str] = board["release_of"]
+    release_of = _restore_groups(api["data"], board["release_of"], board["releases"],
+                                 known_groups or {}, set(board.get("carried") or []))
 
     # Scores on the previous index version, used only to estimate models AA has not rescored.
     bridge = None

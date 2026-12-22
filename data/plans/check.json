@@ -16,47 +16,68 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://help.aliyun.com/en/model-studio/token-plan-personal-overview"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "alibaba-token-essential",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://help.aliyun.com/en/model-studio/token-plan-personal-overview"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "alibaba-token-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
       "dead_sources": [
+        "https://help.aliyun.com/en/model-studio/token-plan-personal-overview",
         "https://linux.do/t/topic/2984804"
       ],
       "flags": [
-        "1 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "alibaba-token-pro",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://help.aliyun.com/en/model-studio/token-plan-personal-overview"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "alibaba-token-standard",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://developer.aliyun.com/article/1724169"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "aliyun-coding-plan-pro",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://developer.aliyun.com/article/1765656"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "aliyun-token-essential",
       "verified": "2026-10-20"
     },
@@ -100,33 +121,63 @@
       "verified": "2026-10-20"
     },
     {
-      "age_days": 63,
+      "age_days": 0,
       "dead_sources": [],
-      "flags": [
-        "Devforth no longer lists this plan"
-      ],
-      "id": "anthropic-claude-max-20x",
-      "verified": "2026-10-20"
-    },
-    {
-      "age_days": 63,
-      "dead_sources": [],
-      "flags": [
-        "Devforth no longer lists this plan"
-      ],
-      "id": "anthropic-claude-max-5x",
-      "verified": "2026-10-20"
-    },
-    {
-      "age_days": 63,
-      "dead_sources": [
-        "https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026"
-      ],
       "devforth": {
-        "baseline": 60.9,
+        "baseline": 57.3,
         "class": "All",
         "confirmed": "2026-12-07",
-        "drift": -0.059,
+        "drift": 0.0,
+        "implied": 57.309,
+        "monthly_value_usd": {
+          "All": 11461.89,
+          "Fable": 2365.43
+        },
+        "multiplier": {
+          "All": 57.309,
+          "Fable": 11.827
+        },
+        "pinned": 57.3,
+        "price_usd": 200,
+        "updated": "2026-12-21T23:50:03.172Z"
+      },
+      "flags": [],
+      "id": "anthropic-claude-max-20x",
+      "verified": "2026-12-22"
+    },
+    {
+      "age_days": 0,
+      "dead_sources": [],
+      "devforth": {
+        "baseline": 57.3,
+        "class": "All",
+        "confirmed": "2026-12-07",
+        "drift": 0.0,
+        "implied": 57.309,
+        "monthly_value_usd": {
+          "All": 5730.95,
+          "Fable": 1203.5
+        },
+        "multiplier": {
+          "All": 57.309,
+          "Fable": 12.035
+        },
+        "pinned": 57.3,
+        "price_usd": 100,
+        "updated": "2026-12-21T23:50:03.086Z"
+      },
+      "flags": [],
+      "id": "anthropic-claude-max-5x",
+      "verified": "2026-12-22"
+    },
+    {
+      "age_days": 0,
+      "dead_sources": [],
+      "devforth": {
+        "baseline": 57.3,
+        "class": "All",
+        "confirmed": "2026-12-07",
+        "drift": 0.0,
         "implied": 57.309,
         "monthly_value_usd": {
           "All": 1146.19
@@ -134,15 +185,13 @@
         "multiplier": {
           "All": 57.309
         },
-        "pinned": 58.9,
+        "pinned": 57.3,
         "price_usd": 20,
         "updated": "2026-12-21T23:49:38.341Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "flags": [],
       "id": "anthropic-claude-pro",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
       "age_days": 65,
@@ -195,43 +244,75 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/COMATE/s/rlnvnio4a"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "baidu-comate-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/COMATE/s/rlnvnio4a"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "baidu-comate-pro",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Dmrabu8b6",
+        "https://cloud.baidu.com/product/qianfan_home/token_plan_personal.html",
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "3 source URL(s) unreachable"
+      ],
       "id": "baidu-token-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Dmrabu8b6",
+        "https://cloud.baidu.com/product/qianfan_home/token_plan_personal.html",
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "3 source URL(s) unreachable"
+      ],
       "id": "baidu-token-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Dmrabu8b6",
+        "https://cloud.baidu.com/product/qianfan_home/token_plan_personal.html",
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "3 source URL(s) unreachable"
+      ],
       "id": "baidu-token-mini",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Dmrabu8b6",
+        "https://cloud.baidu.com/product/qianfan_home/token_plan_personal.html",
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "3 source URL(s) unreachable"
+      ],
       "id": "baidu-token-pro",
       "verified": "2026-10-20"
     },
@@ -320,13 +401,8 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://www.codebuddy.ai/docs/ide/Account/pricing",
-        "https://www.codebuddy.ai/docs/ide/Account/credits"
-      ],
-      "flags": [
-        "2 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "codebuddy-intl-pro",
       "verified": "2026-10-20"
     },
@@ -433,36 +509,56 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.ctyun.cn/act/AI/zhuanxiang"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "ctyun-coding-token-plan-10000",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.ctyun.cn/act/AI/zhuanxiang"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "ctyun-coding-token-plan-100000",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.ctyun.cn/act/AI/zhuanxiang"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "ctyun-coding-token-plan-25000",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.ctyun.cn/act/AI/zhuanxiang"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "ctyun-coding-token-plan-3000",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.ctyun.cn/act/AI/zhuanxiang"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "ctyun-coding-token-plan-50000",
       "verified": "2026-10-20"
     },
@@ -488,48 +584,112 @@
       "verified": "2026-10-20"
     },
     {
-      "age_days": 63,
+      "age_days": 0,
       "dead_sources": [
-        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+        "https://x.ai/news/x-subscription"
       ],
+      "devforth": {
+        "baseline": 30.2,
+        "class": "All",
+        "confirmed": "2026-12-07",
+        "drift": 0.001,
+        "implied": 30.22,
+        "monthly_value_usd": {
+          "All": 241.76
+        },
+        "multiplier": {
+          "All": 30.22
+        },
+        "pinned": 30.2,
+        "price_usd": 8,
+        "updated": "2026-12-07T09:15:05.466Z"
+      },
       "flags": [
         "1 source URL(s) unreachable"
       ],
       "id": "cursor-x-plus",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 63,
+      "age_days": 0,
       "dead_sources": [
-        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+        "https://x.ai/news/x-subscription"
       ],
+      "devforth": {
+        "baseline": 32.2,
+        "class": "All",
+        "confirmed": "2026-12-07",
+        "drift": 0.001,
+        "implied": 32.235,
+        "monthly_value_usd": {
+          "All": 967.04
+        },
+        "multiplier": {
+          "All": 32.235
+        },
+        "pinned": 1.0,
+        "price_usd": 30,
+        "updated": "2026-12-21T23:16:05.156Z"
+      },
       "flags": [
         "1 source URL(s) unreachable"
       ],
       "id": "cursor-x-premium",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 63,
+      "age_days": 0,
       "dead_sources": [
-        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+        "https://x.ai/news/x-subscription"
       ],
+      "devforth": {
+        "baseline": 36.3,
+        "class": "All",
+        "confirmed": "2026-12-07",
+        "drift": -0.001,
+        "implied": 36.264,
+        "monthly_value_usd": {
+          "All": 3626.41
+        },
+        "multiplier": {
+          "All": 36.264
+        },
+        "pinned": 1.0,
+        "price_usd": 100,
+        "updated": "2026-12-21T23:16:10.575Z"
+      },
       "flags": [
         "1 source URL(s) unreachable"
       ],
       "id": "cursor-x-super",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 63,
+      "age_days": 0,
       "dead_sources": [
-        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
+        "https://x.ai/news/x-subscription"
       ],
+      "devforth": {
+        "baseline": 60.4,
+        "class": "All",
+        "confirmed": "2026-12-07",
+        "drift": 0.001,
+        "implied": 60.44,
+        "monthly_value_usd": {
+          "All": 12088.04
+        },
+        "multiplier": {
+          "All": 60.44
+        },
+        "pinned": 1.0,
+        "price_usd": 200,
+        "updated": "2026-12-21T23:16:07.921Z"
+      },
       "flags": [
         "1 source URL(s) unreachable"
       ],
       "id": "cursor-x-ultra",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
       "age_days": 63,
@@ -574,7 +734,7 @@
       "verified": "2026-10-20"
     },
     {
-      "age_days": 65,
+      "age_days": 0,
       "dead_sources": [],
       "devforth": {
         "baseline": 2.0,
@@ -594,10 +754,10 @@
       },
       "flags": [],
       "id": "github-copilot-max",
-      "verified": "2026-10-18"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 65,
+      "age_days": 0,
       "dead_sources": [],
       "devforth": {
         "baseline": 1.5,
@@ -617,10 +777,10 @@
       },
       "flags": [],
       "id": "github-copilot-pro",
-      "verified": "2026-10-18"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 65,
+      "age_days": 0,
       "dead_sources": [],
       "devforth": {
         "baseline": 1.79,
@@ -640,10 +800,10 @@
       },
       "flags": [],
       "id": "github-copilot-pro-plus",
-      "verified": "2026-10-18"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 63,
+      "age_days": 0,
       "dead_sources": [],
       "devforth": {
         "baseline": 8.7,
@@ -659,16 +819,16 @@
           "Main": 8.701,
           "Other": 2.175
         },
-        "pinned": 8.6,
+        "pinned": 8.7,
         "price_usd": 19.99,
         "updated": "2026-12-21T19:58:23.980Z"
       },
       "flags": [],
       "id": "google-ai-pro",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 63,
+      "age_days": 0,
       "dead_sources": [],
       "devforth": {
         "baseline": 17.4,
@@ -684,16 +844,16 @@
           "Main": 17.394,
           "Other": 4.348
         },
-        "pinned": 17.1,
+        "pinned": 17.4,
         "price_usd": 199.99,
         "updated": "2026-12-21T19:58:25.597Z"
       },
       "flags": [],
       "id": "google-ai-ultra-20x",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 63,
+      "age_days": 0,
       "dead_sources": [],
       "devforth": {
         "baseline": 8.7,
@@ -709,13 +869,13 @@
           "Main": 8.697,
           "Other": 2.174
         },
-        "pinned": 8.6,
+        "pinned": 8.7,
         "price_usd": 99.99,
         "updated": "2026-12-21T19:58:27.088Z"
       },
       "flags": [],
       "id": "google-ai-ultra-5x",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
       "age_days": 63,
@@ -747,15 +907,23 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.xfyun.cn/doc/spark/CodingPlan.html"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "iflytek-astron-efficient",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.xfyun.cn/doc/spark/CodingPlan.html"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "iflytek-astron-express",
       "verified": "2026-10-20"
     },
@@ -1101,28 +1269,34 @@
     {
       "age_days": 63,
       "dead_sources": [
+        "https://platform.minimaxi.com/docs/guides/pricing-token-plan",
         "https://github.com/yacuo/ai-coding-plan/blob/main/vendors/minimax-coding-plan.md"
       ],
       "flags": [
-        "1 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "minimax-token-cn-build",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://platform.minimaxi.com/docs/guides/pricing-token-plan"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "minimax-token-cn-explore",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
       "dead_sources": [
+        "https://platform.minimaxi.com/docs/guides/pricing-token-plan",
         "https://github.com/yacuo/ai-coding-plan/blob/main/vendors/minimax-coding-plan.md"
       ],
       "flags": [
-        "1 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "minimax-token-cn-go",
       "verified": "2026-10-20"
@@ -1226,13 +1400,13 @@
       "verified": "2026-10-18"
     },
     {
-      "age_days": 63,
+      "age_days": 0,
       "dead_sources": [],
       "devforth": {
-        "baseline": 0.25,
+        "baseline": 1.0,
         "class": "All",
         "confirmed": null,
-        "drift": 3.06,
+        "drift": 0.015,
         "implied": 1.015,
         "monthly_value_usd": {
           "All": 8.12
@@ -1240,26 +1414,22 @@
         "multiplier": {
           "All": 1.015
         },
-        "pinned": 0.25,
+        "pinned": 1.0,
         "price_usd": 8,
         "updated": "2026-12-06T23:21:26.788Z"
       },
-      "flags": [
-        "Devforth moved to x1.0 from x0.2 at review (+306%)"
-      ],
+      "flags": [],
       "id": "openai-chatgpt-go",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 63,
-      "dead_sources": [
-        "https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026"
-      ],
+      "age_days": 0,
+      "dead_sources": [],
       "devforth": {
-        "baseline": 15.2,
+        "baseline": 19.7,
         "class": "All",
         "confirmed": "2026-12-07",
-        "drift": 0.297,
+        "drift": 0.001,
         "implied": 19.719,
         "monthly_value_usd": {
           "All": 394.38
@@ -1267,27 +1437,22 @@
         "multiplier": {
           "All": 19.719
         },
-        "pinned": 14.4,
+        "pinned": 19.7,
         "price_usd": 20,
         "updated": "2026-12-13T22:16:34.691Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable",
-        "Devforth moved to x19.7 from x15.2 at review (+30%)"
-      ],
+      "flags": [],
       "id": "openai-chatgpt-plus",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 63,
-      "dead_sources": [
-        "https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026"
-      ],
+      "age_days": 0,
+      "dead_sources": [],
       "devforth": {
-        "baseline": 15.2,
+        "baseline": 39.4,
         "class": "All",
         "confirmed": "2026-12-07",
-        "drift": 1.595,
+        "drift": 0.001,
         "implied": 39.438,
         "monthly_value_usd": {
           "All": 3943.83
@@ -1295,27 +1460,22 @@
         "multiplier": {
           "All": 39.438
         },
-        "pinned": 14.4,
+        "pinned": 39.4,
         "price_usd": 100,
         "updated": "2026-12-13T22:16:36.202Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable",
-        "Devforth moved to x39.4 from x15.2 at review (+159%)"
-      ],
+      "flags": [],
       "id": "openai-chatgpt-pro-100",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 63,
-      "dead_sources": [
-        "https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026"
-      ],
+      "age_days": 0,
+      "dead_sources": [],
       "devforth": {
-        "baseline": 55.7,
+        "baseline": 39.4,
         "class": "All",
         "confirmed": "2026-12-07",
-        "drift": -0.292,
+        "drift": 0.001,
         "implied": 39.438,
         "monthly_value_usd": {
           "All": 7887.66
@@ -1323,41 +1483,34 @@
         "multiplier": {
           "All": 39.438
         },
-        "pinned": 14.4,
+        "pinned": 39.4,
         "price_usd": 200,
         "updated": "2026-12-13T22:16:37.748Z"
       },
-      "flags": [
-        "1 source URL(s) unreachable",
-        "Devforth moved to x39.4 from x55.7 at review (-29%)"
-      ],
+      "flags": [],
       "id": "openai-chatgpt-pro-200",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 63,
-      "dead_sources": [
-        "https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "age_days": 0,
+      "dead_sources": [],
+      "flags": [],
       "id": "openai-chatgpt-pro-500",
-      "verified": "2026-10-20"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 65,
+      "age_days": 0,
       "dead_sources": [],
       "flags": [],
       "id": "opencode-go",
-      "verified": "2026-10-18"
+      "verified": "2026-12-22"
     },
     {
-      "age_days": 65,
+      "age_days": 0,
       "dead_sources": [],
       "flags": [],
       "id": "opencode-go-plus",
-      "verified": "2026-10-18"
+      "verified": "2026-12-22"
     },
     {
       "age_days": 63,
@@ -1515,69 +1668,100 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.tencent.com/act/pro/tokenplan"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "tencent-hy-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.tencent.com/act/pro/tokenplan"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "tencent-hy-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.tencent.com/act/pro/tokenplan"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "tencent-hy-pro",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.tencent.com/act/pro/tokenplan"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "tencent-hy-standard",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.tencent.com/act/pro/tokenplan"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "tencent-token-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.tencent.com/act/pro/tokenplan"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "tencent-token-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.tencent.com/act/pro/tokenplan"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "tencent-token-pro",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.tencent.com/act/pro/tokenplan"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "tencent-token-standard",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
       "dead_sources": [
-        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "trae-cn-lite",
       "verified": "2026-10-20"
@@ -1585,12 +1769,11 @@
     {
       "age_days": 63,
       "dead_sources": [
-        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "trae-cn-pro",
       "verified": "2026-10-20"
@@ -1598,12 +1781,11 @@
     {
       "age_days": 63,
       "dead_sources": [
-        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "trae-cn-pro-plus",
       "verified": "2026-10-20"
@@ -1611,12 +1793,11 @@
     {
       "age_days": 63,
       "dead_sources": [
-        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "3 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "trae-cn-ultra",
       "verified": "2026-10-20"
@@ -1659,10 +1840,11 @@
     {
       "age_days": 63,
       "dead_sources": [
-        "https://linux.do/t/topic/2134094"
+        "https://linux.do/t/topic/2134094",
+        "https://post.smzdm.com/p/agg48d5w/"
       ],
       "flags": [
-        "1 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "volcengine-ark-coding-lite",
       "verified": "2026-10-20"
@@ -1670,10 +1852,11 @@
     {
       "age_days": 63,
       "dead_sources": [
-        "https://linux.do/t/topic/2134094"
+        "https://linux.do/t/topic/2134094",
+        "https://post.smzdm.com/p/agg48d5w/"
       ],
       "flags": [
-        "1 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "volcengine-ark-coding-pro",
       "verified": "2026-10-20"
@@ -1708,45 +1891,29 @@
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "xai-supergrok",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "xai-supergrok-heavy",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "xai-supergrok-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 63,
-      "dead_sources": [
-        "https://aitoolanalysis.com/supergrok-subscription-price-2026/"
-      ],
-      "flags": [
-        "1 source URL(s) unreachable"
-      ],
+      "dead_sources": [],
+      "flags": [],
       "id": "xai-supergrok-plus",
       "verified": "2026-10-20"
     },
@@ -1857,8 +2024,8 @@
     }
   ],
   "sources": {
-    "total": 198,
-    "unreachable": 19
+    "total": 189,
+    "unreachable": 27
   },
   "stale_after_days": 90
 }

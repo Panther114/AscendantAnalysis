@@ -1,16 +1,23 @@
-"""Regenerates tests/golden/health.json from the latest snapshot (top 15 labs)."""
+"""Regenerates tests/golden/health.json from the latest closed snapshot (top 15 labs).
 
+Today's snapshot (UTC) is skipped: a second ingest on the same day overwrites it.
+"""
+
+import datetime as dt
 import json
 from pathlib import Path
 
 from ascendant import config, normalize
 from ascendant.ingest import snapshot
+from ascendant.paths import SNAPSHOTS
 from ascendant.scoring import Engine
 
-path = snapshot.latest()
+today = dt.datetime.now(dt.UTC).date().isoformat()
+path = max(p for p in SNAPSHOTS.iterdir() if p.name < today and (p / "manifest.json").exists())
 manifest, api, board = snapshot.load(path)
 cfg = config.load()
-u = normalize.build(manifest, api, board, cfg, snapshot.legacy_api(cfg))
+u = normalize.build(manifest, api, board, cfg, snapshot.legacy_api(cfg),
+                        snapshot.known_groups(cfg))
 scores = Engine(u, cfg).score_all(u.snapshot_date)[:15]
 out = Path(__file__).parent / "golden" / "health.json"
 out.parent.mkdir(exist_ok=True)

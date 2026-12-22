@@ -15,8 +15,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ascendant import impact, plans, stats
 from ascendant import ledger as ledger_mod
-from ascendant import plans, stats
 from ascendant.config import Config
 from ascendant.field import TIERS
 from ascendant.ledger import Ledger
@@ -156,8 +156,16 @@ def _lab_status(engine: Engine, series: Series, lab: str, today) -> dict:
     }
 
 
-def _release_index(engine: Engine) -> dict:
-    """Export the entire recorded release history, including releases before the replay."""
+def _impact_payload(i: impact.Impact | None) -> dict | None:
+    if i is None:
+        return None
+    return {k: v for k, v in dataclasses.asdict(i).items() if k != "release"}
+
+
+def _release_index(engine: Engine, impacts: dict[str, impact.Impact] | None = None) -> dict:
+    """Export the entire recorded release history, including releases before the replay (those
+    have no impact, nor do releases of labs that were not ranked on the day)."""
+    impacts = impacts or {}
     return {
         r.slug: {"name": r.name, "lab": r.lab, "date": r.date.isoformat(), "line": r.line,
                  "tier": engine.tiers.get(r.slug), "intelligence": r.intelligence,
@@ -165,7 +173,8 @@ def _release_index(engine: Engine) -> dict:
                  "price_imputed": any(v.price_imputed for v in r.variants),
                  "material": engine.at_release(r)[1],
                  "materiality_margin": (stats.rnd(margin) if (margin := engine.materiality_margin(r)) is not None else None),
-                 "competitiveness": stats.rnd(engine.at_release(r)[0])}
+                 "competitiveness": stats.rnd(engine.at_release(r)[0]),
+                 "impact": _impact_payload(impacts.get(r.slug))}
         for r in engine.u.releases
     }
 
@@ -175,6 +184,7 @@ SENSITIVITY_PARAMS = [
     ("lineup", "max_weight"),
     ("lineup", "w_intelligence"),
     ("lineup", "w_value"),
+    ("lineup", "capability_floor"),
     ("leadership", "max_weight"),
     ("leadership", "tau_intelligence"),
     ("leadership", "tau_log_cost"),
@@ -292,7 +302,7 @@ def build(u: Universe, cfg: Config, manifest: dict, with_sensitivity: bool = Tru
             "momentum": ps.momentum, "freshness_multiplier": ps.freshness_multiplier,
         }
         board.append(d)
-    release_index = _release_index(engine)
+    release_index = _release_index(engine, impact.run(engine, series.days[0][0]))
     files = {
         "meta.json": {
             "schema": SCHEMA_VERSION,
@@ -316,7 +326,7 @@ def build(u: Universe, cfg: Config, manifest: dict, with_sensitivity: bool = Tru
         "perception.json": perception_diff(scores, series, cfg),
     }
     if raw is not None:
-        files["cost.json"] = plans.build(raw[0], raw[1], cfg, today)
+        files["cost.json"] = plans.build(raw[0], raw[1], cfg, u)
     if with_sensitivity:
         files["sensitivity.json"] = sensitivity(u, cfg, scores)
     out = {name: _dump(obj) for name, obj in files.items()}

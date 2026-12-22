@@ -77,10 +77,17 @@ jobs:
         working-directory: pipeline
         run: uv run --frozen ascendant export
 
+      # A lab new to the index gets its icon before the data commit; a failed download only leaves initials.
+      - name: Fetch logos of new labs
+        if: env.FETCH == 'true'
+        working-directory: web
+        continue-on-error: true
+        run: node scripts/fetch-logos.mjs
+
       - name: Commit data
         if: env.FETCH == 'true'
         run: |
-          git add data/snapshots data/plans data/history web/public/data
+          git add data/snapshots data/plans data/history web/public/data web/public/logos web/src/lib/logos.json
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0

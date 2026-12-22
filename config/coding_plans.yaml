@@ -6,8 +6,12 @@
 # (null = not a model AA tracks). confidence: official | measured | derived | estimate. Every model has one committed
 # number (no ranges or blanks); tiers the provider scales linearly with price share one multiplier. exclude_reason keeps a
 # plan in the catalog but out of the best-plan pick (closed to new subscribers, sold out).
+# range: [low, high] multiplier across independent current sources, shown next to the pinned value. On a
+# plan it applies to models at the default multiplier; other models state their own.
+# carry_forward: the allowance is a dollar pool, so a newer release in a listed model's product line
+# inherits that model's multiplier (shown as carried over) until someone verifies it.
 version: 1
-reviewed: '2026-10-20'
+reviewed: '2026-12-22'
 min_price_usd: 10
 stale_after_days: 90
 fx:
@@ -29,55 +33,63 @@ plans:
   - JetBrains
   - Copilot CLI
   - Copilot coding agent
-  verified: '2026-10-18'
+  verified: '2026-12-22'
   confidence: official
   devforth: github-copilot-pro
   devforth_baseline: 1.5
   default_multiplier: 1.5
   default_basis: 'Official: 1,500 credits × $0.01 = $15 of API-priced usage ÷ $10 = ×1.5. Only the base credits (×1.0) are
     guaranteed.'
-  caveats: Per-plan model availability not verified for every model; Auto model selection takes a further 10% off.
+  caveats: The price list covers every model shown; plan-level access was confirmed for Claude Opus, Fable and Haiku only.
+    Claude Opus and Fable are not included on Pro.
   sources:
   - url: https://docs.github.com/en/copilot/get-started/plans
     title: GitHub Copilot plans (official)
-    date: '2026-10-18'
+    date: '2026-12-22'
   - url: https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals
     title: Copilot usage-based billing (official)
-    date: '2026-10-18'
+    date: '2026-12-22'
   - url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
     title: Copilot models and pricing (official)
-    date: '2026-10-18'
+    date: '2026-12-22'
   models:
-  - name: Claude Opus 5.5
-    release: claude-opus-5-5
+  - name: GPT-6.3 Astra
+    release: gpt-6-3-astra
     confidence: official
-  - name: Claude Sonnet 5.5
-    release: claude-sonnet-5-5
+  - name: GPT-6.2 Sol
+    release: gpt-6-2-sol
     confidence: official
-  - name: Claude Fable 5.1
-    release: claude-fable-5-1
-    confidence: official
-  - name: Claude Haiku 5.5
-    release: claude-haiku-5-5
-    confidence: official
-  - name: GPT-6 Astra
-    release: gpt-6-astra
-    confidence: official
-  - name: GPT-6.1 Sol
-    release: gpt-6-1-sol
+  - name: GPT-6.1 Terra
+    release: gpt-6-1-terra
     confidence: official
   - name: GPT-6 Luna
     release: gpt-6-luna
     confidence: official
-  - name: Gemini 4 Argon
-    release: gemini-4-argon
+  - name: Claude Sonnet 5.6
+    release: claude-sonnet-5-6
+    confidence: official
+  - name: Claude Haiku 5.5
+    release: claude-haiku-5-5
+    confidence: official
+  - name: Gemini 4 Neon
+    release: gemini-4-neon
+    confidence: official
+  - name: Gemini 4 Carbon
+    release: gemini-4-carbon
+    confidence: official
+  - name: Gemini 4 Hydrogen
+    release: gemini-4-hydrogen
+    confidence: official
+  - name: Gemini Helium
+    release: gemini-helium
     confidence: official
   - name: Grok 4.7
     release: grok-4-7
     confidence: official
-  - name: Kimi K3
-    release: kimi-k3
+  - name: Kimi K3.1 Pro
+    release: kimi-k3-1-pro
     confidence: official
+  carry_forward: true
 - id: github-copilot-pro-plus
   provider: GitHub
   product: GitHub Copilot
@@ -92,55 +104,68 @@ plans:
   - JetBrains
   - Copilot CLI
   - Copilot coding agent
-  verified: '2026-10-18'
+  verified: '2026-12-22'
   confidence: official
   devforth: github-copilot-pro-plus
   devforth_baseline: 1.79
   default_multiplier: 1.79
   default_basis: 'Official: 7,000 credits × $0.01 = $70 of API-priced usage ÷ $39 = ×1.79. Only the base credits (×1.0) are
     guaranteed.'
-  caveats: Per-plan model availability not verified for every model; Auto model selection takes a further 10% off.
+  caveats: The price list covers every model shown; plan-level access was confirmed for Claude Opus, Fable and Haiku only.
   sources:
   - url: https://docs.github.com/en/copilot/get-started/plans
     title: GitHub Copilot plans (official)
-    date: '2026-10-18'
+    date: '2026-12-22'
   - url: https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals
     title: Copilot usage-based billing (official)
-    date: '2026-10-18'
+    date: '2026-12-22'
   - url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
     title: Copilot models and pricing (official)
-    date: '2026-10-18'
+    date: '2026-12-22'
   models:
-  - name: Claude Opus 5.5
-    release: claude-opus-5-5
+  - name: Claude Opus 5.6
+    release: claude-opus-5-6
     confidence: official
-  - name: Claude Sonnet 5.5
-    release: claude-sonnet-5-5
+  - name: Claude Fable 5.2
+    release: claude-fable-5-2
     confidence: official
-  - name: Claude Fable 5.1
-    release: claude-fable-5-1
+  - name: GPT-6.3 Astra
+    release: gpt-6-3-astra
     confidence: official
-  - name: Claude Haiku 5.5
-    release: claude-haiku-5-5
+  - name: GPT-6.2 Sol
+    release: gpt-6-2-sol
     confidence: official
-  - name: GPT-6 Astra
-    release: gpt-6-astra
-    confidence: official
-  - name: GPT-6.1 Sol
-    release: gpt-6-1-sol
+  - name: GPT-6.1 Terra
+    release: gpt-6-1-terra
     confidence: official
   - name: GPT-6 Luna
     release: gpt-6-luna
     confidence: official
-  - name: Gemini 4 Argon
-    release: gemini-4-argon
+  - name: Claude Sonnet 5.6
+    release: claude-sonnet-5-6
+    confidence: official
+  - name: Claude Haiku 5.5
+    release: claude-haiku-5-5
+    confidence: official
+  - name: Gemini 4 Neon
+    release: gemini-4-neon
+    confidence: official
+  - name: Gemini 4 Carbon
+    release: gemini-4-carbon
+    confidence: official
+  - name: Gemini 4 Hydrogen
+    release: gemini-4-hydrogen
+    confidence: official
+  - name: Gemini Helium
+    release: gemini-helium
     confidence: official
   - name: Grok 4.7
     release: grok-4-7
     confidence: official
-  - name: Kimi K3
-    release: kimi-k3
+  - name: Kimi K3.1 Pro
+    release: kimi-k3-1-pro
     confidence: official
+  carry_forward: true
 - id: github-copilot-max
   provider: GitHub
   product: GitHub Copilot
@@ -155,55 +180,68 @@ plans:
   - JetBrains
   - Copilot CLI
   - Copilot coding agent
-  verified: '2026-10-18'
+  verified: '2026-12-22'
   confidence: official
   devforth: github-copilot-max
   devforth_baseline: 2.0
   default_multiplier: 2.0
   default_basis: 'Official: 20,000 credits × $0.01 = $200 of API-priced usage ÷ $100 = ×2.0. Only the base credits (×1.0)
     are guaranteed.'
-  caveats: Per-plan model availability not verified for every model; Auto model selection takes a further 10% off.
+  caveats: The price list covers every model shown; plan-level access was confirmed for Claude Opus, Fable and Haiku only.
   sources:
   - url: https://docs.github.com/en/copilot/get-started/plans
     title: GitHub Copilot plans (official)
-    date: '2026-10-18'
+    date: '2026-12-22'
   - url: https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals
     title: Copilot usage-based billing (official)
-    date: '2026-10-18'
+    date: '2026-12-22'
   - url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
     title: Copilot models and pricing (official)
-    date: '2026-10-18'
+    date: '2026-12-22'
   models:
-  - name: Claude Opus 5.5
-    release: claude-opus-5-5
+  - name: Claude Opus 5.6
+    release: claude-opus-5-6
     confidence: official
-  - name: Claude Sonnet 5.5
-    release: claude-sonnet-5-5
+  - name: Claude Fable 5.2
+    release: claude-fable-5-2
     confidence: official
-  - name: Claude Fable 5.1
-    release: claude-fable-5-1
+  - name: GPT-6.3 Astra
+    release: gpt-6-3-astra
     confidence: official
-  - name: Claude Haiku 5.5
-    release: claude-haiku-5-5
+  - name: GPT-6.2 Sol
+    release: gpt-6-2-sol
     confidence: official
-  - name: GPT-6 Astra
-    release: gpt-6-astra
-    confidence: official
-  - name: GPT-6.1 Sol
-    release: gpt-6-1-sol
+  - name: GPT-6.1 Terra
+    release: gpt-6-1-terra
     confidence: official
   - name: GPT-6 Luna
     release: gpt-6-luna
     confidence: official
-  - name: Gemini 4 Argon
-    release: gemini-4-argon
+  - name: Claude Sonnet 5.6
+    release: claude-sonnet-5-6
+    confidence: official
+  - name: Claude Haiku 5.5
+    release: claude-haiku-5-5
+    confidence: official
+  - name: Gemini 4 Neon
+    release: gemini-4-neon
+    confidence: official
+  - name: Gemini 4 Carbon
+    release: gemini-4-carbon
+    confidence: official
+  - name: Gemini 4 Hydrogen
+    release: gemini-4-hydrogen
+    confidence: official
+  - name: Gemini Helium
+    release: gemini-helium
     confidence: official
   - name: Grok 4.7
     release: grok-4-7
     confidence: official
-  - name: Kimi K3
-    release: kimi-k3
+  - name: Kimi K3.1 Pro
+    release: kimi-k3-1-pro
     confidence: official
+  carry_forward: true
 - id: opencode-go
   provider: OpenCode
   product: OpenCode
@@ -216,107 +254,142 @@ plans:
   tools:
   - OpenCode
   - any OpenAI/Anthropic-compatible coding agent
-  verified: '2026-10-18'
+  verified: '2026-12-22'
   confidence: official
   default_basis: Official per-model monthly cap ÷ plan price, re-valued at the model's list price where OpenCode's token price
     differs.
   caveats: Promotions (Step 5 Preview 4×, Gemini Argon Contributor 2×) are excluded. Because caps are per model, mixing models
     yields more total value than any single model's subsidy.
   sources:
-  - url: https://opencode.ai/docs/go/
-    title: 'OpenCode Go docs: per-model monthly limits and token prices (official)'
-    date: '2026-10-18'
+  - url: https://opencode.ai/console/go
+    title: 'OpenCode Go: monthly limit per model (official)'
+    date: '2026-12-22'
+    used_for: per-model caps
+  - url: https://opencode.ai/docs/go
+    title: OpenCode Go documentation (official)
+    date: '2026-12-22'
+    used_for: price, 5-hour and weekly shares
   models:
-  - name: GLM-5.3
-    release: glm-5-3
-    multiplier: 1.5
-    basis: $15/month cap ÷ $10 = ×1.5.
-    confidence: official
-  - name: GLM-5.3-Flash
-    release: glm-5-3-flash
-    multiplier: 6.0
-    basis: $60/month cap ÷ $10 = ×6.
-    confidence: official
   - name: Kimi K3
     release: kimi-k3
     multiplier: 1.5
-    basis: $15/month cap ÷ $10 = ×1.5.
+    basis: $15 monthly cap ÷ $10.
     confidence: official
-  - name: Kimi K2.7 Code
-    release: kimi-k2-7-code
-    multiplier: 6.0
-    basis: $60/month cap ÷ $10 = ×6.
-    confidence: official
-  - name: LongCat-2.0
-    release: longcat-2-0
-    multiplier: 14.86
-    basis: $60/month cap ÷ $10 = ×6, re-valued at list price (OpenCode charges $0.3/$1.2 vs list $0.75/$2.95 per 1M, ×2.48).
-    confidence: official
-  - name: Step 5 Preview
-    release: step-5-preview
+  - name: Gemini 4 Argon
+    release: gemini-4-argon
     multiplier: 1.5
-    basis: $15/month cap ÷ $10 = ×1.5.
+    basis: $15 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: Grok 4.7
+    release: grok-4-7
+    multiplier: 1.5
+    basis: $15 monthly cap ÷ $10.
+    confidence: official
+  - name: GLM-5.4
+    release: glm-5-4
+    multiplier: 1.5
+    basis: $15 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: Step 5
+    release: step-5
+    multiplier: 1.5
+    basis: $15 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: Qwen4 Max
+    release: qwen4-max
+    multiplier: 1.5
+    basis: $15 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: Kimi K3.1 Pro
+    release: kimi-k3-1-pro
+    multiplier: 6.0
+    basis: $60 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: MiniMax-M4
+    release: minimax-m4
+    multiplier: 1.5
+    basis: $15 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: DeepSeek V4 Pro
+    release: deepseek-v4-pro
+    multiplier: 1.5
+    basis: $15 monthly cap ÷ $10.
+    confidence: official
+  - name: GLM-5.3
+    release: glm-5-3
+    multiplier: 20.0
+    basis: $200 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: Tencent Hy4
+    release: tencent-hy4
+    multiplier: 6.0
+    basis: $60 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: MiniMax-M3
+    release: minimax-m3
+    multiplier: 6.0
+    basis: $60 monthly cap ÷ $10.
     confidence: official
   - name: MiMo-V2.6-Pro
     release: mimo-v2-6-pro
     multiplier: 1.5
-    basis: $15/month cap ÷ $10 = ×1.5.
-    confidence: official
-  - name: MiMo-V2.6-Flash
-    release: mimo-v2-6-flash
-    multiplier: 6.0
-    basis: $60/month cap ÷ $10 = ×6.
-    confidence: official
-  - name: MiniMax M3
-    release: minimax-m3
-    multiplier: 6.0
-    basis: $60/month cap ÷ $10 = ×6.
-    confidence: official
-  - name: Qwen3.8 Max
-    release: qwen3-8-max
-    multiplier: 1.5
-    basis: $15/month cap ÷ $10 = ×1.5.
-    confidence: official
-  - name: Qwen3.8 Flash
-    release: qwen3-8-flash-next
-    multiplier: 3.0
-    basis: $30/month cap ÷ $10 = ×3; OpenCode's 'Qwen3.8 Flash' matched to AA's Qwen3.8-Flash-Next by identical pricing.
-    confidence: official
-  - name: Qwen3.7 Plus
-    release: qwen3-7-plus
-    multiplier: 6.0
-    basis: $60/month cap ÷ $10 = ×6.
-    confidence: official
-  - name: DeepSeek V4.1 Flash
-    release: deepseek-v4-1-flash
-    multiplier: 8.0
-    basis: $80/month cap ÷ $10 = ×8; peak-hour price used (off-peak tokens cost half, doubling the allowance).
-    confidence: official
-  - name: DeepSeek V4 Pro
-    release: deepseek-v4-pro
-    multiplier: 1.5
-    basis: $15/month cap ÷ $10 = ×1.5; peak-hour price used (off-peak tokens cost half, doubling the allowance).
-    confidence: official
-  - name: Hy3
-    release: hy3
-    multiplier: 5.78
-    basis: $60/month cap ÷ $10 = ×6, re-valued at list price (OpenCode charges $0.14/$0.58 vs list $0.136/$0.555 per 1M, ×0.96).
-    confidence: official
-  - name: Grok 4.7
-    release: grok-4-7
-    multiplier: 1.5
-    basis: $15/month cap ÷ $10 = ×1.5.
-    confidence: official
-  - name: GPT 6 Luna
-    release: gpt-6-luna
-    multiplier: 1.5
-    basis: $15/month cap ÷ $10 = ×1.5.
+    basis: $15 monthly cap ÷ $10.
     confidence: official
   - name: Claude Haiku 5.5
     release: claude-haiku-5-5
     multiplier: 1.5
-    basis: $15/month cap ÷ $10 = ×1.5.
+    basis: $15 monthly cap ÷ $10.
     confidence: official
+  - name: MiniMax-M3.1-Flash
+    release: minimax-m3-1-flash
+    multiplier: 2.0
+    basis: $20 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: GPT-6 Luna
+    release: gpt-6-luna
+    multiplier: 1.5
+    basis: $15 monthly cap ÷ $10.
+    confidence: official
+  - name: Qwen3.8 Max
+    release: qwen3-8-max
+    multiplier: 1.5
+    basis: $15 monthly cap ÷ $10.
+    confidence: official
+  - name: Qwen3.7 Plus
+    release: qwen3-7-plus
+    multiplier: 6.0
+    basis: $60 monthly cap ÷ $10.
+    confidence: official
+  - name: Qwen3.8 Flash
+    release: qwen3-8-flash-next
+    multiplier: 3.0
+    basis: $30 monthly cap ÷ $10.
+    confidence: official
+  - name: GLM-5.3-Flash
+    release: glm-5-3-flash
+    multiplier: 6.0
+    basis: $60 monthly cap ÷ $10.
+    confidence: official
+  - name: MiMo-V2.6-Flash
+    release: mimo-v2-6-flash
+    multiplier: 6.0
+    basis: $60 monthly cap ÷ $10.
+    confidence: official
+  - name: Muse Ember 1.1
+    release: muse-ember-1-1
+    multiplier: 6.0
+    basis: $60 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: DeepSeek V4.1 Flash 1214
+    release: deepseek-v4-1-flash
+    multiplier: 8.0
+    basis: $100 monthly cap ÷ $10, re-valued at list price (OpenCode charges 1.25× list).
+    confidence: official
+  - name: Tencent Hy4 Flash
+    release: tencent-hy4-flash
+    multiplier: 10.0
+    basis: $100 monthly cap ÷ $10; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
 - id: opencode-go-plus
   provider: OpenCode
   product: OpenCode
@@ -329,108 +402,142 @@ plans:
   tools:
   - OpenCode
   - any OpenAI/Anthropic-compatible coding agent
-  verified: '2026-10-18'
+  verified: '2026-12-22'
   confidence: official
   default_basis: Official per-model monthly cap ÷ plan price, re-valued at the model's list price where OpenCode's token price
     differs.
   caveats: Promotions (Step 5 Preview 4×, Gemini Argon Contributor 2×) are excluded. Because caps are per model, mixing models
     yields more total value than any single model's subsidy.
   sources:
-  - url: https://opencode.ai/docs/go/
-    title: 'OpenCode Go docs: per-model monthly limits and token prices (official)'
-    date: '2026-10-18'
+  - url: https://opencode.ai/console/go
+    title: 'OpenCode Go: monthly limit per model (official)'
+    date: '2026-12-22'
+    used_for: per-model caps
+  - url: https://opencode.ai/docs/go
+    title: OpenCode Go documentation (official)
+    date: '2026-12-22'
+    used_for: price, 5-hour and weekly shares
   models:
-  - name: GLM-5.3
-    release: glm-5-3
-    multiplier: 3.0
-    basis: $120/month cap ÷ $40 = ×3.
-    confidence: official
-  - name: GLM-5.3-Flash
-    release: glm-5-3-flash
-    multiplier: 4.5
-    basis: $180/month cap ÷ $40 = ×4.5.
-    confidence: official
   - name: Kimi K3
     release: kimi-k3
     multiplier: 1.5
-    basis: $60/month cap ÷ $40 = ×1.5.
+    basis: $60 monthly cap ÷ $40.
     confidence: official
-  - name: Kimi K2.7 Code
-    release: kimi-k2-7-code
-    multiplier: 4.5
-    basis: $180/month cap ÷ $40 = ×4.5.
-    confidence: official
-  - name: LongCat-2.0
-    release: longcat-2-0
-    multiplier: 14.86
-    basis: $240/month cap ÷ $40 = ×6, re-valued at list price (OpenCode charges $0.3/$1.2 vs list $0.75/$2.95 per 1M, ×2.48).
-    confidence: official
-  - name: Step 5 Preview
-    release: step-5-preview
+  - name: Gemini 4 Argon
+    release: gemini-4-argon
     multiplier: 1.5
-    basis: $60/month cap ÷ $40 = ×1.5.
+    basis: $60 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: Grok 4.7
+    release: grok-4-7
+    multiplier: 1.5
+    basis: $60 monthly cap ÷ $40.
+    confidence: official
+  - name: GLM-5.4
+    release: glm-5-4
+    multiplier: 1.5
+    basis: $60 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: Step 5
+    release: step-5
+    multiplier: 1.5
+    basis: $60 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: Qwen4 Max
+    release: qwen4-max
+    multiplier: 1.5
+    basis: $60 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: Kimi K3.1 Pro
+    release: kimi-k3-1-pro
+    multiplier: 3.0
+    basis: $120 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: MiniMax-M4
+    release: minimax-m4
+    multiplier: 1.5
+    basis: $60 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: DeepSeek V4 Pro
+    release: deepseek-v4-pro
+    multiplier: 1.5
+    basis: $60 monthly cap ÷ $40.
+    confidence: official
+  - name: GLM-5.3
+    release: glm-5-3
+    multiplier: 10.0
+    basis: $400 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: Tencent Hy4
+    release: tencent-hy4
+    multiplier: 6.0
+    basis: $240 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: MiniMax-M3
+    release: minimax-m3
+    multiplier: 4.5
+    basis: $180 monthly cap ÷ $40.
     confidence: official
   - name: MiMo-V2.6-Pro
     release: mimo-v2-6-pro
     multiplier: 1.5
-    basis: $60/month cap ÷ $40 = ×1.5.
-    confidence: official
-  - name: MiMo-V2.6-Flash
-    release: mimo-v2-6-flash
-    multiplier: 3.0
-    basis: $120/month cap ÷ $40 = ×3.
-    confidence: official
-  - name: MiniMax M3
-    release: minimax-m3
-    multiplier: 4.5
-    basis: $180/month cap ÷ $40 = ×4.5.
-    confidence: official
-  - name: Qwen3.8 Max
-    release: qwen3-8-max
-    multiplier: 1.5
-    basis: $60/month cap ÷ $40 = ×1.5.
-    confidence: official
-  - name: Qwen3.8 Flash
-    release: qwen3-8-flash-next
-    multiplier: 2.25
-    basis: $90/month cap ÷ $40 = ×2.25; OpenCode's 'Qwen3.8 Flash' matched to AA's Qwen3.8-Flash-Next by identical pricing.
-    confidence: official
-  - name: Qwen3.7 Plus
-    release: qwen3-7-plus
-    multiplier: 4.5
-    basis: $180/month cap ÷ $40 = ×4.5.
-    confidence: official
-  - name: DeepSeek V4.1 Flash
-    release: deepseek-v4-1-flash
-    multiplier: 4.0
-    basis: $160/month cap ÷ $40 = ×4; peak-hour price used (off-peak tokens cost half, doubling the allowance).
-    confidence: official
-  - name: DeepSeek V4 Pro
-    release: deepseek-v4-pro
-    multiplier: 1.5
-    basis: $60/month cap ÷ $40 = ×1.5; peak-hour price used (off-peak tokens cost half, doubling the allowance).
-    confidence: official
-  - name: Hy3
-    release: hy3
-    multiplier: 5.78
-    basis: $240/month cap ÷ $40 = ×6, re-valued at list price (OpenCode charges $0.14/$0.58 vs list $0.136/$0.555 per 1M,
-      ×0.96).
-    confidence: official
-  - name: Grok 4.7
-    release: grok-4-7
-    multiplier: 1.5
-    basis: $60/month cap ÷ $40 = ×1.5.
-    confidence: official
-  - name: GPT 6 Luna
-    release: gpt-6-luna
-    multiplier: 1.5
-    basis: $60/month cap ÷ $40 = ×1.5.
+    basis: $60 monthly cap ÷ $40.
     confidence: official
   - name: Claude Haiku 5.5
     release: claude-haiku-5-5
     multiplier: 1.5
-    basis: $60/month cap ÷ $40 = ×1.5.
+    basis: $60 monthly cap ÷ $40.
     confidence: official
+  - name: MiniMax-M3.1-Flash
+    release: minimax-m3-1-flash
+    multiplier: 2.0
+    basis: $80 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: GPT-6 Luna
+    release: gpt-6-luna
+    multiplier: 1.5
+    basis: $60 monthly cap ÷ $40.
+    confidence: official
+  - name: Qwen3.8 Max
+    release: qwen3-8-max
+    multiplier: 1.5
+    basis: $60 monthly cap ÷ $40.
+    confidence: official
+  - name: Qwen3.7 Plus
+    release: qwen3-7-plus
+    multiplier: 4.5
+    basis: $180 monthly cap ÷ $40.
+    confidence: official
+  - name: Qwen3.8 Flash
+    release: qwen3-8-flash-next
+    multiplier: 2.25
+    basis: $90 monthly cap ÷ $40.
+    confidence: official
+  - name: GLM-5.3-Flash
+    release: glm-5-3-flash
+    multiplier: 4.5
+    basis: $180 monthly cap ÷ $40.
+    confidence: official
+  - name: MiMo-V2.6-Flash
+    release: mimo-v2-6-flash
+    multiplier: 3.0
+    basis: $120 monthly cap ÷ $40.
+    confidence: official
+  - name: Muse Ember 1.1
+    release: muse-ember-1-1
+    multiplier: 6.0
+    basis: $240 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
+  - name: DeepSeek V4.1 Flash 1214
+    release: deepseek-v4-1-flash
+    multiplier: 4.0
+    basis: $200 monthly cap ÷ $40, re-valued at list price (OpenCode charges 1.25× list).
+    confidence: official
+  - name: Tencent Hy4 Flash
+    release: tencent-hy4-flash
+    multiplier: 5.0
+    basis: $200 monthly cap ÷ $40; OpenCode's token price for this model was not compared with list price.
+    confidence: derived
 - id: commandcode-go
   provider: Command Code
   product: Command Code
@@ -1002,187 +1109,200 @@ plans:
   price_usd: 20
   price_local: $20/month
   billing: $20/month, or $17/month billed annually
-  quota: 5-hour session window plus a weekly limit, shared with Claude chat. Anthropic publishes no dollar or token quota.
-    Claude Fable models are not in the Pro allowance (paid usage credits only).
+  quota: 5-hour window plus a weekly limit. Fable models are billed as usage credits, outside the allowance. Anthropic publishes
+    no dollar or token quota.
   tools:
   - Claude Code
   - Claude apps
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: measured
   devforth: anthropic-claude-pro
-  devforth_baseline: 60.9
-  default_multiplier: 58.9
-  default_basis: 'Anchor tier for all Claude plans. SemiAnalysis metered the weekly limit on Opus 5.5 with an agentic, cache-heavy
-    mix: $1,178/month API-equivalent ÷ $20 = ×58.9. Devforth ($280/week × 30/7 = $1,200 ≈ $1,217/month, ×60.9) agrees within
-    3%.'
-  caveats: Wokey's real-traffic data (474 accounts, week of Oct 12-19) is ~40% lower ($170/week × 30/7 = $729/month, ×36.5);
-    the chart uses the controlled saturation test because the subsidy is defined at the full allowance.
+  devforth_baseline: 57.3
+  default_multiplier: 57.3
+  default_basis: 'DevForth observes $2,636 of API-equivalent usage per week on Ultra: × 4.348 weeks = $11,462/month ÷ $200
+    = ×57.3. The official weekly ratios (Pro 1×, Max 5×, Ultra 10×) match the price ratios, so all three plans share the multiplier.'
+  caveats: 'Wokey, measuring accounts behind its own gateway, finds less: ×46.3 on this plan. Until January 3, 2027 a holiday
+    offer counts usage at half rate for accounts created before December 21, 2026; it is temporary and not included.'
   sources:
-  - url: https://www.orcarouter.ai/blog/claude-opus-5-5-vs-gpt-6-1-sol-subscription-value
-    title: OrcaRouter, reporting SemiAnalysis's metered limit tests (Oct 5)
-    date: '2026-10-06'
-  - url: https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026
-    title: 'explainx: SemiAnalysis Claude vs ChatGPT subscription API value (public portion)'
-    date: 2026-10
-  - url: https://devforth.io/agents-for-code/
-    title: 'Devforth: The Real Token Value of Coding Agent Plans (crowd-measured with letmecode)'
-    date: '2026-10-15'
-  - url: https://wokey.ai/claude-usage-limits
-    title: 'Wokey: Claude usage limits measured across real accounts'
-    date: '2026-10-19'
   - url: https://claude.com/pricing
     title: Claude pricing (official)
-    date: 2026-10
+    date: '2026-12-22'
+    used_for: tiers, 1x/5x/10x weekly ratios, Fable cap
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://wokey.ai/claude-usage-limits
+    title: 'Wokey: Claude usage limits measured across real accounts'
+    date: '2026-12-21'
+    used_for: independent check
+  - url: https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion
+    title: 'Claude Help Center: Holiday 2026 usage promotion (official)'
+    date: '2026-12-22'
+    used_for: temporary offer, not counted
   models:
   - name: Claude Opus 5.5
     release: claude-opus-5-5
-    multiplier: 58.9
-    basis: 'SemiAnalysis measured: $1,178/month ÷ $20 = ×58.9.'
+    multiplier: 57.3
     confidence: measured
   - name: Claude Sonnet 5.5
     release: claude-sonnet-5-5
-    multiplier: 62.9
-    basis: 'SemiAnalysis measures Sonnet 5.5 at 1.069× Opus 5.5 in dollar terms on Max 20x ($12,529 ÷ $11,726); applied to
-      the Pro anchor: 58.9 × 1.069 = ×62.9. Not metered on Pro itself.'
+    multiplier: 61.3
+    basis: Opus ×57.3 × 1.069, the Sonnet/Opus dollar ratio metered by SemiAnalysis in October 2026.
     confidence: derived
+    range:
+    - 49.5
+    - 61.3
   - name: Claude Haiku 5.5
     release: claude-haiku-5-5
-    multiplier: 62.9
-    basis: 'Nobody has published a Haiku 5.5 meter test. The allowance meter is roughly dollar-weighted across Opus/Sonnet
-      (within 7%), so Haiku is assumed equal to Sonnet: ×62.9.'
+    multiplier: 61.3
+    basis: 'Assumed equal to Sonnet: no Haiku meter test has been published.'
     confidence: estimate
+    range:
+    - 49.5
+    - 61.3
+  range:
+  - 46.3
+  - 57.3
+  carry_forward: true
 - id: anthropic-claude-max-5x
   provider: Anthropic
   product: Claude Code
-  plan: Max 5x
+  plan: Max
   region: global
   price_usd: 100
   price_local: $100/month
   billing: $100/month
-  quota: 5× Pro per 5-hour session (official), a weekly limit about 5× Pro (measured), and a separate weekly cap for Claude
-    Fable models (up to 50% of the weekly limit).
+  quota: 5× Pro in the 5-hour window and per week (official). Fable models are capped at 50% of the weekly limit. Sold as
+    Max 5x until October 30, 2026.
   tools:
   - Claude Code
   - Claude apps
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: measured
-  devforth: anthropic-claude-max-5x
-  devforth_baseline: 60.9
-  default_multiplier: 58.9
-  default_basis: 'Tier consistency: weekly limit = 5× Pro at 5× the price, so M = 58.9 × 5 / 5 = ×58.9. SemiAnalysis measured
-    $5,725/month ÷ $100 = ×57.3 (-3%); Devforth $1,400/week × 30/7 = $6,000/month ≈ ×60.9; FinOpsLLM saw ≥$1,217/week without
-    hitting the cap.'
-  caveats: The Max 5x weekly limit is never reached in FinOpsLLM's logs, so real-use floors sit below the allowance. Anthropic
-    states the 5×/20× multiples only for the 5-hour session, not the weekly limit.
+  devforth: anthropic-claude-max
+  devforth_baseline: 57.3
+  default_multiplier: 57.3
+  default_basis: 'DevForth observes $2,636 of API-equivalent usage per week on Ultra: × 4.348 weeks = $11,462/month ÷ $200
+    = ×57.3. The official weekly ratios (Pro 1×, Max 5×, Ultra 10×) match the price ratios, so all three plans share the multiplier.'
+  caveats: 'Wokey, measuring accounts behind its own gateway, finds less: ×34.1 on this plan. Until January 3, 2027 a holiday
+    offer counts usage at half rate for accounts created before December 21, 2026; it is temporary and not included.'
   sources:
-  - url: https://www.orcarouter.ai/blog/claude-opus-5-5-vs-gpt-6-1-sol-subscription-value
-    title: OrcaRouter, reporting SemiAnalysis's metered limit tests (Oct 5)
-    date: '2026-10-06'
-  - url: https://devforth.io/agents-for-code/
-    title: 'Devforth: The Real Token Value of Coding Agent Plans (crowd-measured with letmecode)'
-    date: '2026-10-15'
-  - url: https://finopsllm.com/research/claude-max-20x-vs-5x-weekly-limit
-    title: 'FinOpsLLM: Claude Max 20x vs 5x weekly limit'
-    date: '2026-10-10'
-  - url: https://stealwhatworks.com/blogs/news/claude-max-20x-really-20x
-    title: 'Steal What Works: Is Claude Max 20x really 20x?'
-    date: '2026-09-02'
   - url: https://claude.com/pricing
     title: Claude pricing (official)
-    date: 2026-10
-  - url: https://support.claude.com/en/articles/11145838
-    title: 'Claude Help Center: usage limits (official)'
-    date: 2026-10
+    date: '2026-12-22'
+    used_for: tiers, 1x/5x/10x weekly ratios, Fable cap
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://wokey.ai/claude-usage-limits
+    title: 'Wokey: Claude usage limits measured across real accounts'
+    date: '2026-12-21'
+    used_for: independent check
+  - url: https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion
+    title: 'Claude Help Center: Holiday 2026 usage promotion (official)'
+    date: '2026-12-22'
+    used_for: temporary offer, not counted
   models:
   - name: Claude Opus 5.5
     release: claude-opus-5-5
-    multiplier: 58.9
-    basis: 'Tier-consistent with Pro: 58.9 × 5 / 5 = ×58.9 (SemiAnalysis measured ×57.3).'
+    multiplier: 57.3
     confidence: measured
   - name: Claude Sonnet 5.5
     release: claude-sonnet-5-5
-    multiplier: 62.9
-    basis: Opus ×58.9 × 1.069 (SemiAnalysis Sonnet/Opus dollar ratio) = ×62.9.
+    multiplier: 61.3
+    basis: Opus ×57.3 × 1.069, the Sonnet/Opus dollar ratio metered by SemiAnalysis in October 2026.
     confidence: derived
+    range:
+    - 36.5
+    - 61.3
   - name: Claude Haiku 5.5
     release: claude-haiku-5-5
-    multiplier: 62.9
-    basis: Assumed equal to Sonnet 5.5 (no Haiku 5.5 meter test exists).
+    multiplier: 61.3
+    basis: 'Assumed equal to Sonnet: no Haiku meter test has been published.'
     confidence: estimate
-  - name: Claude Fable 5.1
-    release: claude-fable-5-1
-    multiplier: 12.5
-    basis: 'Fable has its own weekly cap (≤50% of the weekly limit, drains faster). SemiAnalysis: Max 5x $1,273/month ÷ $100
-      = ×12.7; Max 20x $2,485 ÷ $200 = ×12.4. One consistent value from both tiers: ($1,273 + $2,485) ÷ ($100 + $200) = ×12.5.'
+    range:
+    - 36.5
+    - 61.3
+  - name: Claude Fable 5.2
+    release: claude-fable-5-2
+    multiplier: 12.0
+    basis: 'DevForth: separate weekly Fable cap of $277 on Max × 4.348 ÷ plan price = ×12.0.'
     confidence: measured
+  range:
+  - 34.1
+  - 57.3
+  carry_forward: true
 - id: anthropic-claude-max-20x
   provider: Anthropic
   product: Claude Code
-  plan: Max 20x
+  plan: Ultra
   region: global
   price_usd: 200
   price_local: $200/month
   billing: $200/month
-  quota: 20× Pro per 5-hour session (official), but the weekly limit is only about 10× Pro (measured; ~2× Max 5x); separate
-    weekly cap for Claude Fable models.
+  quota: 10× Pro per week (official) and no 5-hour limit for verified accounts. Fable models are capped at 50% of the weekly
+    limit. Sold as Max 20x until October 30, 2026.
   tools:
   - Claude Code
   - Claude apps
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: measured
-  devforth: anthropic-claude-max-20x
-  devforth_baseline: 121.7
-  default_multiplier: 58.9
-  default_basis: 'Tier consistency: weekly limit ≈ 10× Pro at 10× the price, so M = 58.9 × 10 / 10 = ×58.9. SemiAnalysis measured
-    $11,726/month ÷ $200 = ×58.6 (-0.5%). Wokey (17 accounts) measured $1,643/week = 9.7× Pro, consistent with 10×.'
-  caveats: 'The 20× applies to the 5-hour session only; the weekly binds. Deviating sources: Devforth lists $5,600/week (×122),
-    exactly 4× its own Max 5x row, never confirmed and contradicted by three independent measurements ($1.64k-$2.7k/week);
-    DevelopersIO measured weekly ≈3.5× Max 5x (one Max 20x account). Real-traffic figures (Wokey $1,643/week, FinOpsLLM ~$1,860/week)
-    imply ×35-39.'
+  devforth: anthropic-claude-ultra
+  devforth_baseline: 57.3
+  default_multiplier: 57.3
+  default_basis: 'DevForth observes $2,636 of API-equivalent usage per week on Ultra: × 4.348 weeks = $11,462/month ÷ $200
+    = ×57.3. The official weekly ratios (Pro 1×, Max 5×, Ultra 10×) match the price ratios, so all three plans share the multiplier.'
+  caveats: 'Wokey, measuring accounts behind its own gateway, finds less: ×44.5 on this plan. Until January 3, 2027 a holiday
+    offer counts usage at half rate for accounts created before December 21, 2026; it is temporary and not included.'
   sources:
-  - url: https://www.orcarouter.ai/blog/claude-opus-5-5-vs-gpt-6-1-sol-subscription-value
-    title: OrcaRouter, reporting SemiAnalysis's metered limit tests (Oct 5)
-    date: '2026-10-06'
-  - url: https://wokey.ai/claude-usage-limits
-    title: 'Wokey: Claude usage limits measured across real accounts'
-    date: '2026-10-19'
-  - url: https://finopsllm.com/research/claude-max-20x-vs-5x-weekly-limit
-    title: 'FinOpsLLM: Claude Max 20x vs 5x weekly limit'
-    date: '2026-10-10'
-  - url: https://devforth.io/agents-for-code/
-    title: 'Devforth: The Real Token Value of Coding Agent Plans (crowd-measured with letmecode)'
-    date: '2026-10-15'
-  - url: https://stealwhatworks.com/blogs/news/claude-max-20x-really-20x
-    title: 'Steal What Works: Is Claude Max 20x really 20x?'
-    date: '2026-09-02'
   - url: https://claude.com/pricing
     title: Claude pricing (official)
-    date: 2026-10
-  - url: https://support.claude.com/en/articles/11145838
-    title: 'Claude Help Center: usage limits (official)'
-    date: 2026-10
+    date: '2026-12-22'
+    used_for: tiers, 1x/5x/10x weekly ratios, Fable cap
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://wokey.ai/claude-usage-limits
+    title: 'Wokey: Claude usage limits measured across real accounts'
+    date: '2026-12-21'
+    used_for: independent check
+  - url: https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion
+    title: 'Claude Help Center: Holiday 2026 usage promotion (official)'
+    date: '2026-12-22'
+    used_for: temporary offer, not counted
   models:
   - name: Claude Opus 5.5
     release: claude-opus-5-5
-    multiplier: 58.9
-    basis: 'Tier-consistent with Pro: 58.9 × 10 / 10 = ×58.9 (SemiAnalysis measured ×58.6).'
+    multiplier: 57.3
     confidence: measured
   - name: Claude Sonnet 5.5
     release: claude-sonnet-5-5
-    multiplier: 62.9
-    basis: SemiAnalysis measured $12,529/month ÷ $200 = ×62.6; the chart uses the tier-consistent ×62.9 (Pro anchor 58.9 ×
-      1.069).
-    confidence: measured
+    multiplier: 61.3
+    basis: Opus ×57.3 × 1.069, the Sonnet/Opus dollar ratio metered by SemiAnalysis in October 2026.
+    confidence: derived
+    range:
+    - 47.6
+    - 61.3
   - name: Claude Haiku 5.5
     release: claude-haiku-5-5
-    multiplier: 62.9
-    basis: Assumed equal to Sonnet 5.5 (no Haiku 5.5 meter test exists).
+    multiplier: 61.3
+    basis: 'Assumed equal to Sonnet: no Haiku meter test has been published.'
     confidence: estimate
-  - name: Claude Fable 5.1
-    release: claude-fable-5-1
-    multiplier: 12.5
-    basis: 'Fable weekly cap: SemiAnalysis $2,485/month ÷ $200 = ×12.4; pooled with Max 5x (×12.7) to ×12.5 for tier consistency.'
+    range:
+    - 47.6
+    - 61.3
+  - name: Claude Fable 5.2
+    release: claude-fable-5-2
+    multiplier: 11.8
+    basis: 'DevForth: separate weekly Fable cap of $544 on Ultra × 4.348 ÷ plan price = ×11.8.'
     confidence: measured
+  range:
+  - 44.5
+  - 57.3
+  carry_forward: true
 - id: openai-chatgpt-plus
   provider: OpenAI
   product: Codex
@@ -1191,62 +1311,65 @@ plans:
   price_usd: 20
   price_local: $20/month
   billing: $20/month
-  quota: Messages per 5 hours by model (GPT-6.1 Sol 15-160, GPT-6 Astra 5-45, GPT-6 Luna 350-3,000) plus a weekly limit; the
-    weekly limit binds. Anchor tier - OpenAI states Pro $100 = 5×, $200 = 10×, $500 = 25× Plus.
+  quota: 'Local messages per 5 hours: GPT-6.3 Astra 18-150, GPT-6.2 Sol 17-180, GPT-6.1 Terra 35-285, GPT-6 Luna 350-3,000
+    (official estimates), plus a weekly limit. ChatGPT and Codex share one allowance since December 14, 2026.'
   tools:
   - Codex CLI
   - Codex app / IDE
   - ChatGPT
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: measured
   devforth: openai-chatgpt-plus-codex
-  devforth_baseline: 15.2
-  default_multiplier: 14.4
-  default_basis: 'Anchor tier for all OpenAI plans. FinOpsLLM median of 27 measured weekly windows on GPT-6.1 Sol: $67/week
-    × 30/7 = $287/month ÷ $20 = ×14.4. Devforth ($70/week, ×15.0-15.2) and InventiveHQ (~$66/week, ×14.1) agree within 6%.'
-  caveats: SemiAnalysis measured lower ($211/month, ×10.6) with its own workload mix; it measures all Sol tiers at 10.4-10.6,
-    confirming OpenAI's tiers are linear in price. Plus allowance dropped from $115 to $67/week in August.
+  devforth_baseline: 19.7
+  default_multiplier: 19.7
+  default_basis: 'Anchor tier. DevForth: $90.7/week × 4.348 ÷ $20 = ×19.7. Codex credits are priced at 25 per API dollar for
+    every model, so the dollar allowance is taken as equal across models.'
+  caveats: The DevForth window predates GPT-6.3 Astra (December 11) and the shared ChatGPT/Codex allowance (December 14).
+    BenchLeader estimates ×16 from an October token count.
   sources:
-  - url: https://finopsllm.com/research/codex-usage-limits-chatgpt-pro
-    title: 'FinOpsLLM: Codex usage limits, 27 measured windows'
-    date: '2026-10-10'
-  - url: https://devforth.io/agents-for-code/
-    title: 'Devforth: The Real Token Value of Coding Agent Plans (crowd-measured with letmecode)'
-    date: '2026-10-15'
-  - url: https://inventivehq.com/blog/codex-subscription-usage-measured
-    title: 'InventiveHQ: Codex subscription usage, measured'
-    date: '2026-10-04'
-  - url: https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026
-    title: 'explainx: SemiAnalysis Claude vs ChatGPT subscription API value (public portion)'
-    date: 2026-10
   - url: https://learn.chatgpt.com/docs/pricing
-    title: Codex pricing and credit rates (official)
-    date: 2026-10
+    title: Codex pricing, credit rates and message estimates (official)
+    date: '2026-12-22'
+    used_for: credit rates, messages per 5 hours
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://aq.dev/guides/codex-usage-limits-explained/
+    title: 'aq.dev: Codex usage limits explained'
+    date: '2026-12-18'
+    used_for: 10×/20×/50× tier ratios, quoting OpenAI staff
+  - url: https://limitdigest.com/guides/gpt-6-3-astra-codex-limits/
+    title: 'Limit Digest: GPT-6.3 Astra Codex limits'
+    date: '2026-12-21'
+    used_for: permanent 3× usage on GPT-6.3 Astra
   models:
-  - name: GPT-6.1 Sol
-    release: gpt-6-1-sol
-    multiplier: 14.4
-    basis: $67/week × 30/7 ÷ $20 = ×14.4.
+  - name: GPT-6.2 Sol
+    release: gpt-6-2-sol
+    multiplier: 19.7
     confidence: measured
-  - name: GPT-6 Astra
-    release: gpt-6-astra
-    multiplier: 14.4
-    basis: 'Codex credits are priced at API list (25 credits per $ for Astra, Sol, Luna and Terra), so the dollar allowance
-      is model-independent: ×14.4. InventiveHQ''s mixed Sol+Astra windows hit the same ~$330-$650 totals as Sol-only windows.
-      SemiAnalysis Pro tiers (×13.2, ×14.5) bracket this; its Plus figure ($162, ×8.1) is a single outlier and is not used.'
+  - name: GPT-6.3 Astra
+    release: gpt-6-3-astra
+    multiplier: 59.1
+    basis: 'GPT-6.3 Astra draws a third of the allowance GPT-6.2 Astra did at the same API price: OpenAI estimates 18-150
+      messages per 5 hours against 6-50. ×19.7 × 3 = ×59.1. Not metered independently. Without the higher message estimate
+      the plain allowance applies, which is the low end of the range.'
+    confidence: estimate
+    range:
+    - 19.7
+    - 59.1
+  - name: GPT-6.1 Terra
+    release: gpt-6-1-terra
+    multiplier: 19.7
     confidence: derived
   - name: GPT-6 Luna
     release: gpt-6-luna
-    multiplier: 14.4
-    basis: 'Official credit rates (2.5/0.25/12.5 credits per 1M) = list $0.1/$0.5 × 25, so same dollar allowance as Sol: ×14.4
-      (Luna''s meter weight not independently measured).'
+    multiplier: 19.7
     confidence: derived
-  - name: GPT-5.6 Terra
-    release: gpt-5-6-terra
-    multiplier: 14.4
-    basis: 'Official credit rates (50/5/300 credits per 1M) = list $2/$12 × 25, so same dollar allowance as Sol: ×14.4 (not
-      independently measured).'
-    confidence: derived
+  carry_forward: true
+  range:
+  - 16.0
+  - 19.7
 - id: openai-chatgpt-pro-100
   provider: OpenAI
   product: Codex
@@ -1255,57 +1378,65 @@ plans:
   price_usd: 100
   price_local: $100/month
   billing: $100/month
-  quota: No 5-hour limit; weekly limit 5× Plus.
+  quota: No 5-hour limit; weekly allowance 10× Plus. ChatGPT and Codex share one allowance since December 14, 2026.
   tools:
   - Codex CLI
   - Codex app / IDE
   - ChatGPT
-  verified: '2026-10-20'
-  confidence: measured
+  verified: '2026-12-22'
+  confidence: derived
   devforth: openai-chatgpt-pro-5x-codex
-  devforth_baseline: 15.2
-  default_multiplier: 14.4
-  default_basis: 'Tier consistency: 5× Plus at 5× the price, so M = 14.4 × 5 / 5 = ×14.4 ($335/week × 30/7 = $1,436/month
-    ÷ $100). InventiveHQ measured two clean windows at $330-$380/week (midpoint $355, ×15.2); Devforth $350/week (×15.0).'
-  caveats: SemiAnalysis measured lower ($1,055/month, ×10.6). FinOpsLLM logged one 12-day week at $175 and called the multiplier
-    2.6× Plus; treated as a partial window and not used.
+  devforth_baseline: 39.4
+  default_multiplier: 39.4
+  default_basis: '10× Plus at 5× the price. DevForth: $907/week × 4.348 ÷ $100 = ×39.4. Derived from the measured Plus window
+    by the vendor ratio. Codex credits are priced at 25 per API dollar for every model, so the dollar allowance is taken as
+    equal across models.'
+  caveats: The DevForth window predates GPT-6.3 Astra (December 11) and the shared ChatGPT/Codex allowance (December 14).
+    The low end of the range is the October 2026 figure, before OpenAI doubled the Pro allowances in November.
   sources:
-  - url: https://inventivehq.com/blog/codex-subscription-usage-measured
-    title: 'InventiveHQ: Codex subscription usage, measured'
-    date: '2026-10-04'
-  - url: https://devforth.io/agents-for-code/
-    title: 'Devforth: The Real Token Value of Coding Agent Plans (crowd-measured with letmecode)'
-    date: '2026-10-15'
-  - url: https://finopsllm.com/research/codex-usage-limits-chatgpt-pro
-    title: 'FinOpsLLM: Codex usage limits, 27 measured windows'
-    date: '2026-10-10'
-  - url: https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026
-    title: 'explainx: SemiAnalysis Claude vs ChatGPT subscription API value (public portion)'
-    date: 2026-10
   - url: https://learn.chatgpt.com/docs/pricing
-    title: Codex pricing and credit rates (official)
-    date: 2026-10
+    title: Codex pricing, credit rates and message estimates (official)
+    date: '2026-12-22'
+    used_for: credit rates, messages per 5 hours
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://aq.dev/guides/codex-usage-limits-explained/
+    title: 'aq.dev: Codex usage limits explained'
+    date: '2026-12-18'
+    used_for: 10×/20×/50× tier ratios, quoting OpenAI staff
+  - url: https://limitdigest.com/guides/gpt-6-3-astra-codex-limits/
+    title: 'Limit Digest: GPT-6.3 Astra Codex limits'
+    date: '2026-12-21'
+    used_for: permanent 3× usage on GPT-6.3 Astra
   models:
-  - name: GPT-6.1 Sol
-    release: gpt-6-1-sol
-    multiplier: 14.4
-    basis: 5 × $67/week × 30/7 ÷ $100 = ×14.4.
-    confidence: measured
-  - name: GPT-6 Astra
-    release: gpt-6-astra
-    multiplier: 14.4
-    basis: 'Credit parity with Sol (see Plus): ×14.4. SemiAnalysis measured $1,322/month = ×13.2 (-8%).'
+  - name: GPT-6.2 Sol
+    release: gpt-6-2-sol
+    multiplier: 39.4
+    confidence: derived
+  - name: GPT-6.3 Astra
+    release: gpt-6-3-astra
+    multiplier: 118.2
+    basis: 'GPT-6.3 Astra draws a third of the allowance GPT-6.2 Astra did at the same API price: OpenAI estimates 18-150
+      messages per 5 hours against 6-50. ×39.4 × 3 = ×118.2. Not metered independently. Without the higher message estimate
+      the plain allowance applies, which is the low end of the range.'
+    confidence: estimate
+    range:
+    - 39.4
+    - 118.2
+  - name: GPT-6.1 Terra
+    release: gpt-6-1-terra
+    multiplier: 39.4
     confidence: derived
   - name: GPT-6 Luna
     release: gpt-6-luna
-    multiplier: 14.4
-    basis: 'Credit parity with Sol (see Plus): ×14.4.'
+    multiplier: 39.4
     confidence: derived
-  - name: GPT-5.6 Terra
-    release: gpt-5-6-terra
-    multiplier: 14.4
-    basis: 'Credit parity with Sol (see Plus): ×14.4.'
-    confidence: derived
+  carry_forward: true
+  range:
+  - 14.4
+  - 39.4
 - id: openai-chatgpt-pro-200
   provider: OpenAI
   product: Codex
@@ -1314,60 +1445,65 @@ plans:
   price_usd: 200
   price_local: $200/month
   billing: $200/month
-  quota: No 5-hour limit; weekly limit 10× Plus for new subscribers (the old 20× allowance ends Oct 29, 2026 for existing
-    ones).
+  quota: No 5-hour limit; weekly allowance 20× Plus. ChatGPT and Codex share one allowance since December 14, 2026.
   tools:
   - Codex CLI
   - Codex app / IDE
   - ChatGPT
-  verified: '2026-10-20'
-  confidence: measured
+  verified: '2026-12-22'
+  confidence: derived
   devforth: openai-chatgpt-pro-20x-codex
-  devforth_baseline: 55.7
-  default_multiplier: 14.4
-  default_basis: 'Tier consistency: 10× Plus at 10× Plus''s price, so M = 14.4 × 10 / 10 = ×14.4 ($670/week × 30/7 = $2,871/month
-    ÷ $200). InventiveHQ measured two windows on the 10× allowance at $640-$670/week (midpoint $655, ×14.0).'
-  caveats: Devforth's $2,560/week (×56) describes the retired 20× allowance and was never confirmed. Grandfathered subscribers
-    keep 20× (≈×28.8) until Oct 29, 2026; this entry is the new-subscriber allowance. SemiAnalysis measured $2,084/month (×10.4)
-    for Sol.
+  devforth_baseline: 39.4
+  default_multiplier: 39.4
+  default_basis: '20× Plus at 10× the price. DevForth: $1,814/week × 4.348 ÷ $200 = ×39.4. Derived from the measured Plus
+    window by the vendor ratio. Codex credits are priced at 25 per API dollar for every model, so the dollar allowance is
+    taken as equal across models.'
+  caveats: The DevForth window predates GPT-6.3 Astra (December 11) and the shared ChatGPT/Codex allowance (December 14).
+    The low end of the range is the October 2026 figure, before OpenAI doubled the Pro allowances in November.
   sources:
-  - url: https://inventivehq.com/blog/codex-subscription-usage-measured
-    title: 'InventiveHQ: Codex subscription usage, measured'
-    date: '2026-10-04'
-  - url: https://threatfrontier.com/articles/chatgpt-pro-5x-vs-20x-for-codex-coding-which-tier-actually-fits-agentic-work
-    title: 'ThreatFrontier: ChatGPT Pro tiers for Codex (Pro $200 cut to 10x on Oct 30)'
-    date: 2026-10
-  - url: https://devforth.io/agents-for-code/
-    title: 'Devforth: The Real Token Value of Coding Agent Plans (crowd-measured with letmecode)'
-    date: '2026-10-15'
-  - url: https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026
-    title: 'explainx: SemiAnalysis Claude vs ChatGPT subscription API value (public portion)'
-    date: 2026-10
   - url: https://learn.chatgpt.com/docs/pricing
-    title: Codex pricing and credit rates (official)
-    date: 2026-10
+    title: Codex pricing, credit rates and message estimates (official)
+    date: '2026-12-22'
+    used_for: credit rates, messages per 5 hours
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://aq.dev/guides/codex-usage-limits-explained/
+    title: 'aq.dev: Codex usage limits explained'
+    date: '2026-12-18'
+    used_for: 10×/20×/50× tier ratios, quoting OpenAI staff
+  - url: https://limitdigest.com/guides/gpt-6-3-astra-codex-limits/
+    title: 'Limit Digest: GPT-6.3 Astra Codex limits'
+    date: '2026-12-21'
+    used_for: permanent 3× usage on GPT-6.3 Astra
   models:
-  - name: GPT-6.1 Sol
-    release: gpt-6-1-sol
-    multiplier: 14.4
-    basis: 10 × $67/week × 30/7 ÷ $200 = ×14.4 (InventiveHQ measured ×14.0).
-    confidence: measured
-  - name: GPT-6 Astra
-    release: gpt-6-astra
-    multiplier: 14.4
-    basis: 'Credit parity with Sol (see Plus): ×14.4. SemiAnalysis measured $2,897/month = ×14.5; InventiveHQ''s Oct 6 window
-      (Sol $425 + Astra $217 at 96% of the bar ≈ $670) confirms Astra burns the same dollar meter.'
+  - name: GPT-6.2 Sol
+    release: gpt-6-2-sol
+    multiplier: 39.4
+    confidence: derived
+  - name: GPT-6.3 Astra
+    release: gpt-6-3-astra
+    multiplier: 118.2
+    basis: 'GPT-6.3 Astra draws a third of the allowance GPT-6.2 Astra did at the same API price: OpenAI estimates 18-150
+      messages per 5 hours against 6-50. ×39.4 × 3 = ×118.2. Not metered independently. Without the higher message estimate
+      the plain allowance applies, which is the low end of the range.'
+    confidence: estimate
+    range:
+    - 39.4
+    - 118.2
+  - name: GPT-6.1 Terra
+    release: gpt-6-1-terra
+    multiplier: 39.4
     confidence: derived
   - name: GPT-6 Luna
     release: gpt-6-luna
-    multiplier: 14.4
-    basis: 'Credit parity with Sol (see Plus): ×14.4.'
+    multiplier: 39.4
     confidence: derived
-  - name: GPT-5.6 Terra
-    release: gpt-5-6-terra
-    multiplier: 14.4
-    basis: 'Credit parity with Sol (see Plus): ×14.4.'
-    confidence: derived
+  carry_forward: true
+  range:
+  - 14.4
+  - 39.4
 - id: openai-chatgpt-pro-500
   provider: OpenAI
   product: Codex
@@ -1376,57 +1512,65 @@ plans:
   price_usd: 500
   price_local: $500/month
   billing: $500/month
-  quota: Highest allowance, 25× Plus (stated in DevDay materials, quoted by third parties; not on OpenAI's pricing page).
-    Only plan with Ultrafast mode (8× usage multiplier on Astra/Sol).
+  quota: No 5-hour limit; weekly allowance 50× Plus. ChatGPT and Codex share one allowance since December 14, 2026.
   tools:
   - Codex CLI
   - Codex app / IDE
   - ChatGPT
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: derived
-  default_multiplier: 14.4
-  default_basis: 'Tier consistency: 25× Plus at 25× the price, so M = 14.4 × 25 / 25 = ×14.4 ($1,675/week × 30/7 = $7,179/month
-    ÷ $500). SemiAnalysis states Pro 100/200/500 give the same tokens per dollar; InventiveHQ projects ~$1,640/week (×14.1).
-    No clean $500 window has been measured.'
-  caveats: Ultrafast mode draws included usage at 8× the Standard rate, so effective value for Ultrafast use is 1/8 of the
-    figure.
+  default_multiplier: 39.4
+  default_basis: '50× Plus at 25× the price. DevForth: $4,535/week × 4.348 ÷ $500 = ×39.4. Derived from the measured Plus
+    window by the vendor ratio. Codex credits are priced at 25 per API dollar for every model, so the dollar allowance is
+    taken as equal across models.'
+  caveats: The DevForth window predates GPT-6.3 Astra (December 11) and the shared ChatGPT/Codex allowance (December 14).
+    No $500 window has been metered directly. The low end of the range is the October 2026 figure, before OpenAI doubled the
+    Pro allowances in November.
   sources:
-  - url: https://inventivehq.com/blog/codex-subscription-usage-measured
-    title: 'InventiveHQ: Codex subscription usage, measured'
-    date: '2026-10-04'
-  - url: https://x.com/hqmank/status/2105196433250934995
-    title: 'Kai on X: Pro $500 DevDay usage (Plus 1x, $100 5x, $200 10x, $500 25x)'
-    date: '2026-09-29'
-  - url: https://threatfrontier.com/articles/chatgpt-pro-500-ultrafast-codex-limits-worth-it
-    title: 'ThreatFrontier: ChatGPT Pro 500 Ultrafast Codex limits'
-    date: 2026-10
-  - url: https://www.explainx.ai/blog/semianalysis-claude-vs-chatgpt-subscription-api-value-limit-testing-2026
-    title: 'explainx: SemiAnalysis Claude vs ChatGPT subscription API value (public portion)'
-    date: 2026-10
   - url: https://learn.chatgpt.com/docs/pricing
-    title: Codex pricing and credit rates (official)
-    date: 2026-10
+    title: Codex pricing, credit rates and message estimates (official)
+    date: '2026-12-22'
+    used_for: credit rates, messages per 5 hours
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://aq.dev/guides/codex-usage-limits-explained/
+    title: 'aq.dev: Codex usage limits explained'
+    date: '2026-12-18'
+    used_for: 10×/20×/50× tier ratios, quoting OpenAI staff
+  - url: https://limitdigest.com/guides/gpt-6-3-astra-codex-limits/
+    title: 'Limit Digest: GPT-6.3 Astra Codex limits'
+    date: '2026-12-21'
+    used_for: permanent 3× usage on GPT-6.3 Astra
   models:
-  - name: GPT-6.1 Sol
-    release: gpt-6-1-sol
-    multiplier: 14.4
-    basis: 25 × $67/week × 30/7 ÷ $500 = ×14.4.
+  - name: GPT-6.2 Sol
+    release: gpt-6-2-sol
+    multiplier: 39.4
     confidence: derived
-  - name: GPT-6 Astra
-    release: gpt-6-astra
-    multiplier: 14.4
-    basis: 'Credit parity with Sol (see Plus): ×14.4.'
+  - name: GPT-6.3 Astra
+    release: gpt-6-3-astra
+    multiplier: 118.2
+    basis: 'GPT-6.3 Astra draws a third of the allowance GPT-6.2 Astra did at the same API price: OpenAI estimates 18-150
+      messages per 5 hours against 6-50. ×39.4 × 3 = ×118.2. Not metered independently. Without the higher message estimate
+      the plain allowance applies, which is the low end of the range.'
+    confidence: estimate
+    range:
+    - 39.4
+    - 118.2
+  - name: GPT-6.1 Terra
+    release: gpt-6-1-terra
+    multiplier: 39.4
     confidence: derived
   - name: GPT-6 Luna
     release: gpt-6-luna
-    multiplier: 14.4
-    basis: 'Credit parity with Sol (see Plus): ×14.4.'
+    multiplier: 39.4
     confidence: derived
-  - name: GPT-5.6 Terra
-    release: gpt-5-6-terra
-    multiplier: 14.4
-    basis: 'Credit parity with Sol (see Plus): ×14.4.'
-    confidence: derived
+  devforth_baseline: 39.4
+  carry_forward: true
+  range:
+  - 14.4
+  - 39.4
 - id: openai-chatgpt-go
   provider: OpenAI
   product: Codex
@@ -1438,24 +1582,26 @@ plans:
   quota: Light Codex access (GPT-6 Luna at Standard speed in the desktop app, subject to rollout).
   tools:
   - Codex
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: measured
   devforth: openai-chatgpt-go-codex
-  default_multiplier: 0.25
-  default_basis: 'Devforth: ~$2 per 30 days ÷ $8 = ×0.25 (below API value).'
+  default_multiplier: 1.0
+  default_basis: 'DevForth: about $8 of API-equivalent usage per 30 days ÷ $8 = ×1.0.'
   sources:
-  - url: https://devforth.io/agents-for-code/
-    title: 'Devforth: The Real Token Value of Coding Agent Plans (crowd-measured with letmecode)'
-    date: '2026-10-15'
   - url: https://learn.chatgpt.com/docs/pricing
-    title: Codex pricing and credit rates (official)
-    date: 2026-10
+    title: Codex pricing, credit rates and message estimates (official)
+    date: '2026-12-22'
+    used_for: credit rates, messages per 5 hours
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
   models:
   - name: GPT-6 Luna
     release: gpt-6-luna
-    multiplier: 0.25
-    basis: 'Devforth: ~$2 per 30 days ÷ $8 = ×0.25.'
+    multiplier: 1.0
     confidence: measured
+  devforth_baseline: 1.0
 - id: google-ai-pro
   provider: Google
   product: Antigravity
@@ -1464,67 +1610,62 @@ plans:
   price_usd: 19.99
   price_local: $19.99/month
   billing: $19.99/month
-  quota: Usage refreshes every 5 hours up to a weekly ceiling; Gemini models (Main) and third-party models (Other) have separate
-    pools. Gemini 4 Argon has its own weekly-only quota on top of the Gemini 3.8 Flash quota (Google forum reply, Oct 16).
-    Absolute limits are not published; Google states Ultra tiers are 5× / 20× Pro.
+  quota: Refreshes every 5 hours up to a weekly ceiling. Gemini models and third-party models have separate pools; Google
+    publishes no absolute quota.
   tools:
   - Antigravity
   - Antigravity CLI
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: estimate
   devforth: google-antigravity-ai-pro
   devforth_class: Main
   devforth_baseline: 8.7
-  default_multiplier: 8.6
-  default_basis: 'Anchor tier. Devforth crowd-measured Main pool: $40/week × 30/7 = $171/month ÷ $19.99 = ×8.6. Only numeric
-    source found; Google confirms only the 5×/20× ratios.'
-  caveats: Gemini 4 Argon launched Oct 13 for Ultra only; Google staff confirmed AI Pro access on Oct 16 with a separate weekly
-    quota whose size is unpublished, so Argon on Pro is assumed to equal the Main-pool value. Gemini 3.1 Pro, 3.6 Flash and
-    3.7 Flash were retired in Antigravity on Oct 16 (Pro now lists Gemini 3.8 Flash and Argon). The legacy Gemini CLI ended
-    June 18; Antigravity CLI replaces it. Google raised limits twice in 2026, so these move.
+  default_multiplier: 8.7
+  default_basis: DevForth observes the Main (Gemini) weekly pool; × 4.348 ÷ plan price = ×8.7. Google publishes the ratios
+    between plans but no absolute quota.
+  caveats: BenchLeader estimates up to ×17.6 on Gemini 4 Neon. Third-party models draw on a separate, smaller pool.
   sources:
+  - url: https://antigravity.google/docs/plans
+    title: Google Antigravity plans (official)
+    date: '2026-12-22'
+    used_for: model access; no numeric quota
   - url: https://devforth.io/agents-for-code/
-    title: 'Devforth: The Real Token Value of Coding Agent Plans (crowd-measured with letmecode)'
-    date: '2026-10-15'
-  - url: https://discuss.ai.google.dev/t/gemini-4-argon-ultra/188901
-    title: 'Google AI developers forum: Gemini 4 Argon access and model retirements (official reply Oct 16)'
-    date: '2026-10-16'
-  - url: https://www.cloudzero.com/blog/google-antigravity-pricing/
-    title: 'CloudZero: Google Antigravity pricing (5x / 20x Pro allowance)'
-    date: '2026-09-18'
-  - url: https://omidsaffari.com/blog/antigravity-pricing
-    title: 'Antigravity pricing: model availability by tier'
-    date: '2026-10-14'
-  - url: https://antigravitylab.net/en/articles/antigravity/usage-and-pricing
-    title: 'Antigravity Lab: usage and pricing'
-    date: '2026-10-17'
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://www.benchleader.com/coding-plans
+    title: 'BenchLeader: what each coding plan is worth'
+    date: '2026-12-22'
+    used_for: independent estimate
   models:
-  - name: Gemini 4 Argon
-    release: gemini-4-argon
-    multiplier: 8.6
-    basis: Devforth Main pool, treated as the Argon allowance ($40/week × 30/7 ÷ $19.99). Separate Argon weekly quota size
-      on Pro is not published.
+  - name: Gemini 4 Neon
+    release: gemini-4-neon
+    multiplier: 8.7
     confidence: estimate
-  - name: Gemini 3.8 Flash
-    release: gemini-3-8-flash
-    multiplier: 8.6
-    basis: Devforth Main pool ($40/week × 30/7 ÷ $19.99).
+  - name: Gemini 4 Carbon
+    release: gemini-4-carbon
+    multiplier: 8.7
     confidence: estimate
-  - name: Claude Sonnet 5.5 (Other pool)
+  - name: Gemini 4 Hydrogen
+    release: gemini-4-hydrogen
+    multiplier: 8.7
+    confidence: estimate
+  - name: Gemini Helium
+    release: gemini-helium
+    multiplier: 8.7
+    confidence: estimate
+  - name: Claude Sonnet 5.5 (third-party pool)
     release: claude-sonnet-5-5
-    multiplier: 2.1
-    basis: Devforth Other pool $10/week × 30/7 = $42.9 ÷ $19.99 = ×2.1.
+    multiplier: 2.2
     confidence: estimate
-  - name: Claude Opus 5.5 (Other pool)
+  - name: Claude Opus 5.5 (third-party pool)
     release: claude-opus-5-5
-    multiplier: 2.1
-    basis: 'Same Other pool as Sonnet 5.5 (non-trial Pro or higher): ×2.1.'
+    multiplier: 2.2
     confidence: estimate
-  - name: gpt-oss-120b (Other pool)
-    release: gpt-oss-120b
-    multiplier: 2.1
-    basis: Devforth Other pool ×2.1. Scheduled for removal Nov 2, 2026.
-    confidence: estimate
+  range:
+  - 8.7
+  - 17.6
+  carry_forward: true
 - id: google-ai-ultra-5x
   provider: Google
   product: Antigravity
@@ -1533,59 +1674,62 @@ plans:
   price_usd: 99.99
   price_local: $99.99/month
   billing: $99.99/month
-  quota: 5× the Pro allowance (Google official); 5-hour refresh up to a weekly ceiling; Main (Gemini) and Other (third-party)
-    pools.
+  quota: Refreshes every 5 hours up to a weekly ceiling. Gemini models and third-party models have separate pools; Google
+    publishes no absolute quota.
   tools:
   - Antigravity
   - Antigravity CLI
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: estimate
   devforth: google-antigravity-ai-ultra-5x
   devforth_class: Main
   devforth_baseline: 8.7
-  default_multiplier: 8.6
-  default_basis: 'Tier consistency: 5× Pro at 5× the price, so M = 8.6 × 5 / 5 = ×8.6. Devforth Main $200/week × 30/7 = $857/month
-    ÷ $99.99 = ×8.6 (exactly 5× its Pro row).'
-  caveats: Single numeric source (Devforth). Argon here is first-party Ultra access since Oct 13.
+  default_multiplier: 8.7
+  default_basis: DevForth observes the Main (Gemini) weekly pool; × 4.348 ÷ plan price = ×8.7. Google publishes the ratios
+    between plans but no absolute quota.
+  caveats: BenchLeader estimates up to ×22.7 on Gemini 4 Neon. Third-party models draw on a separate, smaller pool.
   sources:
+  - url: https://antigravity.google/docs/plans
+    title: Google Antigravity plans (official)
+    date: '2026-12-22'
+    used_for: model access; no numeric quota
   - url: https://devforth.io/agents-for-code/
-    title: 'Devforth: The Real Token Value of Coding Agent Plans (crowd-measured with letmecode)'
-    date: '2026-10-15'
-  - url: https://www.cloudzero.com/blog/google-antigravity-pricing/
-    title: 'CloudZero: Google Antigravity pricing (5x / 20x Pro allowance)'
-    date: '2026-09-18'
-  - url: https://smartscope.blog/en/blog/antigravity-argon-five-hour-quota-ultra-2026/
-    title: 'SmartScope: Antigravity Argon quotas on Pro and Ultra'
-    date: '2026-10-14'
-  - url: https://omidsaffari.com/blog/antigravity-pricing
-    title: 'Antigravity pricing: model availability by tier'
-    date: '2026-10-14'
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://www.benchleader.com/coding-plans
+    title: 'BenchLeader: what each coding plan is worth'
+    date: '2026-12-22'
+    used_for: independent estimate
   models:
-  - name: Gemini 4 Argon
-    release: gemini-4-argon
-    multiplier: 8.6
-    basis: 'Devforth Main pool: $200/week × 30/7 ÷ $99.99 = ×8.6.'
+  - name: Gemini 4 Neon
+    release: gemini-4-neon
+    multiplier: 8.7
     confidence: estimate
-  - name: Gemini 3.8 Flash
-    release: gemini-3-8-flash
-    multiplier: 8.6
-    basis: Devforth Main pool ×8.6.
+  - name: Gemini 4 Carbon
+    release: gemini-4-carbon
+    multiplier: 8.7
     confidence: estimate
-  - name: Claude Sonnet 5.5 (Other pool)
+  - name: Gemini 4 Hydrogen
+    release: gemini-4-hydrogen
+    multiplier: 8.7
+    confidence: estimate
+  - name: Gemini Helium
+    release: gemini-helium
+    multiplier: 8.7
+    confidence: estimate
+  - name: Claude Sonnet 5.5 (third-party pool)
     release: claude-sonnet-5-5
-    multiplier: 2.1
-    basis: Devforth Other pool $50/week × 30/7 = $214 ÷ $99.99 = ×2.1.
+    multiplier: 2.2
     confidence: estimate
-  - name: Claude Opus 5.5 (Other pool)
+  - name: Claude Opus 5.5 (third-party pool)
     release: claude-opus-5-5
-    multiplier: 2.1
-    basis: 'Same Other pool as Sonnet 5.5: ×2.1.'
+    multiplier: 2.2
     confidence: estimate
-  - name: gpt-oss-120b (Other pool)
-    release: gpt-oss-120b
-    multiplier: 2.1
-    basis: Devforth Other pool ×2.1. Scheduled for removal Nov 2, 2026.
-    confidence: estimate
+  range:
+  - 8.7
+  - 22.7
+  carry_forward: true
 - id: google-ai-ultra-20x
   provider: Google
   product: Antigravity
@@ -1594,60 +1738,62 @@ plans:
   price_usd: 199.99
   price_local: $199.99/month
   billing: $199.99/month
-  quota: 20× the Pro allowance (Google official) at ~10× Pro's price; 5-hour refresh up to a weekly ceiling; Main (Gemini)
-    and Other (third-party) pools.
+  quota: Refreshes every 5 hours up to a weekly ceiling. Gemini models and third-party models have separate pools; Google
+    publishes no absolute quota.
   tools:
   - Antigravity
   - Antigravity CLI
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: estimate
   devforth: google-antigravity-ai-ultra-20x
   devforth_class: Main
   devforth_baseline: 17.4
-  default_multiplier: 17.1
-  default_basis: 'Tier consistency with price deviation: 20× Pro at 10.0× the price, so M = 8.6 × 20 / 10.0 = ×17.2; Devforth
-    Main $800/week × 30/7 = $3,429/month ÷ $199.99 = ×17.1 (exactly 4× its Ultra 5x row).'
-  caveats: This tier deviates from the linear rule on purpose, because Google states 20× Pro at ~10× Pro's price. Single numeric
-    source (Devforth).
+  default_multiplier: 17.4
+  default_basis: DevForth observes the Main (Gemini) weekly pool; × 4.348 ÷ plan price = ×17.4. Google publishes the ratios
+    between plans but no absolute quota.
+  caveats: BenchLeader estimates up to ×45.7 on Gemini 4 Neon. Third-party models draw on a separate, smaller pool.
   sources:
+  - url: https://antigravity.google/docs/plans
+    title: Google Antigravity plans (official)
+    date: '2026-12-22'
+    used_for: model access; no numeric quota
   - url: https://devforth.io/agents-for-code/
-    title: 'Devforth: The Real Token Value of Coding Agent Plans (crowd-measured with letmecode)'
-    date: '2026-10-15'
-  - url: https://www.cloudzero.com/blog/google-antigravity-pricing/
-    title: 'CloudZero: Google Antigravity pricing (5x / 20x Pro allowance)'
-    date: '2026-09-18'
-  - url: https://smartscope.blog/en/blog/antigravity-argon-five-hour-quota-ultra-2026/
-    title: 'SmartScope: Antigravity Argon quotas on Pro and Ultra'
-    date: '2026-10-14'
-  - url: https://omidsaffari.com/blog/antigravity-pricing
-    title: 'Antigravity pricing: model availability by tier'
-    date: '2026-10-14'
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://www.benchleader.com/coding-plans
+    title: 'BenchLeader: what each coding plan is worth'
+    date: '2026-12-22'
+    used_for: independent estimate
   models:
-  - name: Gemini 4 Argon
-    release: gemini-4-argon
-    multiplier: 17.1
-    basis: 'Devforth Main pool: $800/week × 30/7 ÷ $199.99 = ×17.1.'
+  - name: Gemini 4 Neon
+    release: gemini-4-neon
+    multiplier: 17.4
     confidence: estimate
-  - name: Gemini 3.8 Flash
-    release: gemini-3-8-flash
-    multiplier: 17.1
-    basis: Devforth Main pool ×17.1.
+  - name: Gemini 4 Carbon
+    release: gemini-4-carbon
+    multiplier: 17.4
     confidence: estimate
-  - name: Claude Sonnet 5.5 (Other pool)
+  - name: Gemini 4 Hydrogen
+    release: gemini-4-hydrogen
+    multiplier: 17.4
+    confidence: estimate
+  - name: Gemini Helium
+    release: gemini-helium
+    multiplier: 17.4
+    confidence: estimate
+  - name: Claude Sonnet 5.5 (third-party pool)
     release: claude-sonnet-5-5
     multiplier: 4.3
-    basis: Devforth Other pool $200/week × 30/7 = $857 ÷ $199.99 = ×4.3.
     confidence: estimate
-  - name: Claude Opus 5.5 (Other pool)
+  - name: Claude Opus 5.5 (third-party pool)
     release: claude-opus-5-5
     multiplier: 4.3
-    basis: 'Same Other pool as Sonnet 5.5: ×4.3.'
     confidence: estimate
-  - name: gpt-oss-120b (Other pool)
-    release: gpt-oss-120b
-    multiplier: 4.3
-    basis: Devforth Other pool ×4.3. Scheduled for removal Nov 2, 2026.
-    confidence: estimate
+  range:
+  - 17.4
+  - 45.7
+  carry_forward: true
 - id: zai-glm-lite
   provider: Z.ai
   product: GLM Coding Plan
@@ -3748,7 +3894,7 @@ plans:
     coefficient that Volcengine does not publish numerically. 5x is the customer-service figure for ordinary third-party models;
     GLM-5.3 and Kimi-K3 are officially flagged high-coefficient, so they are calibrated on measured token capacity instead.
     Assumed 100k tokens per request. Rules changed three times in two months. Lite is below $10/month.
-  sources: &id001
+  sources:
   - url: https://www.volcengine.com/article/37937
     title: 'Volcengine Ark article (2026-04-09): Lite 1,200/5h, 9,000/week, 18,000/month; Pro 5x; every model call counts
       as one request'
@@ -3844,7 +3990,45 @@ plans:
     coefficient that Volcengine does not publish numerically. 5x is the customer-service figure for ordinary third-party models;
     GLM-5.3 and Kimi-K3 are officially flagged high-coefficient, so they are calibrated on measured token capacity instead.
     Assumed 100k tokens per request. Rules changed three times in two months. Tier-consistency applied.
-  sources: *id001
+  sources:
+  - url: https://www.volcengine.com/article/37937
+    title: 'Volcengine Ark article (2026-04-09): Lite 1,200/5h, 9,000/week, 18,000/month; Pro 5x; every model call counts
+      as one request'
+    date: '2026-04-09'
+  - url: https://www.volcengine.com/article/37879
+    title: 'Volcengine Ark article: quota is request-count based; one prompt triggers 5-15 (simple) / 15-30+ (complex) calls,
+      each counted'
+    date: 2026-10
+  - url: https://docs.byteplus.com/docs/modelark/coding-plan-personal-plan-overview
+    title: 'BytePlus official doc (updated 2026-10-14), same product: each invocation consumes quota as one request; DeepSeek-V4-Pro
+      flagged as high deduction coefficient'
+    date: '2026-10-14'
+  - url: https://linux.do/t/topic/2134094
+    title: 'Linux.do: Pro user, about 5,000 calls = about 300M tokens = 96% of monthly quota (60k tokens/call; implies about
+      17x deduction on Kimi/GLM-class); reply cites Lite about 56M tokens/month'
+    date: '2026-05-08'
+  - url: https://www.v2ex.com/t/1207841
+    title: 'V2EX: script test says deduction is token-based and model-dependent (Kimi 2.6 / GLM 5.1 much dearer than Doubao),
+      no cache discount'
+    date: '2026-04-22'
+  - url: https://www.80aj.com/2026/04/08/ark-claude-code-limits/
+    title: '80aj (from Linux.do): Claude Code on Lite, 6 prompts exhausted the 1,200-request 5h window (about 200 requests
+      per prompt)'
+    date: '2026-04-08'
+  - url: https://agentsroom.dev/blog/what-are-tokens-in-claude-and-how-they-work
+    title: 'agentsroom: 19,668 Claude Code API requests, 3.8B tokens (193k per call mean, 179k median, 97.7% cache reads,
+      290 output median)'
+    date: '2026-10-09'
+  - url: https://post.smzdm.com/p/agg48d5w/
+    title: 'SMZDM: customer-service claim Doubao 1x, third-party 5x; Kimi K2.6 test; rules changed three times in two months'
+    date: 2026-10
+  - url: https://codingplan.org/plans/volcengine
+    title: 'codingplan.org: model list, Auto coefficient 1, GLM-5.3 and Kimi-K3 flagged high coefficient, temporary DeepSeek/Kimi
+      promos (not counted)'
+    date: '2026-09-24'
+  - url: https://www.llmreference.com/model/seed-2.1-turbo/volcengine
+    title: 'Doubao-Seed-2.1-turbo list price: 3 CNY in / 0.60 cache / 15 out per 1M (single 0-256K tier)'
+    date: 2026-10
   models:
   - name: Doubao-Seed-2.1-turbo
     release: null
@@ -3905,7 +4089,7 @@ plans:
     5x ordinary class and the token-calibrated high-coefficient class are taken from the China plan, which runs the same system.
     Tokens per request is an assumption (100k). Request limits are 1.33x the China plan (24,000 vs 18,000 per month). Kilo
     $20 resale listing is a different product and was ignored. Team plans exist at $20/$100 per seat.
-  sources: &id002
+  sources:
   - url: https://docs.byteplus.com/docs/modelark/coding-plan-personal-plan-overview
     title: 'BytePlus ModelArk Coding Plan official doc (updated 2026-10-14): Lite 1,900/5h, 12,000/week, 24,000/month; Pro
       5x; each model invocation = one request; Lite = 3x Claude Pro'
@@ -3979,7 +4163,30 @@ plans:
     5x ordinary class and the token-calibrated high-coefficient class are taken from the China plan, which runs the same system.
     Tokens per request is an assumption (100k). Request limits are 1.33x the China plan (24,000 vs 18,000 per month). Kilo
     $20 resale listing is a different product and was ignored. Team plans exist at $20/$100 per seat. Tier-consistency applied.
-  sources: *id002
+  sources:
+  - url: https://docs.byteplus.com/docs/modelark/coding-plan-personal-plan-overview
+    title: 'BytePlus ModelArk Coding Plan official doc (updated 2026-10-14): Lite 1,900/5h, 12,000/week, 24,000/month; Pro
+      5x; each model invocation = one request; Lite = 3x Claude Pro'
+    date: '2026-10-14'
+  - url: https://docs.byteplus.com/docs/modelark/coding-plan-personal-feature-release
+    title: 'BytePlus release notes: supported models (Dola-Seed-2.0, DeepSeek V4/V4.1, GLM-5.x, Kimi)'
+    date: '2026-09-23'
+  - url: https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-pricing
+    title: 'BytePlus ModelArk pricing (official): Lite $10/mo, Pro $50/mo'
+    date: '2026-10-20'
+  - url: https://docs.byteplus.com/en/docs/Byteplus_LAS/Large_model_billing
+    title: 'BytePlus billing page: Seed-2.0-pro API list 0.50 in / 0.10 cache / 3.00 out per 1M up to 128K input (1.00/0.20/6.00
+      for 128-256K)'
+    date: 2026-10
+  - url: https://linux.do/t/topic/2134094
+    title: 'Linux.do (China plan, same system): about 5,000 calls = 300M tokens = 96% of Pro monthly quota'
+    date: '2026-05-08'
+  - url: https://www.v2ex.com/t/1207841
+    title: 'V2EX: deduction is token-based and model-dependent on the China plan'
+    date: '2026-04-22'
+  - url: https://agentsroom.dev/blog/what-are-tokens-in-claude-and-how-they-work
+    title: 'agentsroom: Claude Code per-call context stats (193k mean, 179k median)'
+    date: '2026-10-09'
   models:
   - name: Dola-Seed-2.0-pro
     release: null
@@ -4025,7 +4232,7 @@ plans:
   caveats: Until Sept 2026 allowances were 2x to 4x the price (Pro $10 for $20, Pro+ $30 for $90, Ultra $100 for $400); existing
     monthly subscribers reportedly keep that old price, new signups get x1.0. List-price deduction and the served model list
     are unconfirmed (no Claude confirmed). A $8 Lite (usage $8, x1.0) exists in five emerging markets only and is below $10.
-  sources: &id003
+  sources:
   - url: https://www.trae.ai/pricing
     title: 'Trae pricing page (official): Pro $20, Pro+ $60, Ultra $200 with equal dollar usage'
     date: '2026-10-20'
@@ -4060,7 +4267,16 @@ plans:
   caveats: Until Sept 2026 allowances were 2x to 4x the price (Pro $10 for $20, Pro+ $30 for $90, Ultra $100 for $400); existing
     monthly subscribers reportedly keep that old price, new signups get x1.0. List-price deduction and the served model list
     are unconfirmed (no Claude confirmed). A $8 Lite (usage $8, x1.0) exists in five emerging markets only and is below $10.
-  sources: *id003
+  sources:
+  - url: https://www.trae.ai/pricing
+    title: 'Trae pricing page (official): Pro $20, Pro+ $60, Ultra $200 with equal dollar usage'
+    date: '2026-10-20'
+  - url: https://fast.io/resources/trae-ai-limits.md
+    title: 'Fast.io: Trae limits, usage converted to dollars (checked Oct 11)'
+    date: '2026-10-11'
+  - url: https://aiidelist.com/blog/trae-ai-ide-pricing-2026
+    title: 'AIIDElist: Trae pricing history ($10/$30/$100 with $20/$90/$400 usage until Sept 2026)'
+    date: '2026-09-21'
   models:
   - name: Trae-served models (GPT, Gemini, Kimi, DeepSeek, Seed)
     release: null
@@ -4087,7 +4303,16 @@ plans:
   caveats: Until Sept 2026 allowances were 2x to 4x the price (Pro $10 for $20, Pro+ $30 for $90, Ultra $100 for $400); existing
     monthly subscribers reportedly keep that old price, new signups get x1.0. List-price deduction and the served model list
     are unconfirmed (no Claude confirmed). A $8 Lite (usage $8, x1.0) exists in five emerging markets only and is below $10.
-  sources: *id003
+  sources:
+  - url: https://www.trae.ai/pricing
+    title: 'Trae pricing page (official): Pro $20, Pro+ $60, Ultra $200 with equal dollar usage'
+    date: '2026-10-20'
+  - url: https://fast.io/resources/trae-ai-limits.md
+    title: 'Fast.io: Trae limits, usage converted to dollars (checked Oct 11)'
+    date: '2026-10-11'
+  - url: https://aiidelist.com/blog/trae-ai-ide-pricing-2026
+    title: 'AIIDElist: Trae pricing history ($10/$30/$100 with $20/$90/$400 usage until Sept 2026)'
+    date: '2026-09-21'
   models:
   - name: Trae-served models (GPT, Gemini, Kimi, DeepSeek, Seed)
     release: null
@@ -4116,7 +4341,7 @@ plans:
   caveats: Trae publishes no per-model credit table; the credit-to-API relation comes from the official discount tags plus
     one reverse-engineered community test (GLM-5.2). Higher tiers give more credits per ¥ (Pro+ 50.2/¥, Ultra 57.2/¥), so
     tiers are NOT linear and multipliers rise with tier. Lite is below $10/month.
-  sources: &id004
+  sources:
   - url: https://www.trae.cn/pricing
     title: 'TRAE China pricing (official): Lite ¥49 / Pro ¥99 / Pro+ ¥239 / Ultra ¥699, credits and model discounts'
     date: '2026-10-20'
@@ -4177,7 +4402,19 @@ plans:
   caveats: Trae publishes no per-model credit table; the credit-to-API relation comes from the official discount tags plus
     one reverse-engineered community test (GLM-5.2). Higher tiers give more credits per ¥ (Pro+ 50.2/¥, Ultra 57.2/¥), so
     tiers are NOT linear and multipliers rise with tier.
-  sources: *id004
+  sources:
+  - url: https://www.trae.cn/pricing
+    title: 'TRAE China pricing (official): Lite ¥49 / Pro ¥99 / Pro+ ¥239 / Ultra ¥699, credits and model discounts'
+    date: '2026-10-20'
+  - url: https://docs.trae.cn/ide_plans-and-billing
+    title: 'TRAE China docs: plans, credits per tier, top-up ¥50 per 1,000 credits'
+    date: '2026-10-20'
+  - url: https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost
+    title: 'China AI Arbitrage: Trae credit cost reverse-engineered (GLM-5.2 at 35% of API, 40 credits per ¥)'
+    date: 2026-10
+  - url: https://zhuanlan.zhihu.com/p/2066687263707238910
+    title: 'Zhihu: Trae credit system measurements (about 300 credits per coding task)'
+    date: 2026-10
   models:
   - name: GLM-5.3
     release: glm-5-3
@@ -4226,7 +4463,19 @@ plans:
   caveats: Trae publishes no per-model credit table; the credit-to-API relation comes from the official discount tags plus
     one reverse-engineered community test (GLM-5.2). Higher tiers give more credits per ¥ (Pro+ 50.2/¥, Ultra 57.2/¥), so
     tiers are NOT linear and multipliers rise with tier.
-  sources: *id004
+  sources:
+  - url: https://www.trae.cn/pricing
+    title: 'TRAE China pricing (official): Lite ¥49 / Pro ¥99 / Pro+ ¥239 / Ultra ¥699, credits and model discounts'
+    date: '2026-10-20'
+  - url: https://docs.trae.cn/ide_plans-and-billing
+    title: 'TRAE China docs: plans, credits per tier, top-up ¥50 per 1,000 credits'
+    date: '2026-10-20'
+  - url: https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost
+    title: 'China AI Arbitrage: Trae credit cost reverse-engineered (GLM-5.2 at 35% of API, 40 credits per ¥)'
+    date: 2026-10
+  - url: https://zhuanlan.zhihu.com/p/2066687263707238910
+    title: 'Zhihu: Trae credit system measurements (about 300 credits per coding task)'
+    date: 2026-10
   models:
   - name: GLM-5.3
     release: glm-5-3
@@ -4275,7 +4524,19 @@ plans:
   caveats: Trae publishes no per-model credit table; the credit-to-API relation comes from the official discount tags plus
     one reverse-engineered community test (GLM-5.2). Higher tiers give more credits per ¥ (Pro+ 50.2/¥, Ultra 57.2/¥), so
     tiers are NOT linear and multipliers rise with tier.
-  sources: *id004
+  sources:
+  - url: https://www.trae.cn/pricing
+    title: 'TRAE China pricing (official): Lite ¥49 / Pro ¥99 / Pro+ ¥239 / Ultra ¥699, credits and model discounts'
+    date: '2026-10-20'
+  - url: https://docs.trae.cn/ide_plans-and-billing
+    title: 'TRAE China docs: plans, credits per tier, top-up ¥50 per 1,000 credits'
+    date: '2026-10-20'
+  - url: https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost
+    title: 'China AI Arbitrage: Trae credit cost reverse-engineered (GLM-5.2 at 35% of API, 40 credits per ¥)'
+    date: 2026-10
+  - url: https://zhuanlan.zhihu.com/p/2066687263707238910
+    title: 'Zhihu: Trae credit system measurements (about 300 credits per coding task)'
+    date: 2026-10
   models:
   - name: GLM-5.3
     release: glm-5-3
@@ -8465,7 +8726,7 @@ plans:
     rounded 5.6. Below the $10 threshold.'
   caveats: Meta states no absolute prompt/token figure above Everyday. Launch-day (Oct 12) metering bug drained Wonder allowances
     too fast; fixed and reset that evening. Contributor mode (data sharing; x114 on High) excluded.
-  sources: &id005
+  sources:
   - url: https://www.productcompass.pm/p/ai-subscription-api-value
     title: 'Product Compass (Pawel Huryn): High x9.3 measured, Power x11.1 derived'
     date: '2026-10-01'
@@ -8512,7 +8773,22 @@ plans:
     confirms 5x (not 3x) Everyday.'
   caveats: Meta states no absolute prompt/token figure above Everyday. Launch-day (Oct 12) metering bug drained Wonder allowances
     too fast; fixed and reset that evening. Contributor mode (data sharing; x114 on High) excluded.
-  sources: *id005
+  sources:
+  - url: https://www.productcompass.pm/p/ai-subscription-api-value
+    title: 'Product Compass (Pawel Huryn): High x9.3 measured, Power x11.1 derived'
+    date: '2026-10-01'
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+    title: 'Huryn experiments: subscription-multipliers README'
+    date: '2026-10-03'
+  - url: https://o-mega.ai/articles/muse-code-pricing-2026-plans-limits-wonder-full-access
+    title: 'O-mega: Muse Code pricing, plan multiples 5x/20x/80x'
+    date: '2026-10-16'
+  - url: https://www.orcarouter.ai/blog/muse-code
+    title: 'OrcaRouter: Muse Code plans'
+    date: '2026-10-14'
+  - url: https://github.com/Fei2411/real-api-pricing/issues/99
+    title: 'real-api-pricing issue 99: Muse Code subscription limits'
+    date: '2026-10-15'
   models:
   - name: Muse Spark 1.3
     release: muse-spark-1-3
@@ -8544,7 +8820,22 @@ plans:
     (Huryn''s independent estimate x11.1).'
   caveats: Meta states no absolute prompt/token figure above Everyday. Launch-day (Oct 12) metering bug drained Wonder allowances
     too fast; fixed and reset that evening. Contributor mode (data sharing; x114 on High) excluded.
-  sources: *id005
+  sources:
+  - url: https://www.productcompass.pm/p/ai-subscription-api-value
+    title: 'Product Compass (Pawel Huryn): High x9.3 measured, Power x11.1 derived'
+    date: '2026-10-01'
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+    title: 'Huryn experiments: subscription-multipliers README'
+    date: '2026-10-03'
+  - url: https://o-mega.ai/articles/muse-code-pricing-2026-plans-limits-wonder-full-access
+    title: 'O-mega: Muse Code pricing, plan multiples 5x/20x/80x'
+    date: '2026-10-16'
+  - url: https://www.orcarouter.ai/blog/muse-code
+    title: 'OrcaRouter: Muse Code plans'
+    date: '2026-10-14'
+  - url: https://github.com/Fei2411/real-api-pricing/issues/99
+    title: 'real-api-pricing issue 99: Muse Code subscription limits'
+    date: '2026-10-15'
   models:
   - name: Muse Spark 1.3
     release: muse-spark-1-3
@@ -8581,7 +8872,22 @@ plans:
     same $2.50 per Everyday unit as Power).'
   caveats: Meta states no absolute prompt/token figure above Everyday. Launch-day (Oct 12) metering bug drained Wonder allowances
     too fast; fixed and reset that evening. Contributor mode (data sharing; x114 on High) excluded.
-  sources: *id005
+  sources:
+  - url: https://www.productcompass.pm/p/ai-subscription-api-value
+    title: 'Product Compass (Pawel Huryn): High x9.3 measured, Power x11.1 derived'
+    date: '2026-10-01'
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+    title: 'Huryn experiments: subscription-multipliers README'
+    date: '2026-10-03'
+  - url: https://o-mega.ai/articles/muse-code-pricing-2026-plans-limits-wonder-full-access
+    title: 'O-mega: Muse Code pricing, plan multiples 5x/20x/80x'
+    date: '2026-10-16'
+  - url: https://www.orcarouter.ai/blog/muse-code
+    title: 'OrcaRouter: Muse Code plans'
+    date: '2026-10-14'
+  - url: https://github.com/Fei2411/real-api-pricing/issues/99
+    title: 'real-api-pricing issue 99: Muse Code subscription limits'
+    date: '2026-10-15'
   models:
   - name: Muse Spark 1.3
     release: muse-spark-1-3
@@ -10684,49 +10990,60 @@ plans:
   - Cursor CLI / Cloud Agents
   - Grok Build
   - Grok apps
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: estimate
-  default_multiplier: 38.8
-  default_basis: 'Anchor: Team Super ($100, 15x Plus) reports ~14.5M tokens per 1% of the weekly pool (Cursor forum, Oct 17):
-    1,450M tokens/week x $0.75/M (Grok 4.7 list, 90% cache read $0.50 / 7.5% input $2 / 2.5% output $6) = $1,087.5/week x
-    30/7 = $4,661/month for Super = x46.6. Tier rule M_B = M_A x k/r with A=Super: k=1/15, r=8/100 -> x38.8.'
+  default_multiplier: 30.2
+  default_basis: 'Grok models: DevForth: $55.6/week × 4.348 ÷ $8 = ×30.2, from the measured Premium window and the published
+    pool ratios. An October forum report implied ×38.8.'
   caveats: 'Only a single community token-count report anchors the absolute size (1% granularity, self-reported, Team seat);
     cross-check: implied Premium pool $1,243/month = 2.3x the metered legacy SuperGrok ($539/month), consistent with the xAI
     claim of at least 2x the comparable legacy plan. Grok Bot may use Grok 4.7 Fast (2x list rates), which would lower the
     figure. Below the $10 chart floor; Plus has no third-party models.'
-  sources: &id006
+  sources:
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
   - url: https://cursor.com/docs/account/pricing
     title: 'Cursor Models & Pricing (official: tiers, prices, pools, third-party at list from prepaid credit)'
     date: '2026-10-20'
   - url: https://x.ai/news/x-subscription
     title: Introducing The X Subscription (official)
     date: '2026-10-12'
-  - &id007
-    url: https://cursor.com/help/grok-bot/plans
+  - url: https://cursor.com/help/grok-bot/plans
     title: 'Cursor help: Grok Bot plans (legacy/new tier equivalence, eligibility)'
     date: 2026-10
   - url: https://forum.cursor.com/t/introducing-the-x-subscription/174450?page=9
     title: 'Cursor forum: KazCow, Team Super, ~14-15M tokens per 1% weekly (the anchor measurement)'
     date: '2026-10-17'
-  - &id008
-    url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
     title: 'Huryn metered legacy SuperGrok: $124/week = x18.0 (cross-check)'
     date: '2026-10-03'
-  - &id009
-    url: https://aitoolanalysis.com/supergrok-subscription-price-2026/
+  - url: https://aitoolanalysis.com/supergrok-subscription-price-2026/
     title: Legacy plans closed to new sign-ups 2026-10-12 (third-party)
     date: 2026-10
   models:
   - name: Grok 4.7
     release: grok-4-7
-    multiplier: 38.8
-    basis: Pool 1/15 of $4,661 = $311/month / $8 = x38.8.
-    confidence: estimate
+    multiplier: 30.2
+    basis: 'DevForth: $55.6/week × 4.348 ÷ $8 = ×30.2, from the measured Premium window and the published pool ratios.'
+    confidence: derived
+    range:
+    - 30.2
+    - 38.8
   - name: Composer 2.5
     release: null
-    multiplier: 38.8
-    basis: Same pool, not an AA model.
-    confidence: estimate
+    multiplier: 30.2
+    basis: 'DevForth: $55.6/week × 4.348 ÷ $8 = ×30.2, from the measured Premium window and the published pool ratios.'
+    confidence: derived
+    range:
+    - 30.2
+    - 38.8
+  devforth: grok-build-plus
+  devforth_baseline: 30.2
+  range:
+  - 30.2
+  - 38.8
 - id: cursor-x-premium
   provider: Cursor
   product: The X Subscription (Cursor + Grok)
@@ -10743,29 +11060,55 @@ plans:
   - Cursor CLI / Cloud Agents
   - Grok Build
   - Grok apps
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: estimate
   default_multiplier: 1.0
-  default_basis: 'Third-party models x1.0 (list price, no subsidy). Cursor/Grok models: Anchor: Team Super ($100, 15x Plus)
-    reports ~14.5M tokens per 1% of the weekly pool (Cursor forum, Oct 17): 1,450M tokens/week x $0.75/M (Grok 4.7 list, 90%
-    cache read $0.50 / 7.5% input $2 / 2.5% output $6) = $1,087.5/week x 30/7 = $4,661/month for Super = x46.6. Tier rule
-    M_B = M_A x k/r with A=Super: k=4/15, r=30/100 -> x41.4.'
+  default_basis: 'Third-party models are billed at list price (×1.0). Grok models: DevForth: $222.4/week × 4.348 ÷ $30 = ×32.2.
+    An October forum report implied ×41.4.'
   caveats: 'Only a single community token-count report anchors the absolute size (1% granularity, self-reported, Team seat);
     cross-check: implied Premium pool $1,243/month = 2.3x the metered legacy SuperGrok ($539/month), consistent with the xAI
     claim of at least 2x the comparable legacy plan. Grok Bot may use Grok 4.7 Fast (2x list rates), which would lower the
     figure.'
-  sources: *id006
+  sources:
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://cursor.com/docs/account/pricing
+    title: 'Cursor Models & Pricing (official: tiers, prices, pools, third-party at list from prepaid credit)'
+    date: '2026-10-20'
+  - url: https://x.ai/news/x-subscription
+    title: Introducing The X Subscription (official)
+    date: '2026-10-12'
+  - url: https://cursor.com/help/grok-bot/plans
+    title: 'Cursor help: Grok Bot plans (legacy/new tier equivalence, eligibility)'
+    date: 2026-10
+  - url: https://forum.cursor.com/t/introducing-the-x-subscription/174450?page=9
+    title: 'Cursor forum: KazCow, Team Super, ~14-15M tokens per 1% weekly (the anchor measurement)'
+    date: '2026-10-17'
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+    title: 'Huryn metered legacy SuperGrok: $124/week = x18.0 (cross-check)'
+    date: '2026-10-03'
+  - url: https://aitoolanalysis.com/supergrok-subscription-price-2026/
+    title: Legacy plans closed to new sign-ups 2026-10-12 (third-party)
+    date: 2026-10
   models:
   - name: Grok 4.7
     release: grok-4-7
-    multiplier: 41.4
-    basis: Pool 4/15 of $4,661 = $1,243/month / $30 = x41.4.
-    confidence: estimate
+    multiplier: 32.2
+    basis: 'DevForth: $222.4/week × 4.348 ÷ $30 = ×32.2.'
+    confidence: measured
+    range:
+    - 32.2
+    - 41.4
   - name: Composer 2.5
     release: null
-    multiplier: 41.4
-    basis: Same pool, not an AA model.
-    confidence: estimate
+    multiplier: 32.2
+    basis: 'DevForth: $222.4/week × 4.348 ÷ $30 = ×32.2.'
+    confidence: measured
+    range:
+    - 32.2
+    - 41.4
   - name: Claude Opus 5.5
     release: claude-opus-5-5
     multiplier: 1.0
@@ -10796,6 +11139,8 @@ plans:
     multiplier: 1.0
     basis: 'API list price from prepaid credit, no Cursor Token Rate for individuals: x1.0.'
     confidence: official
+  devforth: grok-build-premium
+  devforth_baseline: 32.2
 - id: cursor-x-super
   provider: Cursor
   product: The X Subscription (Cursor + Grok)
@@ -10811,29 +11156,55 @@ plans:
   - Cursor CLI / Cloud Agents
   - Grok Build
   - Grok apps
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: estimate
   default_multiplier: 1.0
-  default_basis: 'Third-party models x1.0 (list price, no subsidy). Cursor/Grok models: Anchor: Team Super ($100, 15x Plus)
-    reports ~14.5M tokens per 1% of the weekly pool (Cursor forum, Oct 17): 1,450M tokens/week x $0.75/M (Grok 4.7 list, 90%
-    cache read $0.50 / 7.5% input $2 / 2.5% output $6) = $1,087.5/week x 30/7 = $4,661/month for Super = x46.6. Tier rule
-    M_B = M_A x k/r with A=Super: k=15/15, r=100/100 -> x46.6.'
+  default_basis: 'Third-party models are billed at list price (×1.0). Grok models: DevForth: $834/week × 4.348 ÷ $100 = ×36.3,
+    from the measured Premium window and the published pool ratios. An October forum report implied ×46.6.'
   caveats: 'Only a single community token-count report anchors the absolute size (1% granularity, self-reported, Team seat);
     cross-check: implied Premium pool $1,243/month = 2.3x the metered legacy SuperGrok ($539/month), consistent with the xAI
     claim of at least 2x the comparable legacy plan. Grok Bot may use Grok 4.7 Fast (2x list rates), which would lower the
     figure.'
-  sources: *id006
+  sources:
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://cursor.com/docs/account/pricing
+    title: 'Cursor Models & Pricing (official: tiers, prices, pools, third-party at list from prepaid credit)'
+    date: '2026-10-20'
+  - url: https://x.ai/news/x-subscription
+    title: Introducing The X Subscription (official)
+    date: '2026-10-12'
+  - url: https://cursor.com/help/grok-bot/plans
+    title: 'Cursor help: Grok Bot plans (legacy/new tier equivalence, eligibility)'
+    date: 2026-10
+  - url: https://forum.cursor.com/t/introducing-the-x-subscription/174450?page=9
+    title: 'Cursor forum: KazCow, Team Super, ~14-15M tokens per 1% weekly (the anchor measurement)'
+    date: '2026-10-17'
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+    title: 'Huryn metered legacy SuperGrok: $124/week = x18.0 (cross-check)'
+    date: '2026-10-03'
+  - url: https://aitoolanalysis.com/supergrok-subscription-price-2026/
+    title: Legacy plans closed to new sign-ups 2026-10-12 (third-party)
+    date: 2026-10
   models:
   - name: Grok 4.7
     release: grok-4-7
-    multiplier: 46.6
-    basis: Pool 15/15 of $4,661 = $4,661/month / $100 = x46.6.
-    confidence: estimate
+    multiplier: 36.3
+    basis: 'DevForth: $834/week × 4.348 ÷ $100 = ×36.3, from the measured Premium window and the published pool ratios.'
+    confidence: derived
+    range:
+    - 36.3
+    - 46.6
   - name: Composer 2.5
     release: null
-    multiplier: 46.6
-    basis: Same pool, not an AA model.
-    confidence: estimate
+    multiplier: 36.3
+    basis: 'DevForth: $834/week × 4.348 ÷ $100 = ×36.3, from the measured Premium window and the published pool ratios.'
+    confidence: derived
+    range:
+    - 36.3
+    - 46.6
   - name: Claude Opus 5.5
     release: claude-opus-5-5
     multiplier: 1.0
@@ -10864,6 +11235,8 @@ plans:
     multiplier: 1.0
     basis: 'API list price from prepaid credit, no Cursor Token Rate for individuals: x1.0.'
     confidence: official
+  devforth: grok-build-super
+  devforth_baseline: 36.3
 - id: cursor-x-ultra
   provider: Cursor
   product: The X Subscription (Cursor + Grok)
@@ -10880,29 +11253,55 @@ plans:
   - Cursor CLI / Cloud Agents
   - Grok Build
   - Grok apps
-  verified: '2026-10-20'
+  verified: '2026-12-22'
   confidence: estimate
   default_multiplier: 1.0
-  default_basis: 'Third-party models x1.0 (list price, no subsidy). Cursor/Grok models: Anchor: Team Super ($100, 15x Plus)
-    reports ~14.5M tokens per 1% of the weekly pool (Cursor forum, Oct 17): 1,450M tokens/week x $0.75/M (Grok 4.7 list, 90%
-    cache read $0.50 / 7.5% input $2 / 2.5% output $6) = $1,087.5/week x 30/7 = $4,661/month for Super = x46.6. Tier rule
-    M_B = M_A x k/r with A=Super: k=50/15, r=200/100 -> x77.7.'
+  default_basis: 'Third-party models are billed at list price (×1.0). Grok models: DevForth: $2780/week × 4.348 ÷ $200 = ×60.4,
+    from the measured Premium window and the published pool ratios. An October forum report implied ×77.7.'
   caveats: 'Only a single community token-count report anchors the absolute size (1% granularity, self-reported, Team seat);
     cross-check: implied Premium pool $1,243/month = 2.3x the metered legacy SuperGrok ($539/month), consistent with the xAI
     claim of at least 2x the comparable legacy plan. Grok Bot may use Grok 4.7 Fast (2x list rates), which would lower the
     figure. Forum users say Ultra is roughly half of legacy SuperGrok Heavy.'
-  sources: *id006
+  sources:
+  - url: https://devforth.io/agents-for-code/
+    title: 'DevForth: observed API-equivalent limits of coding-agent plans'
+    date: '2026-12-07'
+    used_for: weekly allowance
+  - url: https://cursor.com/docs/account/pricing
+    title: 'Cursor Models & Pricing (official: tiers, prices, pools, third-party at list from prepaid credit)'
+    date: '2026-10-20'
+  - url: https://x.ai/news/x-subscription
+    title: Introducing The X Subscription (official)
+    date: '2026-10-12'
+  - url: https://cursor.com/help/grok-bot/plans
+    title: 'Cursor help: Grok Bot plans (legacy/new tier equivalence, eligibility)'
+    date: 2026-10
+  - url: https://forum.cursor.com/t/introducing-the-x-subscription/174450?page=9
+    title: 'Cursor forum: KazCow, Team Super, ~14-15M tokens per 1% weekly (the anchor measurement)'
+    date: '2026-10-17'
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+    title: 'Huryn metered legacy SuperGrok: $124/week = x18.0 (cross-check)'
+    date: '2026-10-03'
+  - url: https://aitoolanalysis.com/supergrok-subscription-price-2026/
+    title: Legacy plans closed to new sign-ups 2026-10-12 (third-party)
+    date: 2026-10
   models:
   - name: Grok 4.7
     release: grok-4-7
-    multiplier: 77.7
-    basis: Pool 50/15 of $4,661 = $15,536/month / $200 = x77.7.
-    confidence: estimate
+    multiplier: 60.4
+    basis: 'DevForth: $2780/week × 4.348 ÷ $200 = ×60.4, from the measured Premium window and the published pool ratios.'
+    confidence: derived
+    range:
+    - 60.4
+    - 77.7
   - name: Composer 2.5
     release: null
-    multiplier: 77.7
-    basis: Same pool, not an AA model.
-    confidence: estimate
+    multiplier: 60.4
+    basis: 'DevForth: $2780/week × 4.348 ÷ $200 = ×60.4, from the measured Premium window and the published pool ratios.'
+    confidence: derived
+    range:
+    - 60.4
+    - 77.7
   - name: Claude Opus 5.5
     release: claude-opus-5-5
     multiplier: 1.0
@@ -10933,6 +11332,8 @@ plans:
     multiplier: 1.0
     basis: 'API list price from prepaid credit, no Cursor Token Rate for individuals: x1.0.'
     confidence: official
+  devforth: grok-build-ultra
+  devforth_baseline: 60.4
 - id: xai-supergrok-lite
   provider: xAI
   product: Grok Build / SuperGrok (legacy)
@@ -10953,12 +11354,18 @@ plans:
   caveats: CLOSED TO NEW SIGN-UPS since 2026-10-12 (existing subscribers keep it; switching to the X Subscription is permanent).
     Not eligible for Grok Bot in Cursor.
   sources:
-  - *id007
-  - *id008
+  - url: https://cursor.com/help/grok-bot/plans
+    title: 'Cursor help: Grok Bot plans (legacy/new tier equivalence, eligibility)'
+    date: 2026-10
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+    title: 'Huryn metered legacy SuperGrok: $124/week = x18.0 (cross-check)'
+    date: '2026-10-03'
   - url: https://www.productcompass.pm/p/ai-subscription-api-value
     title: 'Product Compass (Huryn): metered subscription multipliers'
     date: '2026-10-01'
-  - *id009
+  - url: https://aitoolanalysis.com/supergrok-subscription-price-2026/
+    title: Legacy plans closed to new sign-ups 2026-10-12 (third-party)
+    date: 2026-10
   models:
   - name: Grok 4.7
     release: grok-4-7
@@ -10988,12 +11395,18 @@ plans:
     Linking X Premium+ gave ~10x more allowance in the same test (x80 on $70), not used. This is the OLD pool; the new $30
     Premium is ~2.3x larger (see cursor-x-premium).
   sources:
-  - *id007
-  - *id008
+  - url: https://cursor.com/help/grok-bot/plans
+    title: 'Cursor help: Grok Bot plans (legacy/new tier equivalence, eligibility)'
+    date: 2026-10
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+    title: 'Huryn metered legacy SuperGrok: $124/week = x18.0 (cross-check)'
+    date: '2026-10-03'
   - url: https://www.productcompass.pm/p/ai-subscription-api-value
     title: 'Product Compass (Huryn): metered subscription multipliers'
     date: '2026-10-01'
-  - *id009
+  - url: https://aitoolanalysis.com/supergrok-subscription-price-2026/
+    title: Legacy plans closed to new sign-ups 2026-10-12 (third-party)
+    date: 2026-10
   models:
   - name: Grok 4.7
     release: grok-4-7
@@ -11023,12 +11436,18 @@ plans:
   caveats: CLOSED TO NEW SIGN-UPS since 2026-10-12 (existing subscribers keep it; switching to the X Subscription is permanent).
     Ratio borrowed from X Subscription multiples; xAI never published legacy ratios.
   sources:
-  - *id007
-  - *id008
+  - url: https://cursor.com/help/grok-bot/plans
+    title: 'Cursor help: Grok Bot plans (legacy/new tier equivalence, eligibility)'
+    date: 2026-10
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+    title: 'Huryn metered legacy SuperGrok: $124/week = x18.0 (cross-check)'
+    date: '2026-10-03'
   - url: https://www.productcompass.pm/p/ai-subscription-api-value
     title: 'Product Compass (Huryn): metered subscription multipliers'
     date: '2026-10-01'
-  - *id009
+  - url: https://aitoolanalysis.com/supergrok-subscription-price-2026/
+    title: Legacy plans closed to new sign-ups 2026-10-12 (third-party)
+    date: 2026-10
   models:
   - name: Grok 4.7
     release: grok-4-7
@@ -11057,12 +11476,18 @@ plans:
   caveats: CLOSED TO NEW SIGN-UPS since 2026-10-12 (existing subscribers keep it; switching to the X Subscription is permanent).
     A forum user says X Ultra is about half of Heavy (would imply ~x45); not adopted, single anecdote.
   sources:
-  - *id007
-  - *id008
+  - url: https://cursor.com/help/grok-bot/plans
+    title: 'Cursor help: Grok Bot plans (legacy/new tier equivalence, eligibility)'
+    date: 2026-10
+  - url: https://github.com/phuryn/experiments/tree/main/subscription-multipliers
+    title: 'Huryn metered legacy SuperGrok: $124/week = x18.0 (cross-check)'
+    date: '2026-10-03'
   - url: https://www.productcompass.pm/p/ai-subscription-api-value
     title: 'Product Compass (Huryn): metered subscription multipliers'
     date: '2026-10-01'
-  - *id009
+  - url: https://aitoolanalysis.com/supergrok-subscription-price-2026/
+    title: Legacy plans closed to new sign-ups 2026-10-12 (third-party)
+    date: 2026-10
   models:
   - name: Grok 4.7
     release: grok-4-7
