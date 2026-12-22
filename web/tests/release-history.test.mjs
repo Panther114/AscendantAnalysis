@@ -2,10 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { raceEvents } from "../src/lib/race.ts";
-import { byImpact, daysBefore, releaseHistory } from "../src/lib/release-history.ts";
+import { byImpact, byRivalEffect, daysBefore, releaseHistory } from "../src/lib/release-history.ts";
 
 const impact = (points, over = {}) => ({ points, solo: points, siblings: 0, rank: 5, rank_without: 6, rivals: 0, lead_from: null, ...over });
 const release = (name, lab, date, imp = null) => ({ name, lab, date, tier: "mid", intelligence: 30, material: true, impact: imp });
+
+test("rival effects sort by magnitude, newest first for ties, with missing values last", () => {
+  const rows = releaseHistory({
+    missing: release("Missing", "a", "2026-01-05"),
+    zero: release("Zero", "a", "2026-01-04", impact(9)),
+    gain: release("Gain", "a", "2026-01-03", impact(2, { rivals: 3 })),
+    loss: release("Loss", "a", "2026-01-02", impact(4, { rivals: -3 })),
+    largest: release("Largest", "a", "2026-01-01", impact(1, { rivals: -8 })),
+  }, {}, ["a"], "2026-01-05");
+  assert.deepEqual(rows.sort(byRivalEffect).map((r) => r.slug), ["largest", "gain", "loss", "zero", "missing"]);
+});
 
 test("same-day releases keep their own impact", () => {
   const rows = releaseHistory(

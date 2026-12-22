@@ -49,6 +49,11 @@ export function byImpact(a: ReleaseRecord, b: ReleaseRecord): number {
   return (b.impact?.points ?? -Infinity) - (a.impact?.points ?? -Infinity) || b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug);
 }
 
+/** Largest change in rival health first, in either direction. Ties retain newest-first order. */
+export function byRivalEffect(a: ReleaseRecord, b: ReleaseRecord): number {
+  return (b.impact ? Math.abs(b.impact.rivals) : -1) - (a.impact ? Math.abs(a.impact.rivals) : -1);
+}
+
 /** ISO date `days` before `date`. */
 export function daysBefore(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) - days * 864e5).toISOString().slice(0, 10);
