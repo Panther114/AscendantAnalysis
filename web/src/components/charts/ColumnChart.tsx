@@ -19,7 +19,7 @@ export interface Column {
 export function ColumnChart({
   data,
   max,
-  height = 210,
+  height = 180,
   format = (v) => v.toFixed(0),
   unit = "",
 }: {
@@ -56,7 +56,7 @@ export function ColumnChart({
                     </span>
                   )}
                   <div
-                    className="grow-y relative flex w-full max-w-[44px] justify-center rounded-t-[3px] transition-transform duration-200 group-hover:-translate-y-[3px]"
+                    className=" relative flex w-full max-w-[44px] justify-center rounded-t-[3px] transition-transform duration-200 group-hover:-translate-y-[3px]"
                     style={{ height: h, background: labColor(d.lab), animationDelay: `${i * 35}ms` }}
                   >
                     {inside && (

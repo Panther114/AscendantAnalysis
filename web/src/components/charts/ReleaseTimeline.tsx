@@ -24,7 +24,7 @@ const TIER_Y_LABEL: Record<string, string> = { frontier: "Frontier", mid: "Mid",
 export function ReleaseTimeline({ points, color, start, end }: { points: TimelinePoint[]; color: string; start: string; end: string }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<TimelinePoint | null>(null);
-  const height = 260;
+  const height = 200;
   const m = { top: 14, right: 16, bottom: 28, left: 40 };
   const iw = width - m.left - m.right;
   const ih = height - m.top - m.bottom;
@@ -93,7 +93,7 @@ export function ReleaseTimeline({ points, color, start, end }: { points: Timelin
           <p className="mt-1 text-ink-3">{hover.material ? "Material release" : "Minor release (doesn't reset freshness)"}</p>
         </div>
       )}
-      <div className="mt-1 flex gap-4 text-xs text-ink-2">
+      <div className="mt-1 flex gap-3 text-xs text-ink-2">
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />Material release</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-2" style={{ borderColor: color }} />Minor release</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4" style={{ background: color, opacity: 0.45 }} />Same product line</span>

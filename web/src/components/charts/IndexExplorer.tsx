@@ -51,7 +51,7 @@ export function IndexExplorer({ rows, metrics, initial }: { rows: ExplorerRow[];
   return (
     <div>
       <Tabs options={metrics.map((x) => ({ key: x.key, label: x.label }))} value={key} onChange={setKey} />
-      <p className="-mt-2 mb-4 text-xs text-ink-3">{m.subtitle}</p>
+      <p className="-mt-2 mb-3 text-xs text-ink-3">{m.subtitle}</p>
       <div className="overflow-x-auto pb-1 [scrollbar-width:thin]">
         <div className="relative pl-14 pr-2" style={{ minWidth: n * 34 + 64, height: PLOT_H + LABEL_H + TOP_PAD, paddingTop: TOP_PAD }}>
           {/* gridlines + y labels */}

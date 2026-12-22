@@ -5,25 +5,25 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export function Nav() {
   return (
-    <header className="sticky top-0 z-30 bg-page/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-[1320px] items-center gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-rule bg-page">
+      <div className="mx-auto flex h-11 w-full max-w-[1320px] items-center gap-4 px-4 sm:px-6">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 rounded-full bg-ink py-1.5 pl-2 pr-3.5 text-page transition-opacity hover:opacity-85"
+          className="flex shrink-0 items-center gap-2"
           aria-label="Ascendant Analysis home"
         >
           <Mark />
-          <span className="serif hidden text-[17px] leading-none sm:inline">Ascendant Analysis</span>
+          <span className="wordmark hidden text-[17px] leading-none sm:inline">Ascendant Analysis</span>
         </Link>
-        <div className="flex min-w-0 flex-1 justify-center">
+        <div className="flex min-w-0 flex-1">
           <NavLinks />
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-3">
           <a
             href="https://artificialanalysis.ai"
-            className="hidden rounded-full border border-rule px-3 py-1.5 text-[13px] text-ink-2 transition-colors hover:text-ink lg:inline"
+            className="hidden text-[13px] text-ink-3 hover:text-ink xl:inline"
           >
-            Data: Artificial Analysis ↗
+            Data: Artificial Analysis
           </a>
           <ThemeToggle />
         </div>
@@ -36,7 +36,7 @@ export function Nav() {
 /** Brand icon (same artwork as app/icon.svg): three rising bars on a dark tile. */
 function Mark() {
   return (
-    <svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true">
       <defs>
         <linearGradient id="mark-bg" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#1d1d26" />

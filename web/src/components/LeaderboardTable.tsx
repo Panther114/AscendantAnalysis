@@ -1,7 +1,8 @@
-import { history } from "@/lib/data";
+import { history, weekChange } from "@/lib/data";
 import { AXIS_LABEL, fmtHealth, fmtMult } from "@/lib/format";
 import { labColor } from "@/lib/palette";
 import type { LabScore } from "@/lib/types";
+import { AXIS_STYLE, Icon } from "./Icon";
 import { BandBadge, Delta, LabLink, Sparkline } from "./ui";
 
 function strongest(s: LabScore) {
@@ -10,13 +11,13 @@ function strongest(s: LabScore) {
   return scored.reduce((a, b) => ((b.score ?? 0) > (a.score ?? 0) ? b : a));
 }
 
-function Pillar({ value }: { value: number }) {
+function Pillar({ value, color }: { value: number; color: string }) {
   const v = Math.round(value * 100);
   return (
     <div className="flex items-center gap-2">
       <span className="tabular w-6 text-right text-ink">{v}</span>
       <span className="relative h-1 w-14 overflow-hidden rounded-full bg-sunken">
-        <span className="absolute inset-y-0 left-0 rounded-full bg-ink" style={{ width: `${v}%` }} />
+        <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${v}%`, background: color }} />
       </span>
     </div>
   );
@@ -25,66 +26,67 @@ function Pillar({ value }: { value: number }) {
 function Row({ s }: { s: LabScore }) {
   const top = strongest(s);
   const spark = history.labs[s.lab]?.health.slice(-92) ?? [];
-  const rankDelta = s.prev_rank == null ? null : s.prev_rank - s.rank;
+  const week = weekChange(s);
   return (
     <tr className="group border-t border-rule-soft transition-colors hover:bg-wash">
-      <td className="py-3 pl-5 pr-1">
-        <span className="serif tabular text-[22px] leading-none text-ink">{s.rank}</span>
+      <td className="py-1 pl-4 pr-1">
+        <span className="tabular text-ink-2">{s.rank}</span>
       </td>
-      <td className="w-9 px-1 text-[11px]">{rankDelta === 0 ? <span className="text-ink-3">–</span> : <Delta value={rankDelta} digits={0} />}</td>
-      <td className="max-w-[230px] px-2 py-3 font-medium">
-        <LabLink lab={s.lab} size={22} />
+      <td className="w-9 px-1 text-[11px]"><Delta value={week?.rank} digits={0} /></td>
+      <td className="max-w-[230px] px-2 py-1 font-medium">
+        <LabLink lab={s.lab} size={18} />
       </td>
-      <td className="w-[240px] px-2 py-3">
+      <td className="w-[240px] px-2 py-1">
         <div className="flex items-center gap-3">
-          <span className="serif tabular w-12 text-right text-[24px] leading-none">{fmtHealth(s.health)}</span>
-          <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-sunken">
-            <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${s.health}%`, background: labColor(s.lab) }} />
+          <span className="display tabular w-11 text-right text-[15px] leading-none">{fmtHealth(s.health)}</span>
+          <span className="relative h-2 flex-1 overflow-hidden rounded-sm bg-sunken">
+            <span className="absolute inset-y-0 left-0" style={{ width: `${s.health}%`, background: labColor(s.lab) }} />
           </span>
         </div>
       </td>
-      <td className="px-2 py-3 text-xs">
-        <Delta value={s.prev_health == null ? null : s.health - s.prev_health} />
+      <td className="px-2 py-1 text-xs">
+        <Delta value={week?.health} />
       </td>
-      <td className="hidden px-2 py-3 md:table-cell">
+      <td className="hidden px-2 py-1 md:table-cell">
         <BandBadge band={s.band} />
       </td>
-      <td className="hidden px-2 py-3 text-xs lg:table-cell"><Pillar value={s.leadership} /></td>
-      <td className="hidden px-2 py-3 text-xs lg:table-cell"><Pillar value={s.lineup} /></td>
-      <td className="tabular hidden px-2 py-3 text-xs text-ink-2 lg:table-cell">{fmtMult(s.momentum)}</td>
-      <td className="tabular hidden px-2 py-3 text-xs text-ink-2 lg:table-cell">{fmtMult(s.freshness_multiplier)}</td>
-      <td className="hidden px-2 py-3 text-xs xl:table-cell">
-        {top && (top.score ?? 0) >= 0.5 ? (
-          <span className="whitespace-nowrap rounded-full bg-ink px-2 py-0.5 text-page">Leads {AXIS_LABEL[top.axis].toLowerCase()}</span>
-        ) : top ? (
-          <span className="whitespace-nowrap text-ink-3">Best at {AXIS_LABEL[top.axis].toLowerCase()}</span>
-        ) : null}
+      <td className="hidden px-2 py-1 text-xs lg:table-cell"><Pillar value={s.leadership} color="var(--hue-violet)" /></td>
+      <td className="hidden px-2 py-1 text-xs lg:table-cell"><Pillar value={s.lineup} color="var(--hue-teal)" /></td>
+      <td className="tabular hidden px-2 py-1 text-xs text-ink-2 lg:table-cell">{fmtMult(s.momentum)}</td>
+      <td className="tabular hidden px-2 py-1 text-xs text-ink-2 lg:table-cell">{fmtMult(s.freshness_multiplier)}</td>
+      <td className="hidden px-2 py-1 text-xs xl:table-cell">
+        {top && (
+          <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${(top.score ?? 0) >= 0.5 ? "text-ink" : "text-ink-3"}`}>
+            <Icon name={AXIS_STYLE[top.axis].icon} size={13} hue={AXIS_STYLE[top.axis].hue} />
+            {AXIS_LABEL[top.axis]}{(top.score ?? 0) >= 0.5 && " (leads)"}
+          </span>
+        )}
       </td>
-      <td className="hidden py-3 pl-2 pr-5 sm:table-cell">
+      <td className="hidden py-0.5 pl-2 pr-4 sm:table-cell">
         <Sparkline values={spark} color={labColor(s.lab)} />
       </td>
     </tr>
   );
 }
 
-const TH = "px-2 py-2.5 text-left text-[11px] font-normal uppercase tracking-[0.08em] text-ink-3";
+const TH = "px-2 py-1 text-left text-xs font-normal text-ink-3";
 
 export function LeaderboardTable({ scores, collapseAfter = 15 }: { scores: LabScore[]; collapseAfter?: number }) {
   const head = (
-    <thead className="bg-sunken/60">
+    <thead className="border-b border-rule">
       <tr>
-        <th className={`${TH} pl-5`}>#</th>
+        <th className={`${TH} pl-4`}>#</th>
         <th className={TH}><span className="sr-only">Rank change</span></th>
         <th className={TH}>Lab</th>
-        <th className={TH}>Health index</th>
-        <th className={TH}>1w</th>
+        <th className={TH}>Health</th>
+        <th className={TH}>7 days</th>
         <th className={`${TH} hidden md:table-cell`}>Band</th>
         <th className={`${TH} hidden lg:table-cell`}>Leadership</th>
         <th className={`${TH} hidden lg:table-cell`}>Lineup</th>
         <th className={`${TH} hidden lg:table-cell`}>Momentum</th>
         <th className={`${TH} hidden lg:table-cell`}>Freshness</th>
-        <th className={`${TH} hidden xl:table-cell`}>Edge</th>
-        <th className={`${TH} hidden pr-5 sm:table-cell`}>13 weeks</th>
+        <th className={`${TH} hidden xl:table-cell`}>Strongest at</th>
+        <th className={`${TH} hidden pr-4 sm:table-cell`}>13 weeks</th>
       </tr>
     </thead>
   );
@@ -105,8 +107,8 @@ export function LeaderboardTable({ scores, collapseAfter = 15 }: { scores: LabSc
       {rest.length > 0 && (
         <details className="group/more border-t border-rule">
           <summary className="flex cursor-pointer list-none items-center justify-center gap-2 py-3 text-[13px] text-ink-2 hover:text-ink">
-            <span className="group-open/more:hidden">Show all {scores.length} labs ↓</span>
-            <span className="hidden group-open/more:inline">Show fewer ↑</span>
+            <span className="group-open/more:hidden">Show all {scores.length} labs</span>
+            <span className="hidden group-open/more:inline">Show fewer</span>
           </summary>
           <table className="w-full min-w-[560px] border-collapse text-sm">
             <tbody>

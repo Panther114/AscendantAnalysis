@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { Card, LabLink, PageHeader } from "@/components/ui";
-import { cost, labName, meta, perception, sensitivity } from "@/lib/data";
+import { BAND_TEXT, cost, labName, meta, perception, sensitivity } from "@/lib/data";
 import { fmtDate, fmtHealth } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Methodology" };
@@ -20,12 +20,12 @@ function TeX({ children, block = false }: { children: string; block?: boolean })
 
 function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <section className="scroll-mt-20 border-t border-rule pt-8" id={title.toLowerCase().replace(/\W+/g, "-")}>
-      <h2 className="serif mb-3 flex items-baseline gap-3 text-[30px] leading-tight">
-        <span className="tabular font-sans text-xs text-ink-3">{String(n).padStart(2, "0")}</span>
+    <section className="scroll-mt-20 border-t border-rule pt-4" id={title.toLowerCase().replace(/\W+/g, "-")}>
+      <h2 className="display mb-3 flex items-baseline gap-3 text-[18px] leading-tight">
+        <span className="tabular font-sans text-sm font-normal text-ink-3">{n}</span>
         {title}
       </h2>
-      <div className="space-y-3 text-[15px] leading-relaxed text-ink-2 [&_strong]:font-medium [&_strong]:text-ink">{children}</div>
+      <div className="space-y-3 text-[15px] leading-normal text-ink-2 [&_strong]:font-medium [&_strong]:text-ink">{children}</div>
     </section>
   );
 }
@@ -33,20 +33,21 @@ function Section({ n, title, children }: { n: number; title: string; children: R
 export default function MethodologyPage() {
   const c = meta.methodology_config as Record<string, Record<string, unknown>>;
   const L = c.leadership as Record<string, number | number[]>;
+  const li = c.lineup as Record<string, number>;
   const fr = c.freshness as Record<string, number>;
   const mo = c.momentum as Record<string, number>;
   return (
-    <div className="rise grid gap-10 lg:grid-cols-[1fr_300px]">
-      <article className="min-w-0 space-y-8">
-        <PageHeader eyebrow={`Methodology v${meta.methodology}`} title="How the numbers work">
-          A lab is healthy when its models lead rivals on <em>something</em> (intelligence, cost-efficiency, value or speed), when it
-          fields a competitive lineup across tiers, when its releases are getting better relative to the field, and when it ships
-          recently. Every input comes from Artificial Analysis. There is no sentiment, no news and no manual scoring.
+    <div className="grid gap-10 lg:grid-cols-[1fr_300px]">
+      <article className="min-w-0 space-y-5">
+        <PageHeader title="Methodology" note={`Version ${meta.methodology}`}>
+          The Health score combines leadership on at least one axis (intelligence, efficiency, value or speed), a competitive lineup
+          across price tiers, improvement from release to release, and recent releases. Every input of the ranking comes from
+          Artificial Analysis; no sentiment, news or manual scoring is used.
         </PageHeader>
 
         <Section n={1} title="Data">
           <p>
-            Each day we snapshot the Artificial Analysis models API (intelligence index, prices, speeds, release dates) and the structured
+            Each day a snapshot is taken of the Artificial Analysis models API (intelligence index, prices, speeds, release dates) and the structured
             data embedded in its public leaderboard (cost to run the Intelligence Index, release grouping, open-weights flags). Snapshots are
             gzip-compressed, content-hashed and committed. This build uses snapshot{" "}
             <code className="font-mono text-[13px] text-ink">{meta.snapshot_hash.slice(0, 16)}</code> from {fmtDate(meta.snapshot_date)}.
@@ -63,7 +64,7 @@ export default function MethodologyPage() {
             Estimates are replaced by AA&apos;s own scores as models are rescored.
           </p>
           <p>
-            A <strong>release</strong> (e.g. Claude Opus 5.5) groups its reasoning-effort <strong>variants</strong>. A{" "}
+            A <strong>release</strong> (such as Claude Opus 5.5) groups its reasoning-effort <strong>variants</strong>. A{" "}
             <strong>product line</strong> is the release name without version numbers (Claude Opus, GPT Sol, Gemini Flash-Lite). On any
             date, the <strong>field</strong> is the newest release in every product line, dropped after{" "}
             {String((c.field as Record<string, number>).shelf_life_days)} days without a successor. A newer release only replaces its
@@ -71,6 +72,10 @@ export default function MethodologyPage() {
             release (a ChatGPT, vision or instruct cut) sits next to its flagship instead of hiding it. An unpriced release never
             replaces a priced one: Artificial Analysis often lists a new model days before it prices it, and until then the
             predecessor remains the line&apos;s only release that can hold a tier.
+          </p>
+          <p>
+            Artificial Analysis stops publishing the release grouping of a model once it is retired. The grouping is then restored from the
+            last snapshot that contained it; otherwise every reasoning effort of a retired model would count as a release of its own.
           </p>
           <p>
             A lab enters the ranking with its first scored, priced release that qualifies for the field. It stays ranked through periods
@@ -88,7 +93,7 @@ export default function MethodologyPage() {
         <Section n={2} title="Tiers">
           <p>
             A release&apos;s tier depends only on its own blended price: <strong>frontier</strong> at ${String((c.tiers as Record<string, number>).frontier_min_price)}
-            per 1M tokens or more, <strong>mid</strong> from ${String((c.tiers as Record<string, number>).mid_min_price)}, <strong>small</strong> below that.
+            {" "}per 1M tokens or more, <strong>mid</strong> from ${String((c.tiers as Record<string, number>).mid_min_price)}, <strong>small</strong> below that.
             No other model can move it, so a new, repriced or backdated release elsewhere in the market never changes how an existing model is classed.
             Artificial Analysis drops the price of deprecated models, so a deprecated release with no price takes the blended price of the
             nearest priced release in its product line; models that never had a price stay untiered.
@@ -97,11 +102,11 @@ export default function MethodologyPage() {
 
         <Section n={3} title="Pillar A: Frontier leadership">
           <p>
-            For each axis we take the lab&apos;s best position against the <strong>single best rival</strong> and squash the margin with a sigmoid,
-            so 50 means dead even:
+            For each axis, the lab&apos;s best position against the <strong>single best rival</strong> is passed through a sigmoid,
+            so that 50 means even:
           </p>
           <TeX block>{String.raw`\text{lead} = \sigma\!\left(\frac{\text{margin}}{\tau}\right)`}</TeX>
-          <ul className="list-disc space-y-1.5 pl-5">
+          <ul className="list-disc space-y-1.5 pl-4">
             <li><strong>Intelligence:</strong> best index score minus the best rival&apos;s, <TeX>{`\\tau = ${L.tau_intelligence}`}</TeX> points.</li>
             <li>
               <strong>Efficiency and value (frontier ownership):</strong> at every capability level <TeX>{"L"}</TeX> from the frontier down,
@@ -121,10 +126,12 @@ export default function MethodologyPage() {
             (intelligence above what a field-wide regression on log cost predicts), 10% speed. Each axis is a <strong>soft win rate</strong>, the
             mean over rivals of <TeX>{String.raw`\sigma\big((x - x_\text{rival})/\tau\big)`}</TeX>: it tracks the percentile when the tier is
             crowded, but with only two or three entrants (as in the frontier tier) a narrow gap stays close to even instead of
-            counting as a total win or loss. Then:
+            counting as a total win or loss. The tier score <TeX>{"s_t"}</TeX> is then weighted by how close the release is to the strongest
+            model in the field, so that winning the small tier counts for less than winning the frontier:
           </p>
-          <TeX block>{String.raw`\text{LS} = 0.5\cdot\max_t s_t + 0.5\cdot\tfrac13\textstyle\sum_t s_t \quad(\text{missing tier} = 0.5\cdot\max_t s_t)`}</TeX>
-          <p>A specialist that wins its tier scores well, and a full lineup earns a breadth bonus. A missing tier counts half the lab&apos;s best tier score rather than 0: tiers are set by price, so a lab that prices every model below the frontier cut-off would otherwise be penalised for low prices rather than for weak models.</p>
+          <TeX block>{String.raw`c_t = s_t\left(${li.capability_floor} + ${(1 - li.capability_floor).toFixed(1)}\,\frac{I_t}{I_\text{frontier}}\right)`}</TeX>
+          <TeX block>{String.raw`\text{LS} = 0.5\cdot\max_t c_t + 0.5\cdot\tfrac13\textstyle\sum_t c_t \quad(\text{missing tier} = 0.5\cdot\max_t c_t)`}</TeX>
+          <p>A specialist that wins its tier scores well, and a full lineup earns a breadth bonus. A missing tier counts half the lab&apos;s best weighted tier score rather than 0: tiers are set by price, so a lab that prices every model below the frontier cut-off would otherwise be penalised for low prices rather than for weak models.</p>
         </Section>
 
         <Section n={5} title="Core, momentum and freshness">
@@ -142,12 +149,31 @@ export default function MethodologyPage() {
           <TeX block>{String.raw`\phi = 0.5^{\max(0,\,d-${fr.grace_days})/${fr.half_life_days}}, \qquad F = ${fr.floor} + ${(1 - fr.floor).toFixed(1)}\,\phi`}</TeX>
           <TeX block>{String.raw`\boxed{\text{Health} = 100\cdot\text{Core}\cdot M\cdot F}`}</TeX>
           <p>
-            Bands: Ascendant ≥ 80, Contending ≥ 65, Competitive ≥ 50, Trailing ≥ 35, Peripheral below. Everything is relative to the field, so a lab that ships
+            Bands: {BAND_TEXT}. Everything is relative to the field, so a lab that ships
             nothing still moves as rivals ship.
           </p>
         </Section>
 
-        <Section n={6} title="Determinism">
+        <Section n={6} title="Release impact">
+          <p>
+            The impact of a release is the change it makes to its lab&apos;s health on launch day. The day is recomputed with and without
+            the release, from the current snapshot and with only the models released by then, so the passage of time does not count.
+          </p>
+          <p>
+            <strong>Several releases on one day.</strong> Models launched together overlap: either one alone may restore freshness or win
+            the same tier. Each release therefore receives its Shapley value, the average of what it adds over every order in which
+            the lab&apos;s releases and the rivals&apos; releases of that day could have arrived:
+          </p>
+          <TeX block>{String.raw`I_r = \sum_{S \subseteq N \setminus \{r\}} \frac{|S|!\,(|N|-|S|-1)!}{|N|!}\,\big(H(S \cup \{r\}) - H(S)\big)`}</TeX>
+          <p>
+            The impacts of one day add up exactly to the combined change. The effect of the release on its own, the lab&apos;s rank with and
+            without it, and the total change in rivals&apos; health are reported next to it. Health is taken before the cap at 100, which
+            would otherwise hide gains of the leading lab. A lab without an earlier ranked release starts from zero, so its first
+            ranked release is marked separately.
+          </p>
+        </Section>
+
+        <Section n={7} title="Determinism">
           <p>
             Scoring is a pure function of (snapshot, configuration): pure-Python arithmetic, stable tie-breaks by id, 6-decimal rounding at stage
             boundaries, and no wall-clock time. CI rebuilds the export three times, twice with shuffled input order, and refuses to deploy unless the
@@ -158,7 +184,7 @@ export default function MethodologyPage() {
           </p>
         </Section>
 
-        <Section n={7} title="Robustness">
+        <Section n={8} title="Robustness">
           <p>
             Each of 13 weights moved ±20% one at a time. The rank range below is what today&apos;s top labs saw across those 26 runs.
           </p>
@@ -186,10 +212,10 @@ export default function MethodologyPage() {
           </div>
         </Section>
 
-        <Section n={8} title="Model vs. perception">
+        <Section n={9} title="Comparison with perception">
           <p>
-            The owner&apos;s own read of the landscape is recorded as a reference. It is <strong>not</strong> used to tune the weights; this table only
-            reports where the data agrees and where it doesn&apos;t.
+            The project owner&apos;s own assessment of the field is recorded as a reference. It is <strong>not</strong> used to tune the weights; this table only
+            reports where the data agrees and where it does not.
           </p>
           <div className="overflow-x-auto rounded-lg border border-rule">
             <table className="w-full min-w-[520px] text-sm">
@@ -213,7 +239,7 @@ export default function MethodologyPage() {
                         {String(ck.actual)}
                         {ck.detail && <span className="ml-1 text-xs text-ink-3">({ck.detail})</span>}
                       </td>
-                      <td className={`px-4 py-2 ${ck.ok ? "text-good" : "text-bad"}`}>{ck.ok ? "✓ yes" : "✗ no"}</td>
+                      <td className={`px-4 py-2 ${ck.ok ? "text-good" : "text-bad"}`}>{ck.ok ? "Yes" : "No"}</td>
                     </tr>
                   )),
                 )}
@@ -222,9 +248,9 @@ export default function MethodologyPage() {
           </div>
         </Section>
 
-        <Section n={9} title="Cost and coding plans">
+        <Section n={10} title="Cost and coding plans">
           <p>
-            The <strong>Cost &amp; Plans</strong> chart is separate from the Health Index and does not feed into it. It plots every current
+            The <strong>Costs and plans</strong> chart is separate from the Health Index and does not feed into it. It plots every current
             model variant for which Artificial Analysis publishes a measured <strong>cost per Intelligence Index task</strong> (its cost to run
             the index divided by the number of tasks, at the model&apos;s API list price). Nothing is imputed: a model without a measured cost
             per task is not drawn.
@@ -242,10 +268,14 @@ export default function MethodologyPage() {
             allowance is the binding one (usually weekly × 30/7). Promotions and off-peak discounts are not counted.
           </p>
           <p>
-            Every plan carries <strong>one committed number</strong> per model, never a range or a blank: where sources disagree, the
-            figure is the best-supported single estimate and the basis says why. Tiers of one product that the provider scales with
+            Every plan carries <strong>one committed number</strong> per model, used in all calculations. Where independent sources
+            disagree, the best-supported estimate is used, the basis states the reason, and the range between the sources is shown. Tiers of one product that the provider scales with
             price (&ldquo;5× the usage at 5× the price&rdquo;) share the same multiplier, so a ratio stated between tiers is always kept
             exactly; tiers get different multipliers only where the provider gives more or less per dollar as the price rises.
+          </p>
+          <p>
+            <strong>New releases.</strong> On plans with a shared dollar or usage allowance, a new model takes over the multiplier of its
+            predecessor in the same product line until it is reviewed. Its confidence is lowered by one step (an estimate stays an estimate) and the predecessor is named.
           </p>
           <p>
             Only plans costing <strong>${cost.min_price_usd}/month or more</strong> are eligible: very cheap tiers can carry large nominal
@@ -258,27 +288,27 @@ export default function MethodologyPage() {
             Plan data is reviewed by hand and <strong>never updated automatically</strong>: no public source both covers the plans and is
             reliable enough to trust blindly (the best crowd-measured source disagrees with independent measurements by 2–3× on some plans).
             A daily job compares the pinned values with Devforth&apos;s crowd-measured limits, probes every cited source and flags stale
-            entries; flagged plans are marked for review on the Cost &amp; Plans page. Plan data last reviewed {fmtDate(cost.reviewed)}.
+            entries; flagged plans are marked for review on the Costs and plans page. Plan data last reviewed {fmtDate(cost.reviewed)}.
           </p>
         </Section>
       </article>
 
       <aside className="hidden lg:block">
-        <div className="sticky top-20 space-y-4">
+        <div className="sticky top-20 space-y-2.5">
           <nav aria-label="On this page" className="rounded-lg border border-rule bg-surface p-4 text-sm">
-            <p className="mb-2 text-xs uppercase tracking-[0.1em] text-ink-3">On this page</p>
+            <p className="mb-2 text-xs text-ink-3">On this page</p>
             <ol className="space-y-1.5">
-              {["Data", "Tiers", "Pillar A: Frontier leadership", "Pillar B: Lineup", "Core, momentum and freshness", "Determinism", "Robustness", "Model vs. perception", "Cost and coding plans"].map((t, i) => (
+              {["Data", "Tiers", "Pillar A: Frontier leadership", "Pillar B: Lineup", "Core, momentum and freshness", "Release impact", "Determinism", "Robustness", "Comparison with perception", "Cost and coding plans"].map((t, i) => (
                 <li key={t}>
                   <a href={`#${t.toLowerCase().replace(/\W+/g, "-")}`} className="flex gap-2 text-ink-2 hover:text-ink">
-                    <span className="tabular w-5 text-xs text-ink-3">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="tabular w-5 text-xs text-ink-3">{i + 1}</span>
                     {t}
                   </a>
                 </li>
               ))}
             </ol>
           </nav>
-          <Card title="Configuration" keyColor="ink" subtitle="Every constant, as used in this build">
+          <Card title="Configuration" icon="gear" hue="grey" subtitle="Every constant, as used in this build">
             <pre className="max-h-[45vh] overflow-auto font-mono text-[11px] leading-relaxed text-ink-2">
               {JSON.stringify(meta.methodology_config, null, 1)}
             </pre>

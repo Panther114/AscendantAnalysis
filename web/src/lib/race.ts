@@ -1,6 +1,6 @@
 // The race narrative behind the health replay: who led on each day, and the releases that
 // reshaped the standings. Derived at build time from history.json + releases.json.
-import type { History, ReleaseIndexEntry } from "./types";
+import type { History, ReleaseImpact, ReleaseIndexEntry } from "./types";
 
 export type EventKind = "lead" | "top3" | "surge";
 
@@ -16,26 +16,23 @@ export interface RaceEvent {
   date: string;
   lab: string;
   labName: string;
-  release: string | null; // headline release that day; null when a lead changed hands without one
-  more: number; // other releases from the same lab that day
+  release: string | null; // null when a lead changed hands without a release
+  impact: ReleaseImpact | null; // this release alone; null when there is no release
   kinds: EventKind[]; // strongest first
-  from: number | null; // health the day before
-  to: number;
-  rankFrom: number | null;
-  rankTo: number | null;
   dethroned: string | null; // previous leader's name, for "lead" events
 }
 
 /** A release moves the race when it does at least one of these. */
-export const SURGE_POINTS = 15; // health jumps by >= 15 points in one day...
-const SURGE_MAX_RANK = 8; // ...and lands the lab in the top 8 (filters back-of-field noise)
+export const SURGE_POINTS = 15; // it alone adds >= 15 health points...
+const SURGE_MAX_RANK = 8; // ...and the lab lands in the top 8 (filters back-of-field noise)
 const TOP_N = 3;
+const LEAD_ECHO_DAYS = 10; // a lead change this soon after a release that took the lead is the same event
 
 const KIND_WEIGHT: Record<EventKind, number> = { lead: 3, top3: 2, surge: 1 };
 
 /** Strength used to decide which events get a text label when space is tight. */
 export function eventWeight(e: RaceEvent): number {
-  return Math.max(...e.kinds.map((k) => KIND_WEIGHT[k])) * 1000 + Math.abs(e.to - (e.from ?? 0));
+  return Math.max(...e.kinds.map((k) => KIND_WEIGHT[k])) * 1000 + Math.abs(e.impact?.points ?? 0);
 }
 
 function dailyLeaders(history: History): (string | null)[] {
@@ -78,54 +75,38 @@ export function leaderSpans(history: History, nameOf: (lab: string) => string, p
   return spans;
 }
 
+/** One event per release, so releases a lab ships on the same day are judged separately. */
 export function raceEvents(
   history: History,
   releases: Record<string, ReleaseIndexEntry>,
   nameOf: (lab: string) => string,
 ): RaceEvent[] {
-  const leaders = dailyLeaders(history);
-  const byLabDate = new Map<string, ReleaseIndexEntry[]>();
+  const index = new Map(history.dates.map((d, i) => [d, i]));
+  const events: RaceEvent[] = [];
   for (const r of Object.values(releases)) {
-    const k = `${r.lab}|${r.date}`;
-    byLabDate.set(k, [...(byLabDate.get(k) ?? []), r]);
+    const i = index.get(r.date);
+    const m = r.impact;
+    if (i == null || !m) continue;
+    const kinds: EventKind[] = [];
+    if (m.lead_from) kinds.push("lead");
+    if (!m.lead_from && m.rank <= TOP_N && (m.rank_without == null || m.rank_without > TOP_N)) kinds.push("top3");
+    if (m.points >= SURGE_POINTS && m.rank <= SURGE_MAX_RANK) kinds.push("surge");
+    if (!kinds.length) continue;
+    events.push({ i, date: r.date, lab: r.lab, labName: nameOf(r.lab), release: r.name, impact: m, kinds, dethroned: m.lead_from ? nameOf(m.lead_from) : null });
   }
 
-  const events: RaceEvent[] = [];
-  for (const [lab, s] of Object.entries(history.labs)) {
-    for (let i = 1; i < history.dates.length; i++) {
-      const to = s.health[i];
-      if (to == null) continue;
-      const from = s.health[i - 1];
-      const rankTo = s.rank[i];
-      const rankFrom = s.rank[i - 1];
-      const tookLead = leaders[i] === lab && leaders[i - 1] !== lab;
-      const rels = byLabDate.get(`${lab}|${history.dates[i]}`) ?? [];
-      // Without a release, only a change of leader is worth marking (a rival faded or aged out).
-      if (!rels.length && !tookLead) continue;
-
-      const kinds: EventKind[] = [];
-      if (tookLead) kinds.push("lead");
-      if (rels.length && rankTo != null && rankTo <= TOP_N && (rankFrom == null || rankFrom > TOP_N) && !tookLead) kinds.push("top3");
-      if (rels.length && to - (from ?? 0) >= SURGE_POINTS && rankTo != null && rankTo <= SURGE_MAX_RANK) kinds.push("surge");
-      if (!kinds.length) continue;
-
-      // Headline the flagship: material releases first, then the most intelligent.
-      const head = [...rels].sort((a, b) => +b.material - +a.material || b.intelligence - a.intelligence || b.competitiveness - a.competitiveness)[0];
-      events.push({
-        i,
-        date: history.dates[i],
-        lab,
-        labName: nameOf(lab),
-        release: head?.name ?? null,
-        more: Math.max(0, rels.length - 1),
-        kinds,
-        from,
-        to,
-        rankFrom,
-        rankTo,
-        dethroned: tookLead && leaders[i - 1] ? nameOf(leaders[i - 1]!) : null,
-      });
-    }
+  // Leads that changed hands with no release behind them: the previous leader faded or aged out.
+  const leaders = dailyLeaders(history);
+  for (let i = 1; i < leaders.length; i++) {
+    const lab = leaders[i];
+    const prev = leaders[i - 1];
+    if (!lab || !prev || lab === prev) continue;
+    const caused = Object.values(releases).some((r) => {
+      const d = index.get(r.date);
+      return r.lab === lab && r.impact?.lead_from != null && d != null && d <= i && i - d <= LEAD_ECHO_DAYS;
+    });
+    if (caused) continue;
+    events.push({ i, date: history.dates[i], lab, labName: nameOf(lab), release: null, impact: null, kinds: ["lead"], dethroned: nameOf(prev) });
   }
   return events.sort((a, b) => a.i - b.i || eventWeight(b) - eventWeight(a));
 }

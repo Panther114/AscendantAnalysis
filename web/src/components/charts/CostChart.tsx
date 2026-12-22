@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { labColor } from "@/lib/palette";
-import { bestPlan, EFFORT_ORDER, fmtX, pareto, type PlanPick, type Region } from "@/lib/plans";
+import { bestPlan, EFFORT_ORDER, fmtX, pareto, provenance, type PlanPick, type Region } from "@/lib/plans";
 import type { CodingPlan, CostModel, Effort } from "@/lib/types";
 import { easeInOutCubic } from "./useTween";
 import { LabPicker } from "./LabPicker";
@@ -65,7 +65,8 @@ const FADED = 0.25; // frontier members the filters have switched off
 
 const DAY = 864e5;
 const dayNum = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / DAY);
-const RELEVANT_PER_LAB = 2; // a lab's most competitive releases kept by "Relevant only"
+const RELEVANT_PER_LAB = 2; // a lab's most competitive releases kept by "Key models"
+type Scope = "key" | "current" | "all";
 
 // Release-age gradient, newest to oldest: warm to cool, legible on light and dark pages.
 const AGE_STOPS = ["#e8362d", "#f59e0b", "#3fae5a", "#1a8fb5", "#5b3fb5"].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
@@ -260,14 +261,16 @@ export function CostChart({ models: current, archive, plans, names, labs, initia
   const [frontier, setFrontier] = useState(true);
   const [labels, setLabels] = useState(true);
   const [selLabs, setSelLabs] = useState<string[]>(initialLabs);
-  const [past, setPast] = useState(true); // include retired models: the whole documented lineup by default
+  const [scope, setScope] = useState<Scope>("key");
+  const past = scope === "all";
+  const relevantOnly = scope === "key";
   const allModels = useMemo(() => (past ? [...current, ...archive] : current), [past, current, archive]);
   const retired = useMemo(() => new Set(archive.map((m) => m.slug)), [archive]);
-  const [relevantOnly, setRelevantOnly] = useState(false);
   const [ageMode, setAgeMode] = useState(false);
   const [back, setBack] = useState(0); // time travel: days before the snapshot
   const efforts = useMemo(() => EFFORT_ORDER.filter((e) => allModels.some((m) => m.effort === e)), [allModels]);
-  const [selEfforts, setSelEfforts] = useState<Effort[]>(efforts);
+  const [offEfforts, setOffEfforts] = useState<Effort[]>([]);
+  const selEfforts = useMemo(() => efforts.filter((e) => !offEfforts.includes(e)), [efforts, offEfforts]);
   const [hidden, setHidden] = useState<string[]>([]); // release slugs switched off
   const [hover, setHover] = useState<Pt | null>(null);
   const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
@@ -279,7 +282,7 @@ export function CostChart({ models: current, archive, plans, names, labs, initia
     document.fonts?.ready.then(() => setFontKey(1));
   }, []);
 
-  // Shareable state: ?plans=on starts with plan pricing, ?region=china|global, ?scale=linear.
+  // Shareable state: ?plans=on starts with plan pricing, ?region=china|global, ?scale=linear, ?models=current|all.
   useEffect(() => {
     const id = setTimeout(() => {
       const q = new URLSearchParams(window.location.search);
@@ -287,6 +290,8 @@ export function CostChart({ models: current, archive, plans, names, labs, initia
       const r = q.get("region");
       if (r === "china" || r === "global") setRegion(r);
       if (q.get("scale") === "linear") setLog(false);
+      const m = q.get("models");
+      if (m === "current" || m === "all") setScope(m);
     }, 300); // after first paint, so the slide is visible
     return () => clearTimeout(id);
   }, []);
@@ -491,154 +496,112 @@ export function CostChart({ models: current, archive, plans, names, labs, initia
     }
     return [...seen.values()].sort((a, b) => b.best - a.best);
   }, [models]);
-  const toggleEffort = (e: Effort) => setSelEfforts((cur) => (cur.includes(e) ? cur.filter((x) => x !== e) : [...cur, e]));
+  const toggleEffort = (e: Effort) => setOffEfforts((cur) => (cur.includes(e) ? cur.filter((x) => x !== e) : [...cur, e]));
 
   const scaleName = log ? "Log" : "Linear";
   const linkable = hover != null && labPages.includes(hover.m.lab);
 
   return (
     <div>
-      {/* primary control: the subsidy switch */}
-      <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg border border-rule bg-sunken/60 px-4 py-3">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={subsidy}
-          onClick={() => setSubsidy((v) => !v)}
-          className="group flex items-center gap-3 text-left"
-        >
-          <span className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-300 ${subsidy ? "bg-ink" : "bg-axis"}`} style={{ background: subsidy ? "var(--ink)" : "var(--axis)" }}>
-            <span className={`absolute h-5 w-5 rounded-full bg-page shadow transition-transform duration-300 ${subsidy ? "translate-x-6" : "translate-x-1"}`} />
-          </span>
-          <span>
-            <span className="block text-[15px] font-medium text-ink">Price through the best coding plan</span>
-            <span className="block text-xs text-ink-3">
-              {subsidy ? "Cost per task ÷ the subsidy of the best eligible plan for each model" : "Off: Artificial Analysis API cost per task (list prices)"}
-            </span>
-          </span>
-        </button>
-        <div className={`flex items-center gap-2 text-xs transition-opacity ${subsidy ? "opacity-100" : "opacity-50"}`}>
-          <span className="text-ink-3">Plans from</span>
-          <Tabs
-            options={[{ key: "all", label: "Anywhere" }, { key: "global", label: "Global" }, { key: "china", label: "China" }]}
-            value={region}
-            onChange={(k) => setRegion(k as Region)}
-            className=""
-          />
+      <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px]">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="shrink-0 text-ink-3">Price</span>
+          <Tabs options={[{ key: "api", label: "API list price" }, { key: "plan", label: "Best coding plan" }]} value={subsidy ? "plan" : "api"} onChange={(k) => setSubsidy(k === "plan")} className="" />
         </div>
-        <p className="tabular ml-auto text-xs text-ink-3">
-          {withPlan} of {inView.length} shown variants have a plan{median != null && <> · median subsidy {fmtX(median)}</>}
-        </p>
-      </div>
-
-      {/* time travel: the lineup as it stood on any past day */}
-      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-rule px-4 py-2.5 text-xs">
-        <span className="text-ink-3">Lineup as of</span>
-        <span className="tabular min-w-[92px] text-sm font-medium text-ink">{fmtLongDate(asOfN)}</span>
-        <button type="button" aria-label="One day earlier" disabled={back >= span} onClick={() => setBack((b) => Math.min(span, b + 1))} className={STEP}>‹</button>
-        <input
-          type="range"
-          min={0}
-          max={span}
-          step={1}
-          value={span - Math.min(back, span)}
-          onChange={(e) => setBack(span - Number(e.target.value))}
-          aria-label="Chart date"
-          aria-valuetext={fmtLongDate(asOfN)}
-          className="min-w-[140px] flex-1 accent-current"
-        />
-        <button type="button" aria-label="One day later" disabled={back <= 0} onClick={() => setBack((b) => Math.max(0, b - 1))} className={STEP}>›</button>
-        <button
-          type="button"
-          disabled={back === 0}
-          onClick={() => setBack(0)}
-          className="rounded-full border border-rule px-3 py-1 text-ink-2 transition-colors enabled:hover:border-ink-3 enabled:hover:text-ink disabled:opacity-40"
-        >
-          Today
-        </button>
-        <span className="tabular text-ink-3">{models.length} of {allModels.length} models out</span>
-      </div>
-
-      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-        <div className="flex items-center gap-2">
-          <span className="text-ink-3">Cost axis</span>
-          <Tabs options={[{ key: "log", label: "Log" }, { key: "lin", label: "Linear" }]} value={log ? "log" : "lin"} onChange={(k) => setLog(k === "log")} className="" />
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="shrink-0 text-ink-3">Models</span>
+          <Tabs options={[{ key: "key", label: "Key models" }, { key: "current", label: "All current" }, { key: "all", label: "Include retired" }]} value={scope} onChange={(k) => setScope(k as Scope)} className="" />
         </div>
-        <Check on={frontier} set={setFrontier}>Pareto line</Check>
-        <Check on={labels} set={setLabels}>Labels</Check>
-        <button
-          type="button"
-          aria-pressed={relevantOnly}
-          onClick={() => setRelevantOnly((v) => !v)}
-          title="Keep the Pareto frontier plus each lab's two most competitive releases (highest reasoning effort)"
-          className={`rounded-full border px-3 py-1.5 transition-colors ${relevantOnly ? "border-ink bg-ink text-page" : "border-rule text-ink-2 hover:border-ink-3 hover:text-ink"}`}
-        >
-          Relevant models only{relevantOnly && <span className="tabular ml-1.5 opacity-70">{relevant.size}</span>}
-        </button>
-        <button
-          type="button"
-          aria-pressed={past}
-          onClick={() => setPast((v) => !v)}
-          title="Add every retired model that has a documented release date, lab, index score and cost per task"
-          className={`rounded-full border px-3 py-1.5 transition-colors ${past ? "border-ink bg-ink text-page" : "border-rule text-ink-2 hover:border-ink-3 hover:text-ink"}`}
-        >
-          All past models{past && <span className="tabular ml-1.5 opacity-70">+{archive.length}</span>}
-        </button>
-        <button
-          type="button"
-          aria-pressed={ageMode}
-          onClick={() => setAgeMode((v) => !v)}
-          title="Color dots by how long before the chart date each model launched"
-          className={`rounded-full border px-3 py-1.5 transition-colors ${ageMode ? "border-ink bg-ink text-page" : "border-rule text-ink-2 hover:border-ink-3 hover:text-ink"}`}
-        >
-          Color by release age
-        </button>
-        <details className="relative">
-          <summary className="cursor-pointer list-none rounded-full border border-rule px-3 py-1.5 text-ink-2 hover:border-ink-3 hover:text-ink">
-            Models · {releases.length - hidden.length}/{releases.length} ▾
-          </summary>
-          <div className="absolute left-0 z-20 mt-2 max-h-[360px] w-[min(300px,calc(100vw-48px))] overflow-y-auto rounded-lg border border-rule bg-raised p-2 shadow-lg">
-            <div className="mb-1 flex gap-2 px-1 pb-1 text-ink-3">
-              <button type="button" className="hover:text-ink" onClick={() => setHidden([])}>Show all</button>
-              <button type="button" className="hover:text-ink" onClick={() => setHidden(releases.map((r) => r.release))}>Hide all</button>
-            </div>
-            {releases.map((r) => (
-              <label key={r.release} className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 hover:bg-wash">
-                <input
-                  type="checkbox"
-                  checked={!hidden.includes(r.release)}
-                  onChange={() => setHidden((h) => (h.includes(r.release) ? h.filter((x) => x !== r.release) : [...h, r.release]))}
-                />
-                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: labColor(r.lab) }} />
-                <span className="min-w-0 flex-1 truncate text-ink">{r.name}</span>
-                <span className="tabular text-ink-3">{r.best.toFixed(0)}</span>
-              </label>
-            ))}
+        {subsidy && (
+          <div className="flex items-center gap-2">
+            <span className="text-ink-3">Plans sold in</span>
+            <Tabs options={[{ key: "all", label: "Any region" }, { key: "global", label: "Global" }, { key: "china", label: "China" }]} value={region} onChange={(k) => setRegion(k as Region)} className="" />
           </div>
-        </details>
+        )}
       </div>
 
-      <div className={`mb-3 flex flex-wrap items-center gap-1.5 text-xs transition-opacity ${relevantOnly ? "pointer-events-none opacity-40" : ""}`} role="group" aria-label="Reasoning effort" aria-disabled={relevantOnly}>
-        <span className="mr-1 text-ink-3">Reasoning effort:{relevantOnly && " highest per model (relevant view)"}</span>
-        {efforts.map((e) => {
-          const on = selEfforts.includes(e);
-          return (
+      <div className="flex flex-wrap items-start gap-x-2">
+      <LabPicker options={labs.map((lab) => ({ lab, name: names[lab] ?? lab }))} selected={selLabs} onChange={setSelLabs} />
+
+      <details className="mb-2 rounded-md border border-rule text-xs open:w-full">
+        <summary className="cursor-pointer px-2 py-1 text-xs text-ink-2 hover:text-ink">
+          More options{back > 0 && `: lineup as of ${fmtLongDate(asOfN)}`}
+        </summary>
+        <div className="space-y-2.5 border-t border-rule px-3 py-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="flex items-center gap-2">
+              <span className="text-ink-3">Cost axis</span>
+              <Tabs options={[{ key: "log", label: "Logarithmic" }, { key: "lin", label: "Linear" }]} value={log ? "log" : "lin"} onChange={(k) => setLog(k === "log")} className="" />
+            </div>
+            <Check on={frontier} set={setFrontier}>Pareto line</Check>
+            <Check on={labels} set={setLabels}>Labels</Check>
+            <Check on={ageMode} set={setAgeMode}>Color by release age</Check>
+            <details className="relative">
+              <summary className="cursor-pointer list-none rounded-full border border-rule px-3 py-1.5 text-ink-2 hover:border-ink-3 hover:text-ink">
+                Models · {releases.length - hidden.length}/{releases.length} ▾
+              </summary>
+              <div className="absolute left-0 z-20 mt-2 max-h-[360px] w-[min(300px,calc(100vw-48px))] overflow-y-auto rounded-lg border border-rule bg-raised p-2 shadow-lg">
+                <div className="mb-1 flex gap-2 px-1 pb-1 text-ink-3">
+                  <button type="button" className="hover:text-ink" onClick={() => setHidden([])}>Show all</button>
+                  <button type="button" className="hover:text-ink" onClick={() => setHidden(releases.map((r) => r.release))}>Hide all</button>
+                </div>
+                {releases.map((r) => (
+                  <label key={r.release} className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 hover:bg-wash">
+                    <input
+                      type="checkbox"
+                      checked={!hidden.includes(r.release)}
+                      onChange={() => setHidden((h) => (h.includes(r.release) ? h.filter((x) => x !== r.release) : [...h, r.release]))}
+                    />
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: labColor(r.lab) }} />
+                    <span className="min-w-0 flex-1 truncate text-ink">{r.name}</span>
+                    <span className="tabular text-ink-3">{r.best.toFixed(0)}</span>
+                  </label>
+                ))}
+              </div>
+            </details>
+          </div>
+          {!relevantOnly && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5" role="group" aria-label="Reasoning effort">
+              <span className="text-ink-3">Reasoning effort</span>
+              {efforts.map((e) => (
+                <Check key={e} on={selEfforts.includes(e)} set={() => toggleEffort(e)}>{e}</Check>
+              ))}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="text-ink-3">Lineup as of</span>
+            <span className="tabular min-w-[92px] text-sm font-medium text-ink">{fmtLongDate(asOfN)}</span>
+            <button type="button" aria-label="One day earlier" disabled={back >= span} onClick={() => setBack((b) => Math.min(span, b + 1))} className={STEP}>‹</button>
+            <input
+              type="range"
+              min={0}
+              max={span}
+              step={1}
+              value={span - Math.min(back, span)}
+              onChange={(e) => setBack(span - Number(e.target.value))}
+              aria-label="Chart date"
+              aria-valuetext={fmtLongDate(asOfN)}
+              className="min-w-[140px] flex-1 accent-current"
+            />
+            <button type="button" aria-label="One day later" disabled={back <= 0} onClick={() => setBack((b) => Math.max(0, b - 1))} className={STEP}>›</button>
             <button
-              key={e}
               type="button"
-              aria-pressed={on}
-              disabled={relevantOnly}
-              onClick={() => toggleEffort(e)}
-              className={`rounded-full border px-2.5 py-0.5 transition-colors ${on ? "border-ink bg-ink text-page" : "border-rule text-ink-3 hover:border-ink-3 hover:text-ink-2"}`}
+              disabled={back === 0}
+              onClick={() => setBack(0)}
+              className="rounded-full border border-rule px-3 py-1 text-ink-2 transition-colors enabled:hover:border-ink-3 enabled:hover:text-ink disabled:opacity-40"
             >
-              {e}
+              Today
             </button>
-          );
-        })}
-        <button type="button" className="ml-1 rounded-full px-2 py-0.5 text-ink-3 hover:text-ink" onClick={() => setSelEfforts(efforts)}>All</button>
+            <span className="tabular text-ink-3">{models.length} of {allModels.length} models out</span>
+          </div>
+        </div>
+      </details>
       </div>
 
-      <LabPicker options={labs.map((lab) => ({ lab, name: names[lab] ?? lab }))} selected={selLabs} onChange={setSelLabs} label="Labs" />
+      <p className="tabular mb-3 text-[13px] text-ink-2">
+        {inView.length} model variants shown{relevantOnly && ": the Pareto frontier and the two most competitive releases of each lab"}.
+        {subsidy && <> {withPlan} have a coding plan{median != null && <>, worth {fmtX(median)} its price at the median</>}; the other {inView.length - withPlan} stay at the API price and are drawn as rings.</>}
+      </p>
 
       {/* legend, as on AA: the attractive quadrant and the Pareto line */}
       <div className="mb-2 ml-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
@@ -764,15 +727,17 @@ export function CostChart({ models: current, archive, plans, names, labs, initia
             ))}
 
             {pts.filter((p) => p.fit).map((p) => {
-              const dim = p.inAge ? (!p.pick ? 1 - 0.6 * t : 1) : 0;
+              const ring = subsidy && !p.pick; // no plan serves it: still at its API price
               return (
                 <circle
                   key={p.m.slug}
                   cx={p.px}
                   cy={p.py}
                   r={p.inAge ? DOT_R : 0}
-                  fill={dotColor(p.m)}
-                  opacity={dim}
+                  fill={ring ? "var(--surface)" : dotColor(p.m)}
+                  stroke={ring ? dotColor(p.m) : "none"}
+                  strokeWidth={1.75}
+                  opacity={p.inAge ? 1 : 0}
                   pointerEvents="none"
                   style={{ transition: "r 280ms cubic-bezier(.3,1.4,.5,1), opacity 220ms ease-out, fill 200ms" }}
                 />
@@ -840,8 +805,9 @@ export function CostChart({ models: current, archive, plans, names, labs, initia
                     <TipRow k="API cost per task" v={fmtCost(hover.m.cost_per_task)} />
                     <TipRow k="Best plan" v={`${hover.pick.plan.product} ${hover.pick.plan.plan}`} />
                     <TipRow k="Plan price" v={`$${hover.pick.plan.price_usd.toFixed(hover.pick.plan.price_usd % 1 ? 2 : 0)}/mo · ${hover.pick.plan.region === "china" ? "China" : "global"}`} />
-                    <TipRow k="Subsidy" v={fmtX(hover.pick.multiplier)} />
-                    {hover.pick.confidence && <TipRow k="Confidence" v={hover.pick.confidence} />}
+                    <TipRow k="Allowance vs. plan price" v={fmtX(hover.pick.multiplier)} />
+                    {hover.pick.range && <TipRow k="Range across sources" v={`${fmtX(hover.pick.range[0])} to ${fmtX(hover.pick.range[1])}`} />}
+                    <p style={{ color: "var(--aa-tip-hint)" }}>{provenance(hover.pick.confidence, hover.pick.inherited)}</p>
                   </>
                 )}
                 {subsidy && !hover.pick && (
@@ -849,7 +815,7 @@ export function CostChart({ models: current, archive, plans, names, labs, initia
                 )}
               </div>
               {linkable && (
-                <div className="mt-1 text-[10px]" style={{ color: "var(--aa-tip-hint)" }}>Click for more info</div>
+                <div className="mt-1 text-[10px]" style={{ color: "var(--aa-tip-hint)" }}>Click to open the lab page</div>
               )}
             </div>
           </div>
@@ -857,8 +823,7 @@ export function CostChart({ models: current, archive, plans, names, labs, initia
       </div>
       <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-3">
         {windowed && <span>Dotted line behind: the frontier of every model, for comparison</span>}
-        <span>Faded dots on the line: cheapest-and-smartest models your filters hide</span>
-        {subsidy && <span>Paler dots: no eligible plan, so they keep their API price</span>}
+        <span>Faded dots on the line: frontier models hidden by the filters</span>
         <span>* estimated index</span>
       </p>
     </div>

@@ -51,7 +51,7 @@ export function FrontierMap({ releases, names, choices, initial, ownership }: Pr
     [releases],
   );
 
-  const height = width < 560 ? 380 : 500;
+  const height = width < 560 ? 360 : 440;
   const m = { top: 16, right: 24, bottom: 44, left: 44 };
   const iw = width - m.left - m.right;
   const ih = height - m.top - m.bottom;
@@ -152,9 +152,7 @@ export function FrontierMap({ releases, names, choices, initial, ownership }: Pr
                   {vs.length > 1 && (
                     <path
                       d={vs.map((v, i) => `${i ? "L" : "M"}${x(v.cost as number)},${y(v.intelligence)}`).join("")}
-                      pathLength={1}
-                      className="draw-in"
-                      fill="none"
+                            fill="none"
                       stroke={color}
                       strokeWidth={2}
                       strokeLinejoin="round"
@@ -213,7 +211,7 @@ export function FrontierMap({ releases, names, choices, initial, ownership }: Pr
         )}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4">
         <p className="mb-2 text-[13px] font-medium text-ink">Frontier ownership</p>
         <p className="mb-3 text-xs text-ink-2">
           Who offers the cheapest model at each capability level, from the frontier (right) down 25 points (left). The right half
@@ -235,7 +233,7 @@ export function FrontierMap({ releases, names, choices, initial, ownership }: Pr
               />
             ))}
           </svg>
-          <div className="flex justify-between text-[11px] text-ink-3">
+          <div className="flex justify-between text-xs text-ink-3">
             <span className="tabular">{levels[0]?.level.toFixed(1)}</span>
             <span>← value zone · efficiency zone →</span>
             <span className="tabular">{levels[levels.length - 1]?.level.toFixed(1)}</span>

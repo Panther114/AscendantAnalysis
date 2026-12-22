@@ -4,19 +4,27 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { fmtDate, fmtSigned, TIER_LABEL } from "@/lib/format";
-import type { ReleaseRecord } from "@/lib/release-history";
+import { fmtDate, fmtSigned } from "@/lib/format";
+import { labColor } from "@/lib/palette";
+import { byImpact, daysBefore, type ReleaseRecord } from "@/lib/release-history";
+import { Tabs } from "./charts/Tabs";
+import { TierTag } from "./Icon";
+import { LabMark } from "./LabMark";
 
 const PAGE_SIZE = 20;
-const controlClass = "w-full rounded-md border border-rule bg-surface px-3 py-2 text-sm text-ink";
+const controlClass = "w-full rounded-md border border-rule bg-surface px-2.5 py-1 text-sm text-ink";
 
-function Pagination({ label, page, pages, setPage }: { label: string; page: number; pages: number; setPage: (page: number) => void }) {
+const PERIODS: [string, string][] = [["30", "Past 30 days"], ["90", "Past 90 days"], ["365", "Past year"], ["all", "All releases"]];
+const DEFAULT_PERIOD = "90";
+
+function Pagination({ page, pages, setPage }: { page: number; pages: number; setPage: (page: number) => void }) {
   if (pages <= 1) return null;
+  const button = "rounded-md border border-rule px-3 py-1 text-ink-2 enabled:hover:border-ink-3 enabled:hover:text-ink disabled:opacity-40";
   return (
-    <nav aria-label={`${label} pages`} className="mt-5 flex items-center justify-between gap-3 border-t border-rule-soft pt-4 text-sm">
-      <button type="button" aria-label={`Previous ${label.toLowerCase()} page`} disabled={page === 0} onClick={() => setPage(page - 1)} className="rounded-full border border-rule px-3 py-1.5 text-ink-2 hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">← Previous</button>
+    <nav aria-label="Release pages" className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+      <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)} className={button}>Previous</button>
       <span className="tabular text-xs text-ink-3">Page {page + 1} of {pages}</span>
-      <button type="button" aria-label={`Next ${label.toLowerCase()} page`} disabled={page >= pages - 1} onClick={() => setPage(page + 1)} className="rounded-full border border-rule px-3 py-1.5 text-ink-2 hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">Next →</button>
+      <button type="button" disabled={page >= pages - 1} onClick={() => setPage(page + 1)} className={button}>Next</button>
     </nav>
   );
 }
@@ -27,117 +35,139 @@ function LabName({ record }: { record: ReleaseRecord }) {
     : <>{record.labName}</>;
 }
 
-export function ReleaseExplorer({ records, replayStart }: { records: ReleaseRecord[]; replayStart: string }) {
+/** Rank without the release, then with it. */
+function RankChange({ r }: { r: ReleaseRecord }) {
+  if (!r.impact) return <span className="text-ink-3">—</span>;
+  const { rank, rank_without: before } = r.impact;
+  if (before === rank) return <span className="text-ink-3">{rank}</span>;
+  return <>{before ?? "unranked"} → <span className="font-medium text-ink">{rank}</span></>;
+}
+
+export function ReleaseExplorer({ records, today }: { records: ReleaseRecord[]; today: string }) {
   const params = useSearchParams();
-  const [rankingPage, setRankingPage] = useState(0);
-  const [archivePage, setArchivePage] = useState(0);
+  const [pageState, setPage] = useState(0);
   const labs = useMemo(() => [...new Map(records.map((r) => [r.lab, r.labName])).entries()].sort((a, b) => a[1].localeCompare(b[1])), [records]);
   const years = useMemo(() => [...new Set(records.map((r) => r.date.slice(0, 4)))].sort().reverse(), [records]);
   const query = params.get("q") ?? "";
   const labParam = params.get("lab") ?? "";
-  const yearParam = params.get("year") ?? "";
   const tierParam = params.get("tier") ?? "";
-  const materialParam = params.get("material") ?? "";
+  const periodParam = params.get("period") ?? params.get("year") ?? "";
   const lab = labs.some(([slug]) => slug === labParam) ? labParam : "";
-  const year = years.includes(yearParam) ? yearParam : "";
   const tier = ["frontier", "mid", "small", "untiered"].includes(tierParam) ? tierParam : "";
-  const material = ["material", "non-material"].includes(materialParam) ? materialParam : "";
+  const period = years.includes(periodParam) || PERIODS.some(([k]) => k === periodParam) ? periodParam : DEFAULT_PERIOD;
+  const sort = params.get("sort") === "date" ? "date" : "impact";
+  const debuts = params.get("debuts") !== "hide";
 
-  const filtered = useMemo(() => {
+  const rows = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return records.filter((r) =>
+    const inPeriod = (d: string) => (period === "all" ? true : years.includes(period) ? d.startsWith(period) : d > daysBefore(today, Number(period)));
+    const out = records.filter((r) =>
       (!term || `${r.name} ${r.labName} ${r.slug}`.toLowerCase().includes(term)) &&
-      (!lab || r.lab === lab) && (!year || r.date.startsWith(year)) &&
-      (!tier || (r.tier ?? "untiered") === tier) &&
-      (!material || r.material === (material === "material")),
+      (!lab || r.lab === lab) && inPeriod(r.date) && (!tier || (r.tier ?? "untiered") === tier) && (debuts || !r.debut),
     );
-  }, [records, query, lab, year, tier, material]);
-  const ranked = useMemo(() => [...filtered].sort((a, b) => {
-    if (a.healthChange == null && b.healthChange != null) return 1;
-    if (a.healthChange != null && b.healthChange == null) return -1;
-    return (b.healthChange ?? 0) - (a.healthChange ?? 0) || b.date.localeCompare(a.date) || a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug);
-  }), [filtered]);
-  const comparable = filtered.filter((r) => r.healthChange != null).length;
-  const maxChange = Math.max(1, ...filtered.map((r) => Math.abs(r.healthChange ?? 0)));
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const chartPage = Math.min(rankingPage, pages - 1);
-  const listPage = Math.min(archivePage, pages - 1);
+    return sort === "impact" ? out.sort(byImpact) : out;
+  }, [records, years, today, query, lab, tier, period, sort, debuts]);
+  const max = Math.max(1, ...rows.map((r) => Math.abs(r.impact?.points ?? 0)));
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const page = Math.min(pageState, pages - 1);
 
-  function updateFilter(key: string, value: string, replace = false) {
+  function update(key: string, value: string, replace = false) {
     const url = new URL(window.location.href);
+    url.searchParams.delete("year");
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
     window.history[replace ? "replaceState" : "pushState"](null, "", url);
-    setRankingPage(0);
-    setArchivePage(0);
+    setPage(0);
   }
 
-  function clearFilters() {
-    const url = new URL(window.location.href);
-    for (const key of ["q", "lab", "year", "tier", "material"]) url.searchParams.delete(key);
-    window.history.pushState(null, "", url);
-    setRankingPage(0);
-    setArchivePage(0);
-  }
-
+  const th = "px-3 py-2 font-normal";
   return (
-    <div className="space-y-4">
-      <section aria-labelledby="release-filters" className="rounded-lg border border-rule bg-surface p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="release-filters" className="serif text-[24px] leading-tight">Find releases</h2>
-          <p aria-live="polite" className="text-xs text-ink-3">{filtered.length} of {records.length} releases</p>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-[2fr_1.2fr_1fr_1fr_1fr]">
-          <label className="col-span-2 space-y-1.5 text-xs text-ink-2 lg:col-span-1"><span>Search</span><input type="search" value={query} onChange={(e) => updateFilter("q", e.target.value, true)} placeholder="Release or lab" className={controlClass} /></label>
-          <label className="space-y-1.5 text-xs text-ink-2"><span>Lab</span><select value={lab} onChange={(e) => updateFilter("lab", e.target.value)} className={controlClass}><option value="">All labs</option>{labs.map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}</select></label>
-          <label className="space-y-1.5 text-xs text-ink-2"><span>Year</span><select value={year} onChange={(e) => updateFilter("year", e.target.value)} className={controlClass}><option value="">All years</option>{years.map((y) => <option key={y} value={y}>{y}</option>)}</select></label>
-          <label className="space-y-1.5 text-xs text-ink-2"><span>Tier</span><select value={tier} onChange={(e) => updateFilter("tier", e.target.value)} className={controlClass}><option value="">All tiers</option><option value="frontier">Frontier</option><option value="mid">Mid</option><option value="small">Small</option><option value="untiered">Untiered</option></select></label>
-          <label className="space-y-1.5 text-xs text-ink-2"><span>Materiality</span><select value={material} onChange={(e) => updateFilter("material", e.target.value)} className={controlClass}><option value="">All releases</option><option value="material">Material</option><option value="non-material">Non-material</option></select></label>
-        </div>
-        {(query || lab || year || tier || material) && <button type="button" onClick={clearFilters} className="mt-3 text-xs text-ink-2 underline underline-offset-4 hover:text-ink">Clear filters</button>}
-      </section>
-
-      <section aria-labelledby="ranking-heading" className="rounded-lg border border-rule bg-surface p-5">
-        <h2 id="ranking-heading" className="serif flex items-center gap-2.5 text-[24px] leading-tight"><span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 bg-[var(--key-green)]" />Release-day health change</h2>
-        <p className="mt-1 text-xs text-ink-3">Ranked from largest gain to largest decline · {comparable} comparable of {filtered.length} matching releases</p>
-        <p className="mt-3 max-w-4xl text-sm leading-relaxed text-ink-2">
-          Points show the lab&apos;s health on release day minus the previous day, from the reconstructed replay. Other releases, rivals and time can also move health, so this is not a causal impact. Releases from the same lab on the same day share the change.
-        </p>
-        <p className="mt-2 text-xs leading-relaxed text-ink-3">Unavailable means the release predates the replay ({fmtDate(replayStart)}) or the lab was not ranked on both days. These releases appear after the ranked results.</p>
-        {ranked.length ? (
-          <>
-            <div aria-hidden="true" className="mt-5 hidden grid-cols-[minmax(0,1fr)_minmax(180px,1fr)_84px] gap-4 text-[11px] uppercase tracking-[0.08em] text-ink-3 sm:grid"><span>Release · lab</span><span className="flex justify-between"><span>−{maxChange.toFixed(1)}</span><span>0</span><span>+{maxChange.toFixed(1)}</span></span><span className="text-right">Points</span></div>
-            <ol start={chartPage * PAGE_SIZE + 1} className="mt-2 divide-y divide-rule-soft border-t border-rule-soft">
-              {ranked.slice(chartPage * PAGE_SIZE, (chartPage + 1) * PAGE_SIZE).map((r, i) => (
-                <li key={r.slug} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(180px,1fr)_84px] sm:items-center sm:gap-4">
-                  <div className="flex min-w-0 items-start gap-3"><span className="serif tabular w-7 shrink-0 text-right text-[18px] leading-tight text-ink-3">{r.healthChange == null ? "—" : chartPage * PAGE_SIZE + i + 1}</span><div className="min-w-0"><p className="break-words text-sm font-medium">{r.name}</p><p className="mt-0.5 text-xs text-ink-3"><LabName record={r} /> · {fmtDate(r.date)}{r.sameDayCount > 1 && <> · shared day</>}</p></div></div>
-                  <div aria-hidden="true" className="relative ml-10 h-3 rounded-full bg-sunken sm:ml-0"><span className="absolute inset-y-[-3px] left-1/2 w-px bg-ink-3" />{r.healthChange != null && r.healthChange !== 0 && <span className={`absolute top-0 h-full ${r.healthChange > 0 ? "rounded-r-full bg-good" : "rounded-l-full bg-bad"}`} style={{ width: `${Math.abs(r.healthChange) / maxChange * 50}%`, ...(r.healthChange > 0 ? { left: "50%" } : { right: "50%" }) }} />}</div>
-                  <p className={`tabular ml-10 text-sm sm:ml-0 sm:text-right ${r.healthChange == null ? "text-ink-3" : "text-ink"}`}>{r.healthChange == null ? "Unavailable" : `${fmtSigned(r.healthChange)} pts`}</p>
-                </li>
+    <section aria-label="Releases" className="rounded-lg border border-rule bg-surface">
+      <div className="grid grid-cols-2 gap-3 px-4 pt-3 lg:grid-cols-[2fr_1.2fr_1fr_1fr]">
+        <input type="search" value={query} onChange={(e) => update("q", e.target.value, true)} placeholder="Search release or lab" aria-label="Search release or lab" className={controlClass} />
+        <select value={lab} onChange={(e) => update("lab", e.target.value)} aria-label="Lab" className={controlClass}>
+          <option value="">All labs</option>
+          {labs.map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}
+        </select>
+        <select value={period} onChange={(e) => update("period", e.target.value === DEFAULT_PERIOD ? "" : e.target.value)} aria-label="Period" className={controlClass}>
+          {PERIODS.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+          {years.map((y) => <option key={y} value={y}>{y}</option>)}
+        </select>
+        <select value={tier} onChange={(e) => update("tier", e.target.value)} aria-label="Price tier" className={controlClass}>
+          <option value="">All tiers</option>
+          <option value="frontier">Frontier</option>
+          <option value="mid">Mid</option>
+          <option value="small">Small</option>
+          <option value="untiered">No published price</option>
+        </select>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-[13px] text-ink-2">
+        <Tabs options={[{ key: "impact", label: "Largest impact" }, { key: "date", label: "Newest" }]} value={sort} onChange={(k) => update("sort", k === "date" ? k : "")} className="" />
+        <label className="flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" checked={debuts} onChange={(e) => update("debuts", e.target.checked ? "" : "hide")} className="accent-current" />
+          Include debuts
+        </label>
+        <span aria-live="polite" className="tabular ml-auto text-xs text-ink-3">{rows.length} of {records.length} releases</span>
+      </div>
+      {rows.length ? (
+        <div className="relative overflow-x-auto">
+          <table className="w-full min-w-[860px] border-collapse text-sm">
+            <thead>
+              <tr className="border-y border-rule text-left text-xs text-ink-3">
+                <th className="py-2 pl-4 pr-3 font-normal">Release</th>
+                <th className={th}>Impact, points</th>
+                <th className={th}>Tier</th>
+                <th className={th}>Date</th>
+                <th className={`${th} text-right`}>Index</th>
+                <th className={`${th} text-right`}>If released alone</th>
+                <th className={th}>Lab rank</th>
+                <th className="py-2 pl-3 pr-4 text-right font-normal">Effect on rivals</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((r) => (
+                <tr key={r.slug} className="border-b border-rule-soft align-middle hover:bg-wash">
+                  <td className="py-1 pl-4 pr-3">
+                    <div className="flex items-center gap-2.5">
+                      <LabMark lab={r.lab} name={r.labName} size={20} />
+                      <div className="min-w-[132px] sm:flex sm:items-baseline sm:gap-2">
+                        <p className="font-medium leading-snug sm:whitespace-nowrap">{r.name}</p>
+                        <p className="text-xs text-ink-3 sm:whitespace-nowrap">
+                          <LabName record={r} />
+                          {r.debut && <> · first ranked release</>}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-3 py-1">
+                    {r.awaitingPrice ? (
+                      <span className="text-ink-3">No published price yet</span>
+                    ) : r.impact ? (
+                      <span className="flex items-center gap-2.5">
+                        <span className={`tabular w-11 text-right font-medium ${r.impact.points < 0 ? "text-bad" : "text-good"}`}>{fmtSigned(r.impact.points)}</span>
+                        <span aria-hidden="true" className="h-2 w-12 bg-sunken sm:w-28">
+                          <span className="block h-full" style={{ width: `${(Math.abs(r.impact.points) / max) * 100}%`, background: labColor(r.lab) }} />
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="text-ink-3">Not available</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-1"><TierTag tier={r.tier} /></td>
+                  <td className="tabular whitespace-nowrap px-3 py-1 text-ink-2">{fmtDate(r.date)}</td>
+                  <td className="tabular px-3 py-1 text-right">{r.intelligence.toFixed(1)}</td>
+                  <td className="tabular px-3 py-1 text-right text-ink-2">{r.impact && r.impact.siblings > 0 ? fmtSigned(r.impact.solo) : <span className="text-ink-3">—</span>}</td>
+                  <td className="tabular whitespace-nowrap px-3 py-1 text-ink-2"><RankChange r={r} /></td>
+                  <td className="tabular py-1 pl-3 pr-4 text-right text-ink-2">{r.impact ? fmtSigned(r.impact.rivals) : "—"}</td>
+                </tr>
               ))}
-            </ol>
-            <Pagination label="Ranking" page={chartPage} pages={pages} setPage={setRankingPage} />
-          </>
-        ) : <p className="mt-5 rounded-md bg-sunken p-4 text-sm text-ink-2">No releases match these filters. Try another search or clear the filters.</p>}
-      </section>
-
-      <section aria-labelledby="archive-heading" className="rounded-lg border border-rule bg-surface p-5">
-        <h2 id="archive-heading" className="serif flex items-center gap-2.5 text-[24px] leading-tight"><span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 bg-[var(--key-blue)]" />All releases</h2>
-        <p className="mt-1 text-xs text-ink-3">Newest first · the same search and filters apply</p>
-        {filtered.length ? (
-          <>
-            <ul className="mt-4 divide-y divide-rule-soft border-t border-rule-soft">
-              {filtered.slice(listPage * PAGE_SIZE, (listPage + 1) * PAGE_SIZE).map((r) => (
-                <li key={r.slug} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 py-3">
-                  <div className="min-w-0"><p className="break-words text-sm font-medium">{r.name}</p><p className="mt-1 text-xs text-ink-3"><LabName record={r} /> · {fmtDate(r.date)} · {r.tier ? `${TIER_LABEL[r.tier]} tier` : "Untiered"} · {r.material ? "Material" : "Non-material"}</p></div>
-                  <div className="text-right text-xs text-ink-3"><p>Intelligence <span className="tabular text-ink-2">{r.intelligence.toFixed(1)}</span></p><p className="mt-1">Health change <span className="tabular text-ink-2">{r.healthChange == null ? "—" : `${fmtSigned(r.healthChange)} pts`}</span>{r.healthChange != null && r.sameDayCount > 1 && " · shared day"}</p></div>
-                </li>
-              ))}
-            </ul>
-            <Pagination label="Archive" page={listPage} pages={pages} setPage={setArchivePage} />
-          </>
-        ) : <p className="mt-5 text-sm text-ink-2">No releases to show.</p>}
-      </section>
-    </div>
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="border-t border-rule px-4 py-6 text-sm text-ink-2">No releases match these filters.</p>
+      )}
+      <Pagination page={page} pages={pages} setPage={setPage} />
+    </section>
   );
 }

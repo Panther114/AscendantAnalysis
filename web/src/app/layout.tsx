@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist_Mono, Source_Serif_4 } from "next/font/google";
 import Script from "next/script";
 
 import { Footer } from "@/components/Footer";
@@ -8,9 +8,9 @@ import { labs } from "@/lib/data";
 import { labCss } from "@/lib/palette";
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+// One text serif for everything: sturdy at 12 px, with an optical-size axis for headings and lining, tabular figures.
+const serif = Source_Serif_4({ variable: "--font-source-serif", subsets: ["latin", "latin-ext"], axes: ["opsz"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const instrument = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   title: { default: "Ascendant Analysis: AI Lab Index and Coding-Plan Costs", template: "%s · Ascendant Analysis" },
@@ -23,7 +23,7 @@ const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||t===
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${instrument.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${serif.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: labCss(labs) }} />
       </head>
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {themeScript}
         </Script>
         <Nav />
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-24 sm:px-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-10 sm:px-6">{children}</main>
         <Footer />
       </body>
     </html>

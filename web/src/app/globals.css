@@ -3,7 +3,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ------------------------------------------------------------------ tokens
-   Editorial-analytics look: white paper, black ink, hairline #d9d9d9 rules, serif display.
+   White page, black ink, hairline rules, one text serif; color is kept for data.
    Lab identity colors are injected per lab as --lab-<slug> (see lib/palette.ts). */
 :root {
   color-scheme: light;
@@ -14,7 +14,7 @@
   --raised: #ffffff;
   --ink: #000000;
   --ink-2: #4f4f4f;
-  --ink-3: #949494;
+  --ink-3: #6f6f6f;
   --rule: #d9d9d9;
   --rule-soft: #ececea;
   --grid: #ececea;
@@ -23,15 +23,16 @@
   --other: #b4b4b0;
   --good: #0b7a35;
   --bad: #c42b1c;
-  /* section keys (the small squares beside card titles) */
-  --key-violet: #7351f5;
-  --key-yellow: #f2cf1d;
-  --key-orange: #f2733b;
-  --key-green: #1fa463;
-  --key-blue: #2f6bf6;
-  --key-ink: #000000;
   --tag: #7a2fb0;
   --band-on: #000000;
+  --hue-violet: #7a3fc4;
+  --hue-blue: #1f66d6;
+  --hue-teal: #0b8a86;
+  --hue-green: #1d8a3e;
+  --hue-amber: #b87700;
+  --hue-orange: #d9571a;
+  --hue-red: #c42b1c;
+  --hue-grey: #8a8a86;
   --band-off: #dadad6;
   /* Intelligence-vs-cost scatter: values measured from artificialanalysis.ai's chart */
   --aa-good: rgba(144, 238, 144, 0.25);
@@ -61,7 +62,7 @@
     --raised: #18181b;
     --ink: #f5f5f3;
     --ink-2: #b9b9b4;
-    --ink-3: #7d7d78;
+    --ink-3: #94948f;
     --rule: #2a2a2e;
     --rule-soft: #1f1f23;
     --grid: #222226;
@@ -70,9 +71,16 @@
     --other: #55555a;
     --good: #3ccf74;
     --bad: #ff6b5b;
-    --key-ink: #f5f5f3;
     --tag: #c99bff;
     --band-on: #f5f5f3;
+    --hue-violet: #b48cf2;
+    --hue-blue: #6ea4ff;
+    --hue-teal: #45cdc6;
+    --hue-green: #4fd07c;
+    --hue-amber: #f0b13c;
+    --hue-orange: #ff8f56;
+    --hue-red: #ff6b5b;
+    --hue-grey: #8d8d88;
     --band-off: #333338;
     --aa-good: rgba(144, 238, 144, 0.1);
     --aa-good-edge: rgba(144, 238, 144, 0.25);
@@ -101,7 +109,7 @@
   --raised: #18181b;
   --ink: #f5f5f3;
   --ink-2: #b9b9b4;
-  --ink-3: #7d7d78;
+  --ink-3: #94948f;
   --rule: #2a2a2e;
   --rule-soft: #1f1f23;
   --grid: #222226;
@@ -110,9 +118,16 @@
   --other: #55555a;
   --good: #3ccf74;
   --bad: #ff6b5b;
-  --key-ink: #f5f5f3;
   --tag: #c99bff;
   --band-on: #f5f5f3;
+  --hue-violet: #b48cf2;
+  --hue-blue: #6ea4ff;
+  --hue-teal: #45cdc6;
+  --hue-green: #4fd07c;
+  --hue-amber: #f0b13c;
+  --hue-orange: #ff8f56;
+  --hue-red: #ff6b5b;
+  --hue-grey: #8d8d88;
   --band-off: #333338;
   --aa-good: rgba(144, 238, 144, 0.1);
   --aa-good-edge: rgba(144, 238, 144, 0.25);
@@ -145,8 +160,8 @@
   --color-good: var(--good);
   --color-bad: var(--bad);
   --color-tag: var(--tag);
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), Georgia, Cambria, serif;
+  --font-serif: var(--font-source-serif), "Source Serif 4", Charter, Georgia, serif;
+  --font-sans: var(--font-serif);
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
@@ -157,35 +172,36 @@ body {
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
 
 .tabular {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-.serif {
-  font-family: var(--font-serif);
-  font-weight: 400;
+/* headings and key figures */
+.display {
+  font-weight: 600;
   letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* faint drafting grid behind the hero, fading out downward */
-.paper-grid {
-  background-image:
-    linear-gradient(to right, var(--rule-soft) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--rule-soft) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 80% 70% at 30% 0%, #000 30%, transparent 75%);
+/* the site name only */
+.wordmark {
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* chart text never wears the series color */
 .viz text {
   fill: var(--ink-3);
   font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  font-family: var(--font-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--font-serif);
 }
 .viz .grid line {
   stroke: var(--grid);
@@ -208,25 +224,6 @@ body {
   --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
-/* page sections cascade in (the .rise wrapper itself doesn't animate, its children do) */
-.rise > * {
-  animation: rise 650ms var(--ease-out) both;
-}
-.rise > *:nth-child(2) { animation-delay: 60ms; }
-.rise > *:nth-child(3) { animation-delay: 120ms; }
-.rise > *:nth-child(4) { animation-delay: 180ms; }
-.rise > *:nth-child(5) { animation-delay: 240ms; }
-.rise > *:nth-child(n + 6) { animation-delay: 300ms; }
-
-.grow-y {
-  transform-origin: bottom;
-  animation: grow-y 800ms var(--ease-out) both;
-}
-/* SVG lines drawn left to right (requires pathLength="1") */
-.draw-in {
-  stroke-dasharray: 1;
-  animation: draw-in 1100ms var(--ease-out) both;
-}
 .pop-in {
   transform-box: fill-box;
   transform-origin: center;
@@ -236,36 +233,10 @@ body {
   animation: fade 450ms ease-out 400ms both;
 }
 
-/* interactive surfaces */
-section.rounded-lg {
-  transition: box-shadow 250ms ease, border-color 250ms ease;
-}
-section.rounded-lg:hover {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.12);
-}
 tbody tr {
   transition: background-color 150ms ease;
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-@keyframes grow-y {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes draw-in {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
 @keyframes pop-in {
   from {
     opacity: 0;
@@ -279,9 +250,6 @@ tbody tr {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise > *,
-  .grow-y,
-  .draw-in,
   .pop-in,
   .fade-in-late {
     animation-duration: 180ms !important;

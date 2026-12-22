@@ -13,8 +13,8 @@ const METRICS: { key: Metric; label: string; domain: [number, number]; fmt: (v: 
   { key: "health", label: "Health", domain: [0, 100], fmt: (v) => v.toFixed(1), scale: 1 },
   { key: "leadership", label: "Leadership", domain: [0, 100], fmt: (v) => v.toFixed(0), scale: 100 },
   { key: "lineup", label: "Lineup", domain: [0, 100], fmt: (v) => v.toFixed(0), scale: 100 },
-  { key: "momentum", label: "Momentum ×", domain: [0.8, 1.2], fmt: (v) => `×${v.toFixed(2)}`, scale: 1 },
-  { key: "freshness", label: "Freshness ×", domain: [0.6, 1], fmt: (v) => `×${v.toFixed(2)}`, scale: 1 },
+  { key: "momentum", label: "Momentum", domain: [0.8, 1.2], fmt: (v) => `×${v.toFixed(2)}`, scale: 1 },
+  { key: "freshness", label: "Freshness", domain: [0.6, 1], fmt: (v) => `×${v.toFixed(2)}`, scale: 1 },
 ];
 
 export function MetricHistory({

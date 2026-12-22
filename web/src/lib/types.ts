@@ -22,6 +22,8 @@ export interface TierSlot {
   pct_intelligence: number;
   pct_value: number;
   pct_speed: number | null;
+  /** Weight of the slot in the lineup score, by closeness to the frontier (0.5 to 1). */
+  capability: number;
 }
 
 export interface ReleasePoint {
@@ -157,6 +159,24 @@ export interface OwnershipLevel {
   zone: "efficiency" | "value";
 }
 
+/** What one release did to its lab's health on launch day, separated from the lab's other releases of
+ *  that day, rivals' releases and the passage of time (pipeline: impact.py). */
+export interface ReleaseImpact {
+  /** Shapley share of the launch-day change, in uncapped health points. */
+  points: number;
+  /** Effect had it been the lab's only release that day. */
+  solo: number;
+  /** The lab's other releases that day. */
+  siblings: number;
+  rank: number;
+  /** Rank had this release not shipped; null when the lab would not have been ranked. */
+  rank_without: number | null;
+  /** Total change in the other ranked labs' health (negative: they lost). */
+  rivals: number;
+  /** The lab that would have led without it, when it leads because of it. */
+  lead_from: string | null;
+}
+
 export interface ReleaseIndexEntry {
   name: string;
   lab: string;
@@ -170,6 +190,8 @@ export interface ReleaseIndexEntry {
   material: boolean;
   materiality_margin: number | null;
   competitiveness: number;
+  /** null before the replay starts, or when the lab was not ranked on the day. */
+  impact: ReleaseImpact | null;
 }
 
 export interface Meta {
@@ -237,6 +259,10 @@ export interface PlanModel {
   multiplier: number | null;
   basis: string | null;
   confidence: string | null;
+  /** Predecessor whose multiplier was carried over; null when this entry was reviewed itself. */
+  inherited_from: string | null;
+  /** [low, high] multiplier across independent current sources. */
+  range: [number, number] | null;
 }
 
 export interface CodingPlan {

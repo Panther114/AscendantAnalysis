@@ -5,12 +5,15 @@ import { notFound } from "next/navigation";
 import { ColumnChart } from "@/components/charts/ColumnChart";
 import { HealthChart } from "@/components/charts/HealthChart";
 import { ReleaseTimeline, type TimelinePoint } from "@/components/charts/ReleaseTimeline";
-import { BandBadge, Card, Delta, InfoNote, Meter, LabLogo, MoreLink } from "@/components/ui";
-import { cost, field, history, labs, leaderboard, meta, releases, variantName } from "@/lib/data";
+import { ReleaseList } from "@/components/ReleaseList";
+import { Card, Delta, InfoNote, Meter, LabLogo, MoreLink } from "@/components/ui";
+import { cost, field, history, labs, leaderboard, meta, releases, variantName, weekChange } from "@/lib/data";
 import { bestPlan, fmtX, usdTask } from "@/lib/plans";
 import type { CostModel } from "@/lib/types";
 import { describeLead, recentReleases, changeDrivers } from "@/lib/explain";
+import { AXIS_STYLE, Icon, TierTag } from "@/components/Icon";
 import { AXIS_LABEL, fmtDate, fmtHealth, fmtMult, fmtPct, fmtSigned, TIER_LABEL } from "@/lib/format";
+import { releaseHistory } from "@/lib/release-history";
 import { labColor } from "@/lib/palette";
 
 export function generateStaticParams() {
@@ -20,21 +23,6 @@ export function generateStaticParams() {
 export async function generateMetadata(props: PageProps<"/labs/[lab]">): Promise<Metadata> {
   const { lab } = await props.params;
   return { title: labs[lab]?.name ?? lab };
-}
-
-function HealthRing({ value, color }: { value: number; color: string }) {
-  const r = 68;
-  const c = 2 * Math.PI * r;
-  const arc = 0.75; // 270° gauge
-  const filled = (Math.max(0, Math.min(100, value)) / 100) * arc * c;
-  return (
-    <svg width="168" height="150" viewBox="0 0 168 150" aria-hidden="true">
-      <g transform="rotate(135 84 84)">
-        <circle cx="84" cy="84" r={r} fill="none" stroke="var(--sunken)" strokeWidth="10" strokeDasharray={`${(arc * c).toFixed(2)} ${c.toFixed(2)}`} strokeLinecap="round" />
-        <circle cx="84" cy="84" r={r} fill="none" stroke={color} strokeWidth="10" strokeDasharray={`${filled.toFixed(2)} ${c.toFixed(2)}`} strokeLinecap="round" />
-      </g>
-    </svg>
-  );
 }
 
 export default async function LabPage(props: PageProps<"/labs/[lab]">) {
@@ -71,87 +59,78 @@ export default async function LabPage(props: PageProps<"/labs/[lab]">) {
   }
   const costRows = [...heads.values()].sort((a, b) => b.intelligence - a.intelligence).map((cm) => ({ m: cm, pick: bestPlan(cm, cost.plans) }));
   const active = field.releases.filter((r) => r.lab === lab).sort((a, b) => b.intelligence - a.intelligence);
+  const impacts = releaseHistory(releases, {}, [], meta.snapshot_date).filter((r) => r.lab === lab && r.impact).slice(0, 8);
   const steps = [
-    { label: "Leadership", value: s.leadership * 100, note: "best-of + breadth over 4 axes" },
-    { label: "Lineup", value: s.lineup * 100, note: "best tier + breadth over 3 tiers" },
-    { label: "Core", value: s.core * 100, note: `${coreMw}·max + ${(1 - coreMw).toFixed(2)}·mean`, strong: true },
-    { label: "× Momentum", value: s.core * s.momentum * 100, note: fmtMult(s.momentum) },
-    { label: "× Freshness", value: Math.min(100, s.core * s.momentum * s.freshness_multiplier * 100), note: fmtMult(s.freshness_multiplier) },
+    { label: "Leadership", value: s.leadership * 100, hue: "violet", note: "best-of + breadth over 4 axes" },
+    { label: "Lineup", value: s.lineup * 100, hue: "teal", note: "best tier + breadth over 3 tiers" },
+    { label: "Core", value: s.core * 100, note: `${coreMw}·max + ${(1 - coreMw).toFixed(2)}·mean`, strong: true, hue: "grey" },
+    { label: "× Momentum", value: s.core * s.momentum * 100, hue: "amber", note: fmtMult(s.momentum) },
+    { label: "× Freshness", value: Math.min(100, s.core * s.momentum * s.freshness_multiplier * 100), hue: "green", note: fmtMult(s.freshness_multiplier) },
   ];
 
   return (
-    <div className="rise">
-      <div className="relative -mx-4 mb-8 px-4 pt-8 sm:-mx-6 sm:px-6 sm:pt-12">
-        <div aria-hidden="true" className="paper-grid pointer-events-none absolute inset-0 -z-10" />
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3">
-          <Link href="/labs/" className="hover:text-ink">Labs</Link>
-          <span aria-hidden="true">/</span>
-          <span className="text-ink-2">{m.name}</span>
-          <span className="ml-auto flex gap-3">
-            {prevLab && <Link href={`/labs/${prevLab}/`} className="hover:text-ink">← #{s.rank - 1} {labs[prevLab]?.name}</Link>}
-            {nextLab && <Link href={`/labs/${nextLab}/`} className="hover:text-ink">#{s.rank + 1} {labs[nextLab]?.name} →</Link>}
-          </span>
-        </nav>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-6">
-          <div className="min-w-0">
-            <div className="flex items-center gap-4">
-              <LabLogo lab={lab} size={44} />
-              <h1 className="serif text-[52px] leading-none sm:text-[72px]">{m.name}</h1>
-            </div>
-            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-2">
-              <span>
-                Rank <span className="serif tabular text-[20px] text-ink">#{s.rank}</span> of {leaderboard.length}
-                {s.prev_rank != null && s.prev_rank !== s.rank && <span className="text-ink-3"> (was #{s.prev_rank})</span>}
-              </span>
-              <BandBadge band={s.band} size="md" />
-              <span>{active.length} active release{active.length === 1 ? "" : "s"}</span>
-            </p>
-          </div>
-          <div className="relative grid place-items-center">
-            <HealthRing value={s.health} color={color} />
-            <div className="absolute inset-0 grid place-items-center pb-3 text-center">
-              <div>
-                <p className="serif tabular text-[52px] leading-none">{fmtHealth(s.health)}</p>
-                <p className="mt-1 text-xs text-ink-3">
-                  Health · <Delta value={s.prev_health == null ? null : s.health - s.prev_health} /> 1d
-                </p>
-              </div>
-            </div>
-          </div>
+    <div>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-[13px] text-ink-3">
+        <Link href="/labs/" className="hover:text-ink">Lab directory</Link>
+        <span aria-hidden="true">/</span>
+        <span className="text-ink-2">{m.name}</span>
+        <span className="ml-auto flex gap-3">
+          {prevLab && <Link href={`/labs/${prevLab}/`} className="hover:text-ink">← {s.rank - 1}. {labs[prevLab]?.name}</Link>}
+          {nextLab && <Link href={`/labs/${nextLab}/`} className="hover:text-ink">{s.rank + 1}. {labs[nextLab]?.name} →</Link>}
+        </span>
+      </nav>
+      <header className="mb-3 mt-1.5 flex flex-wrap items-center justify-between gap-x-7 gap-y-4">
+        <div className="flex items-center gap-3">
+          <LabLogo lab={lab} size={30} />
+          <h1 className="display text-[24px] leading-tight sm:text-[27px]">{m.name}</h1>
         </div>
-      </div>
+        <dl className="flex flex-wrap gap-x-7 gap-y-3 text-sm">
+          {[
+            ["Health", <span key="h">{fmtHealth(s.health)}</span>],
+            ["Past 7 days", <Delta key="d" value={weekChange(s)?.health} />],
+            ["Rank", `${s.rank} of ${leaderboard.length}`],
+            ["Band", s.band],
+            ["Active releases", active.length],
+          ].map(([k, v]) => (
+            <div key={k as string}>
+              <dt className="text-xs text-ink-3">{k}</dt>
+              <dd className="display text-[18px] leading-tight">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </header>
 
-      <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
-        <Card title="Score decomposition" keyColor="violet" subtitle="Health = 100 · Core · Momentum · Freshness, clamped to 0–100">
-          <div className="space-y-3.5">
+      <div className="grid gap-3 lg:grid-cols-[1.15fr_1fr]">
+        <Card title="Score decomposition" icon="bars" hue="blue" subtitle="Health = 100 × core × momentum × freshness, limited to 0–100">
+          <div className="space-y-2">
             {steps.map((st) => (
               <div key={st.label} className="grid grid-cols-[96px_1fr_52px] items-center gap-3">
                 <span className={`text-[13px] ${st.strong ? "font-medium text-ink" : "text-ink-2"}`}>{st.label}</span>
                 <div>
-                  <Meter value={st.value} max={100} color={st.strong ? color : "var(--ink)"} height={st.strong ? 10 : 5} label={st.label} />
-                  <p className="mt-1 text-[11px] text-ink-3">{st.note}</p>
+                  <Meter value={st.value} max={100} color={st.strong ? color : `var(--hue-${st.hue})`} height={st.strong ? 10 : 5} label={st.label} />
+                  <p className="mt-1 text-xs text-ink-3">{st.note}</p>
                 </div>
-                <span className="serif tabular text-right text-[22px] leading-none">{st.value.toFixed(1)}</span>
+                <span className="display tabular text-right text-[16px] leading-none">{st.value.toFixed(1)}</span>
               </div>
             ))}
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-rule-soft pt-4 text-[13px]">
+          <div className="mt-5 grid grid-cols-2 gap-3 border-t border-rule-soft pt-4 text-[13px]">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.08em] text-ink-3">Momentum trend</p>
-              <p className="serif tabular mt-1 text-[24px] leading-none">{fmtSigned(s.momentum_slope * 100, 1)}</p>
+              <p className="text-xs text-ink-3">Momentum trend</p>
+              <p className="display tabular mt-1 text-[18px] leading-none">{fmtSigned(s.momentum_slope * 100, 1)}</p>
               <p className="mt-1 text-xs text-ink-2">points per release, vs. predecessor in the same product line</p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-[0.08em] text-ink-3">Last material release</p>
+              <p className="text-xs text-ink-3">Last material release</p>
               <p className="mt-1 font-medium">{s.last_material ? releases[s.last_material]?.name ?? s.last_material : "—"}</p>
               <p className="mt-0.5 text-xs text-ink-2">
-                {s.days_since_material == null ? "none" : `${s.days_since_material} days ago`} · freshness {fmtPct(s.freshness)}
+                {s.days_since_material == null ? "none" : `${s.days_since_material} ${s.days_since_material === 1 ? "day" : "days"} ago`} · freshness {fmtPct(s.freshness)}
               </p>
             </div>
           </div>
         </Card>
 
-        <Card title="Why it moved" keyColor="green" subtitle="Day-over-day change split across the three multiplicative factors">
+        <Card title="Change since yesterday" icon="swap" hue="orange" subtitle="Split across the three factors of the score">
           {drivers.length ? (
             <ul className="space-y-2.5">
               {drivers.map((d) => (
@@ -164,7 +143,7 @@ export default async function LabPage(props: PageProps<"/labs/[lab]">) {
           ) : (
             <p className="text-sm text-ink-2">No change from yesterday.</p>
           )}
-          <p className="mb-2 mt-6 text-[11px] uppercase tracking-[0.08em] text-ink-3">Material releases across the field, last 7 days</p>
+          <p className="mb-2 mt-4 text-xs text-ink-3">Material releases across the field, last 7 days</p>
           {recent.length ? (
             <ul className="divide-y divide-rule-soft text-sm">
               {recent.map((r) => (
@@ -181,17 +160,17 @@ export default async function LabPage(props: PageProps<"/labs/[lab]">) {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card title="Frontier leadership" keyColor="yellow" subtitle="Lead over the single best rival per axis, sigmoid-mapped · 50 = dead even">
-          <div className="space-y-4">
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <Card title="Frontier leadership" icon="target" hue="violet" subtitle="Lead over the best rival on each axis; 50 is even">
+          <div className="space-y-2.5">
             {s.leads.map((l) => (
               <div key={l.axis}>
                 <div className="flex items-baseline justify-between">
                   <span className="text-sm font-medium">
-                    {AXIS_LABEL[l.axis]}
+                    <span className="inline-flex items-center gap-1.5"><Icon {...{ name: AXIS_STYLE[l.axis].icon, hue: AXIS_STYLE[l.axis].hue }} />{AXIS_LABEL[l.axis]}</span>
                     {l.weight !== 1 && <span className="ml-1 text-xs font-normal text-ink-3">(weight {l.weight})</span>}
                   </span>
-                  <span className="serif tabular text-[22px] leading-none">{l.score == null ? "—" : (l.score * 100).toFixed(0)}</span>
+                  <span className="display tabular text-[16px] leading-none">{l.score == null ? "—" : (l.score * 100).toFixed(0)}</span>
                 </div>
                 <div className="mt-1.5"><Meter value={l.score ?? 0} color={color} height={5} label={AXIS_LABEL[l.axis]} /></div>
                 <p className="mt-1.5 text-xs text-ink-2">{describeLead(l)}</p>
@@ -200,25 +179,25 @@ export default async function LabPage(props: PageProps<"/labs/[lab]">) {
           </div>
         </Card>
 
-        <Card title="Lineup by tier" keyColor="orange" subtitle="Best active release per tier vs. every rival lab's best in that tier">
-          <div className="space-y-4">
+        <Card title="Lineup by tier" icon="layers" hue="teal" subtitle="Best active release per tier vs. rivals in that tier, weighted by how close it is to the frontier">
+          <div className="space-y-2.5">
             {(["frontier", "mid", "small"] as const).map((t) => {
               const slot = s.tiers.find((x) => x.tier === t);
               return (
                 <div key={t}>
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-medium">{TIER_LABEL[t]}</span>
-                    <span className="serif tabular text-[22px] leading-none">{slot ? (slot.score * 100).toFixed(0) : "—"}</span>
+                    <TierTag tier={t} />
+                    <span className="display tabular text-[16px] leading-none">{slot ? (slot.score * 100).toFixed(0) : "—"}</span>
                   </div>
                   {slot ? (
                     <>
                       <div className="mt-1.5"><Meter value={slot.score} color={color} height={5} label={`${t} tier score`} /></div>
                       <p className="mt-1.5 text-xs text-ink-2">
-                        {variantName(slot.variant)} · rank <span className="tabular">{slot.rank}</span> of {slot.of} · intelligence {fmtPct(slot.pct_intelligence)}, value {fmtPct(slot.pct_value)}, speed {fmtPct(slot.pct_speed)}
+                        {variantName(slot.variant)} · rank <span className="tabular">{slot.rank}</span> of {slot.of} · intelligence {fmtPct(slot.pct_intelligence)}, value {fmtPct(slot.pct_value)}, speed {fmtPct(slot.pct_speed)} · weight ×{slot.capability.toFixed(2)}
                       </p>
                     </>
                   ) : (
-                    <p className="mt-1.5 text-xs text-ink-3">No active release in this tier (counts half the best tier score toward breadth).</p>
+                    <p className="mt-1.5 text-xs text-ink-3">No active release in this tier (counts half the best weighted tier score toward breadth).</p>
                   )}
                 </div>
               );
@@ -227,12 +206,23 @@ export default async function LabPage(props: PageProps<"/labs/[lab]">) {
         </Card>
       </div>
 
-      <Card className="mt-4" title="Release track record" keyColor="blue" subtitle="Competitiveness in its tier on launch day · Momentum is built from the changes between successors">
+      <Card className="mt-3" title="Release track record" icon="rocket" hue="orange" subtitle="Competitiveness within the price tier on launch day; momentum follows the change from one release to its successor">
         <ReleaseTimeline points={timeline} color={color} start={start} end={meta.snapshot_date} />
       </Card>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1fr]">
-        <Card title="Health history" keyColor="ink" subtitle="Daily replay of the index and its pillars">
+      {impacts.length > 0 && (
+        <Card
+          className="mt-3"
+          title="Latest releases and their impact" icon="bolt" hue="amber"
+          subtitle="Each release measured separately, including those launched on the same day"
+          action={<MoreLink href={`/releases/?lab=${lab}&period=all`}>All releases of this lab</MoreLink>}
+        >
+          <ReleaseList rows={impacts} showLab={false} />
+        </Card>
+      )}
+
+      <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_1fr]">
+        <Card title="Health history" icon="trend" hue="green" subtitle="Daily replay of the index and its pillars">
           <HealthChart
             dates={history.dates}
             series={[
@@ -244,41 +234,41 @@ export default async function LabPage(props: PageProps<"/labs/[lab]">) {
             presets={false}
             height={300}
           />
-          <InfoNote>Leadership and lineup are off by default; toggle them to see which pillar drove a move.</InfoNote>
+          <InfoNote>Leadership and lineup can be added to show which of the two caused a change.</InfoNote>
         </Card>
-        <Card title="Active releases" keyColor="violet" subtitle="Best Intelligence Index per release · Higher is better">
+        <Card title="Active releases" icon="bulb" hue="violet" subtitle="Best Intelligence Index per release">
           <ColumnChart data={active.slice(0, 10).map((r) => ({ lab, value: r.intelligence, label: r.name, detail: `${r.tier ? TIER_LABEL[r.tier] : "Untiered"} · ${fmtDate(r.date)}` }))} />
         </Card>
       </div>
 
       {costRows.length > 0 && (
         <Card
-          className="mt-4"
+          className="mt-3"
           pad={false}
-          title="Cost through coding plans"
-          keyColor="orange"
-          subtitle="Each current model at its highest-scoring effort · API cost per Intelligence Index task vs. the best eligible coding plan"
-          action={<MoreLink href="/cost/">Cost &amp; Plans</MoreLink>}
+          title="Cost through coding plans" icon="coin" hue="green"
+         
+          subtitle="Current models at their highest-scoring effort: cost per Intelligence Index task at API prices and through the best coding plan"
+          action={<MoreLink href="/cost/">Costs and plans</MoreLink>}
         >
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[620px] border-collapse text-sm">
               <thead>
-                <tr className="border-b border-rule text-left text-[11px] uppercase tracking-[0.08em] text-ink-3">
-                  <th className="px-5 py-2 font-normal">Model</th>
+                <tr className="border-b border-rule text-left text-xs text-ink-3">
+                  <th className="px-4 py-2 font-normal">Model</th>
                   <th className="px-3 py-2 text-right font-normal">Index</th>
                   <th className="px-3 py-2 text-right font-normal">API $/task</th>
                   <th className="px-3 py-2 font-normal">Best plan</th>
-                  <th className="px-5 py-2 text-right font-normal">Plan $/task</th>
+                  <th className="px-4 py-2 text-right font-normal">Plan $/task</th>
                 </tr>
               </thead>
               <tbody>
                 {costRows.map(({ m, pick }) => (
                   <tr key={m.release} className="border-b border-rule-soft last:border-0">
-                    <td className="px-5 py-2 font-medium">{m.name}</td>
+                    <td className="px-4 py-2 font-medium">{m.name}</td>
                     <td className="tabular px-3 py-2 text-right">{m.intelligence.toFixed(1)}</td>
                     <td className="tabular px-3 py-2 text-right text-ink-2">{usdTask(m.cost_per_task)}</td>
                     <td className="px-3 py-2 text-ink-2">{pick ? <>{pick.plan.product} {pick.plan.plan} · {fmtX(pick.multiplier)}</> : <span className="text-ink-3">none: API only</span>}</td>
-                    <td className="tabular px-5 py-2 text-right font-medium">{usdTask(pick ? pick.cost : m.cost_per_task)}</td>
+                    <td className="tabular px-4 py-2 text-right font-medium">{usdTask(pick ? pick.cost : m.cost_per_task)}</td>
                   </tr>
                 ))}
               </tbody>

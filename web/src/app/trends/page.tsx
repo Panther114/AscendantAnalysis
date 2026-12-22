@@ -31,15 +31,12 @@ export default function TrendsPage() {
   const fallers = changes.filter((r) => r.d <= -0.05).sort((a, b) => a.d - b.d);
 
   return (
-    <div className="rise">
-      <PageHeader eyebrow="Lab Index · Trends" title="Health over time">
-        Every day is scored using only the models released by then, on one Intelligence Index version (v{meta.index_version}).
-        From {fmtDate(firstRecorded)} each day is scored from that day&apos;s own snapshot and then frozen: it does not change when
-        Artificial Analysis later re-measures prices, speeds or cost per task. Earlier days are reconstructed from the {fmtDate(firstRecorded)} snapshot.
-        Models Artificial Analysis has not rescored on that version carry a flagged estimate mapped from their previous-version score.
+    <div>
+      <PageHeader title="Lab health over time" note={`${fmtDate(history.dates[0])} to ${fmtDate(meta.snapshot_date)}`}>
+        Each day is scored using only the models released by then, on Intelligence Index v{meta.index_version}.
       </PageHeader>
 
-      <Card title="Daily replay" keyColor="blue" subtitle={`${ranked.length} ranked labs and ${former.length} formerly ranked · your selection is kept when you switch metric`}>
+      <Card title="Daily scores" icon="trend" hue="violet" subtitle={`${ranked.length} ranked labs${former.length ? ` and ${former.length} formerly ranked` : ""}`}>
         <MetricHistory
           dates={history.dates}
           initial={ranked.slice(0, 5)}
@@ -59,28 +56,29 @@ export default function TrendsPage() {
           }))}
         />
         <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-3">
-          <span className="text-ink-2">{events.length} releases moved the race:</span>
-          <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-6 rounded-full bg-ink" /> took #1 in health</span>
+          <span className="text-ink-2">{events.length} events:</span>
+          <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-6 rounded-full bg-ink" /> took first place</span>
           <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-6 rounded-full border border-ink-2" /> entered the top 3</span>
-          <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-6 rounded-full border border-rule" /> surged {SURGE_POINTS}+ points in a day into the top 8</span>
-          <span>· hover a release for details · the bands above show the #1, #2 and #3 labs each day</span>
+          <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-6 rounded-full border border-rule" /> added {SURGE_POINTS} or more points and reached the top 8</span>
+          <span>The bands above the chart show the labs ranked first, second and third on each day.</span>
         </p>
         <InfoNote>
-          History starts {fmtDate(history.dates[0])}. Before that, many now-deprecated models lack prices and speeds in the source
+          From {fmtDate(firstRecorded)} each day is scored from its own snapshot and then frozen; earlier days are reconstructed from
+          that snapshot. Release impacts are computed per release, so models launched together appear as separate events. History starts {fmtDate(history.dates[0])}. Before that, many now-deprecated models lack prices and speeds in the source
           data, which would make tiers and cost leads unreliable. A lab&apos;s line starts with its first qualifying priced release and continues through inactivity. A day is restated only
           when the methodology or the Intelligence Index major version changes.
         </InfoNote>
       </Card>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card title="Rising" keyColor="green" subtitle={`Labs whose health rose over 13 weeks (${risers.length}) · points`}>
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <Card title="Rising" icon="trend" hue="green" subtitle={`Health gained over 13 weeks, ${risers.length} labs`}>
           {risers.length ? (
             <ColumnChart data={risers.map((r) => ({ lab: r.lab, value: r.d, detail: `from ${r.then.toFixed(1)}` }))} format={(v) => `+${v.toFixed(1)}`} />
           ) : (
             <p className="text-sm text-ink-2">No lab rose over this period.</p>
           )}
         </Card>
-        <Card title="Falling" keyColor="orange" subtitle={`Labs whose health fell over 13 weeks (${fallers.length}) · points`}>
+        <Card title="Falling" icon="down" hue="red" subtitle={`Health lost over 13 weeks, ${fallers.length} labs`}>
           {fallers.length ? (
             <ColumnChart data={fallers.map((r) => ({ lab: r.lab, value: -r.d, detail: `from ${r.then.toFixed(1)}` }))} format={(v) => `−${v.toFixed(1)}`} />
           ) : (

@@ -52,9 +52,10 @@ const EVENTS_TOP = 54; // axis labels + caption below the plot
 const PILL_H = 18;
 const CHAR_W = 6.1; // approx. advance of an 11px Geist character
 
-const KIND_TEXT = { lead: "Took the lead", top3: "Entered the top 3", surge: "Surged 15+ points in a day" } as const;
+const KIND_TEXT = { lead: "Took the lead", top3: "Entered the top 3", surge: "Added 15 or more points on its own" } as const;
 
 const shortName = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const fmtPts = (v: number) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}`;
 const fmtDay = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 interface Placed {
@@ -97,7 +98,7 @@ export function HealthChart({
   initial = [],
   shown: shownProp,
   onShownChange,
-  height = 360,
+  height = 310,
   metric = "Health",
   domain = [0, 100],
   fmt = (v) => v.toFixed(1),
@@ -300,12 +301,10 @@ export function HealthChart({
               </g>
             )}
             {visible.map((s) => (
-              // pathLength=1 lets the draw-in animation run on any line when it first appears
+             
               <path
                 key={s.lab}
                 d={path(px[s.lab] ?? targetPx[s.lab] ?? []) ?? ""}
-                pathLength={1}
-                className="draw-in"
                 fill="none"
                 stroke={colorOf(s)}
                 strokeWidth={2}
@@ -334,7 +333,7 @@ export function HealthChart({
             )}
             {visible.length === 0 && (
               <text x={iw / 2} y={ih / 2} textAnchor="middle" style={{ fontSize: 13 }}>
-                Select a lab above to plot it
+                No lab selected
               </text>
             )}
             <rect y={-lb} width={iw} height={ih + lb} fill="transparent" onPointerMove={onMove} onPointerLeave={() => setHover(null)} style={{ touchAction: "pan-y" }} />
@@ -360,7 +359,7 @@ export function HealthChart({
               </div>
             )}
             {hoverRows.slice(0, MAX_TIP_ROWS).map(({ s, v }) => (
-              <p key={s.lab} className="flex items-center justify-between gap-4 py-px">
+              <p key={s.lab} className="flex items-center justify-between gap-3 py-px">
                 <span className="flex items-center gap-1.5 text-ink-2">
                   <span className="h-2 w-2 rounded-full" style={{ background: colorOf(s) }} />
                   {s.name}
@@ -384,7 +383,6 @@ export function HealthChart({
             <p className="mt-0.5 flex items-center gap-1.5 font-medium text-ink">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: labColor(active.e.lab) }} />
               {active.e.release ?? active.e.labName}
-              {active.e.more > 0 && <span className="font-normal text-ink-3">+{active.e.more} more</span>}
             </p>
             {active.e.release && <p className="text-ink-3">{active.e.labName}</p>}
             <ul className="mt-1.5 space-y-0.5 border-t border-rule-soft pt-1.5 text-ink-2">
@@ -395,18 +393,16 @@ export function HealthChart({
                     : KIND_TEXT[k]}
                 </li>
               ))}
-              <li className="tabular">
-                Health {active.e.from == null ? "unranked" : active.e.from.toFixed(1)} → <span className="font-medium text-ink">{active.e.to.toFixed(1)}</span>
-                {active.e.from != null && (
-                  <span className={active.e.to >= active.e.from ? "text-good" : "text-bad"}>
-                    {` (${active.e.to >= active.e.from ? "+" : "−"}${Math.abs(active.e.to - active.e.from).toFixed(1)})`}
-                  </span>
-                )}
-              </li>
-              {active.e.rankTo != null && (
-                <li className="tabular">
-                  Rank {active.e.rankFrom ?? "—"} → <span className="font-medium text-ink">{active.e.rankTo}</span>
-                </li>
+              {active.e.impact && (
+                <>
+                  <li className="tabular">
+                    Impact <span className="font-medium text-ink">{fmtPts(active.e.impact.points)}</span>
+                    {active.e.impact.siblings > 0 && ` (${fmtPts(active.e.impact.solo)} without the lab's other release${active.e.impact.siblings > 1 ? "s" : ""} that day)`}
+                  </li>
+                  <li className="tabular">
+                    Rank {active.e.impact.rank_without ?? "unranked"} → <span className="font-medium text-ink">{active.e.impact.rank}</span>
+                  </li>
+                </>
               )}
             </ul>
           </div>

@@ -10,6 +10,8 @@ export interface PlanPick {
   multiplier: number;
   basis: string | null;
   confidence: string | null;
+  inherited: string | null; // predecessor the multiplier was carried over from
+  range: [number, number] | null; // across independent sources
   cost: number; // subsidized cost per task
 }
 
@@ -25,7 +27,7 @@ export function plansFor(m: CostModel, plans: CodingPlan[], region: Region = "al
     if (!p.eligible || (region !== "all" && p.region !== region)) continue;
     const e = p.models.find((x) => x.release === m.release);
     if (!e?.multiplier) continue;
-    out.push({ plan: p, multiplier: e.multiplier, basis: e.basis, confidence: e.confidence, cost: m.cost_per_task / e.multiplier });
+    out.push({ plan: p, multiplier: e.multiplier, basis: e.basis, confidence: e.confidence, inherited: e.inherited_from, range: e.range, cost: m.cost_per_task / e.multiplier });
   }
   // ties: cheaper plan, then id (matches the pipeline's best_plans)
   return out.sort((a, b) => rankValue(b.multiplier, b.confidence) - rankValue(a.multiplier, a.confidence) || a.plan.price_usd - b.plan.price_usd || a.plan.id.localeCompare(b.plan.id));
@@ -45,6 +47,14 @@ export function multiplierRange(p: CodingPlan): string {
   const hi = Math.max(...ms);
   return lo === hi ? fmtX(lo) : `${fmtX(lo)}–${fmtX(hi).slice(1)}`;
 }
+
+/** Where a multiplier comes from, e.g. "Derived, carried over from Claude Opus 5.5". */
+export function provenance(confidence: string | null, inherited: string | null): string {
+  const c = CONFIDENCE_LABEL[confidence ?? ""] ?? confidence ?? "Unknown";
+  return inherited ? `${c}, carried over from ${inherited}` : c;
+}
+
+export const CONFIDENCE_LABEL: Record<string, string> = { official: "Official", measured: "Measured", derived: "Derived", estimate: "Estimate", unknown: "Unknown" };
 
 export function fmtX(x: number): string {
   return `×${x >= 10 ? x.toFixed(0) : x >= 2 ? x.toFixed(1) : x.toFixed(2)}`;

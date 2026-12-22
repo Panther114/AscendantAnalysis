@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { type Hue, Icon, type IconName } from "./Icon";
+
 interface Item {
   href: string;
   label: string;
+  icon: IconName;
+  hue: Hue;
 }
 
 interface Section extends Item {
@@ -14,35 +18,39 @@ interface Section extends Item {
   sub?: Item[];
 }
 
-// Site hierarchy: two products (the Lab Index and Cost & Plans) plus the lab directory and the
-// shared methodology. Sections with sub-pages get a second row of tabs.
+// Site hierarchy: how labs rank, what was released, what models cost, and how it is computed.
+// Sections with sub-pages get a second row of tabs.
 export const SECTIONS: Section[] = [
-  { href: "/", label: "Overview", match: ["/"] },
+  { href: "/", label: "Overview", icon: "home", hue: "blue", match: ["/"] },
   {
     href: "/leaderboard/",
-    label: "Lab Index",
-    match: ["/leaderboard", "/trends", "/tiers", "/frontier", "/releases"],
+    label: "Lab rankings",
+    icon: "trophy",
+    hue: "amber",
+    match: ["/leaderboard", "/trends", "/tiers", "/frontier", "/labs"],
     sub: [
-      { href: "/leaderboard/", label: "Leaderboard" },
-      { href: "/trends/", label: "Trends" },
-      { href: "/releases/", label: "Releases" },
-      { href: "/tiers/", label: "Tiers" },
-      { href: "/frontier/", label: "Frontier map" },
+      { href: "/leaderboard/", label: "Standings", icon: "bars", hue: "amber" },
+      { href: "/trends/", label: "Trends", icon: "trend", hue: "green" },
+      { href: "/tiers/", label: "Price tiers", icon: "layers", hue: "violet" },
+      { href: "/frontier/", label: "Capability map", icon: "map", hue: "blue" },
+      { href: "/labs/", label: "Lab directory", icon: "grid", hue: "teal" },
     ],
   },
-  { href: "/labs/", label: "Labs", match: ["/labs"] },
+  { href: "/releases/", label: "Releases", icon: "rocket", hue: "orange", match: ["/releases"] },
   {
     href: "/cost/",
-    label: "Cost & Plans",
+    label: "Costs and plans",
+    icon: "coin",
+    hue: "green",
     match: ["/cost"],
     sub: [
-      { href: "/cost/#chart", label: "Intelligence vs. cost" },
-      { href: "/cost/#plans", label: "Coding plans" },
-      { href: "/cost/#best", label: "Best plan per model" },
-      { href: "/cost/#audit", label: "Sources & audit" },
+      { href: "/cost/#chart", label: "Intelligence vs. cost", icon: "map", hue: "blue" },
+      { href: "/cost/#best", label: "Best plan per model", icon: "target", hue: "green" },
+      { href: "/cost/#plans", label: "Coding plans", icon: "tag", hue: "amber" },
+      { href: "/cost/#audit", label: "Sources and audit", icon: "shield", hue: "teal" },
     ],
   },
-  { href: "/methodology/", label: "Methodology", match: ["/methodology"] },
+  { href: "/methodology/", label: "Methodology", icon: "book", hue: "violet", match: ["/methodology"] },
 ];
 
 const strip = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
@@ -55,7 +63,7 @@ export function sectionOf(path: string): Section | undefined {
 export function NavLinks() {
   const current = sectionOf(usePathname());
   return (
-    <nav aria-label="Sections" className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-sunken p-1 text-[13px] [scrollbar-width:none]">
+    <nav aria-label="Sections" className="flex max-w-full items-center gap-1 overflow-x-auto text-sm [scrollbar-width:none]">
       {SECTIONS.map((s) => {
         const on = current?.href === s.href;
         return (
@@ -63,10 +71,9 @@ export function NavLinks() {
             key={s.href}
             href={s.href}
             aria-current={on ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${
-              on ? "bg-raised text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]" : "text-ink-2 hover:text-ink"
-            }`}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 sm:px-2.5 ${on ? "bg-sunken font-medium text-ink" : "text-ink-2 hover:text-ink"}`}
           >
+            <Icon name={s.icon} hue={s.hue} className={on ? "" : "hidden sm:block"} />
             {s.label}
           </Link>
         );
@@ -83,8 +90,7 @@ export function SubNav() {
   const p = strip(path);
   return (
     <div className="border-t border-rule-soft">
-      <nav aria-label={current.label} className="mx-auto flex h-11 w-full max-w-[1320px] items-center gap-1 overflow-x-auto px-4 text-[13px] [scrollbar-width:none] sm:px-6">
-        <span className="mr-2 shrink-0 text-xs uppercase tracking-[0.1em] text-ink-3">{current.label}</span>
+      <nav aria-label={current.label} className="mx-auto flex h-8 w-full max-w-[1320px] items-center gap-1 overflow-x-auto px-4 text-[13px] [scrollbar-width:none] sm:px-6">
         {current.sub.map((i) => {
           const hrefPath = strip(i.href.split("#")[0]);
           const on = !i.href.includes("#") && p === hrefPath;
@@ -93,10 +99,11 @@ export function SubNav() {
               key={i.href}
               href={i.href}
               aria-current={on ? "page" : undefined}
-              className={`relative whitespace-nowrap px-2.5 py-1.5 transition-colors ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`}
+              className={`relative inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 ${on ? "font-medium text-ink" : "text-ink-2 hover:text-ink"}`}
             >
+              <Icon name={i.icon} size={13} hue={i.hue} />
               {i.label}
-              {on && <span aria-hidden="true" className="absolute inset-x-2.5 -bottom-[7px] h-[2px] rounded-full bg-ink" />}
+              {on && <span aria-hidden="true" className="absolute inset-x-2.5 -bottom-[2px] h-[2px] bg-ink" />}
             </Link>
           );
         })}

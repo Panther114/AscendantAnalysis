@@ -4,61 +4,59 @@ import type { ReactNode } from "react";
 import { labs } from "@/lib/data";
 import { fmtSigned } from "@/lib/format";
 import { bandLevel } from "@/lib/palette";
+import { type Hue, Icon, type IconName } from "./Icon";
 import { LabMark } from "./LabMark";
-
-export type KeyColor = "violet" | "yellow" | "orange" | "green" | "blue" | "ink";
 
 export function Card({
   title,
-  keyColor,
   subtitle,
+  icon,
+  hue = "blue",
   action,
   children,
   className = "",
   pad = true,
 }: {
   title?: ReactNode;
-  keyColor?: KeyColor;
   subtitle?: ReactNode;
+  icon?: IconName;
+  hue?: Hue;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
   pad?: boolean;
 }) {
   return (
-    <section className={`min-w-0 rounded-lg border border-rule bg-surface ${className}`}>
+    <section className={`min-w-0 rounded-md border border-rule bg-surface ${className}`}>
       {(title || action) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4">
+        <header className="flex items-start justify-between gap-3 px-4 pt-2.5">
           <div className="min-w-0">
             {title && (
-              <h2 className="serif flex items-center gap-2.5 text-[24px] leading-tight">
-                {keyColor && <span aria-hidden="true" className="inline-block h-3.5 w-3.5 shrink-0" style={{ background: `var(--key-${keyColor})` }} />}
+              <h2 className="display flex items-center gap-1.5 text-[16px] leading-snug">
+                {icon && <Icon name={icon} size={16} hue={hue} />}
                 {title}
               </h2>
             )}
-            {subtitle && <p className="mt-1 text-xs leading-snug text-ink-3">{subtitle}</p>}
+            {subtitle && <p className="text-[13px] leading-snug text-ink-3">{subtitle}</p>}
           </div>
-          {action}
+          {action && <div className="shrink-0">{action}</div>}
         </header>
       )}
-      <div className={pad ? "p-5" : ""}>{children}</div>
+      <div className={pad ? "px-4 pb-3 pt-2.5" : ""}>{children}</div>
     </section>
   );
 }
 
-export function PageHeader({ eyebrow, title, children, aside }: { eyebrow?: string; title: ReactNode; children?: ReactNode; aside?: ReactNode }) {
+/** Page title, what the page shows, and the date of the data behind it. */
+export function PageHeader({ title, note, children }: { title: ReactNode; note?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="relative -mx-4 mb-8 px-4 pt-10 sm:-mx-6 sm:px-6 sm:pt-14">
-      <div aria-hidden="true" className="paper-grid pointer-events-none absolute inset-0 -z-10" />
-      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-        <div className="max-w-3xl">
-          {eyebrow && <p className="mb-4 text-xs uppercase tracking-[0.12em] text-ink-3">{eyebrow}</p>}
-          <h1 className="serif text-[48px] leading-[0.98] sm:text-[72px]">{title}</h1>
-          {children && <div className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink-2">{children}</div>}
-        </div>
-        {aside}
+    <header className="mb-3 pt-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h1 className="display text-[22px] leading-tight sm:text-[25px]">{title}</h1>
+        {note && <p className="tabular text-[13px] text-ink-3">{note}</p>}
       </div>
-    </div>
+      {children && <div className="mt-0.5 max-w-[1200px] text-[14px] leading-snug text-ink-2">{children}</div>}
+    </header>
   );
 }
 
@@ -76,15 +74,17 @@ export function LabLink({ lab, className = "", size = 20 }: { lab: string; class
   );
 }
 
+const BAND_HUE: Hue[] = ["grey", "orange", "amber", "blue", "green"]; // Peripheral ... Ascendant
+
 /** Band badge: an ascending 5-step glyph (filled steps = band) + label. Not color-dependent. */
 export function BandBadge({ band, size = "sm" }: { band: string; size?: "sm" | "md" }) {
   const lvl = bandLevel(band);
   const h = size === "md" ? 14 : 11;
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-rule bg-raised ${size === "md" ? "px-3 py-1 text-[13px]" : "px-2 py-0.5 text-xs"}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-ink-2 ${size === "md" ? "text-sm" : "text-xs"}`}>
       <svg width={h + 4} height={h} viewBox="0 0 18 14" aria-hidden="true">
         {[0, 1, 2, 3, 4].map((i) => (
-          <rect key={i} x={i * 3.6} y={14 - (i + 1) * 2.8} width={2.6} height={(i + 1) * 2.8} rx={0.6} fill={i < lvl ? "var(--band-on)" : "var(--band-off)"} />
+          <rect key={i} x={i * 3.6} y={14 - (i + 1) * 2.8} width={2.6} height={(i + 1) * 2.8} rx={0.6} fill={i < lvl ? `var(--hue-${BAND_HUE[lvl - 1]})` : "var(--band-off)"} />
         ))}
       </svg>
       {band}
@@ -116,7 +116,7 @@ export function Meter({ value, max = 1, color = "var(--ink)", height = 6, label 
   );
 }
 
-export function Sparkline({ values, width = 96, height = 28, color = "var(--ink)" }: { values: (number | null)[]; width?: number; height?: number; color?: string }) {
+export function Sparkline({ values, width = 96, height = 22, color = "var(--ink)" }: { values: (number | null)[]; width?: number; height?: number; color?: string }) {
   const pts = values.map((v, i) => [i, v] as const).filter((p): p is readonly [number, number] => p[1] != null);
   if (pts.length < 2) return <svg width={width} height={height} aria-hidden="true" />;
   const n = values.length - 1;
@@ -135,26 +135,13 @@ export function Sparkline({ values, width = 96, height = 28, color = "var(--ink)
 }
 
 export function InfoNote({ children }: { children: ReactNode }) {
-  return <p className="mt-4 text-xs leading-relaxed text-ink-3">{children}</p>;
+  return <p className="mt-2 text-xs leading-snug text-ink-3">{children}</p>;
 }
 
 export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1.5 rounded-full border border-rule px-3 py-1 text-xs text-ink-2 transition-colors hover:border-ink hover:text-ink">
-      {children} <span aria-hidden="true">↗</span>
-    </Link>
-  );
-}
-
-/** A filled call to action, for the one link on a card we want people to follow. */
-export function CtaLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className="group inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-page shadow-sm transition-transform hover:-translate-y-px hover:shadow-md"
-    >
+    <Link href={href} className="text-[13px] text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-ink">
       {children}
-      <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
     </Link>
   );
 }

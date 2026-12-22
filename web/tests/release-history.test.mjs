@@ -1,42 +1,60 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { releaseHistory } from "../src/lib/release-history.ts";
+import { raceEvents } from "../src/lib/race.ts";
+import { byImpact, daysBefore, releaseHistory } from "../src/lib/release-history.ts";
 
-const release = (name, lab, date) => ({ name, lab, date, tier: "mid", intelligence: 30, material: true });
+const impact = (points, over = {}) => ({ points, solo: points, siblings: 0, rank: 5, rank_without: 6, rivals: 0, lead_from: null, ...over });
+const release = (name, lab, date, imp = null) => ({ name, lab, date, tier: "mid", intelligence: 30, material: true, impact: imp });
 
-test("joins the daily change without inventing missing scores and keeps same-day releases together", () => {
-  const releases = {
-    old: release("Old", "a", "2025-12-31"),
-    first: release("First", "a", "2026-01-02"),
-    second: release("Second", "a", "2026-01-02"),
-    unranked: release("Unranked", "b", "2026-01-02"),
-    decline: release("Decline", "a", "2026-01-03"),
-    future: release("Future", "a", "2026-01-04"),
-  };
-  const history = {
-    dates: ["2026-01-01", "2026-01-02", "2026-01-03"],
-    labs: { a: { health: [50, 52.3, 51.8] }, b: { health: [null, 40, 42] } },
-  };
-  const rows = releaseHistory(releases, history, { a: "Lab A", b: "Lab B" }, ["a"], "2026-01-03");
-  const bySlug = Object.fromEntries(rows.map((row) => [row.slug, row]));
-
-  assert.equal(rows.length, 5);
-  assert.equal(rows[0].slug, "decline");
-  assert.equal(bySlug.first.healthChange, 2.3);
-  assert.equal(bySlug.second.healthChange, 2.3);
-  assert.equal(bySlug.first.sameDayCount, 2);
-  assert.equal(bySlug.decline.healthChange, -0.5);
-  assert.equal(bySlug.old.healthChange, null);
-  assert.equal(bySlug.unranked.healthChange, null);
-  assert.equal(bySlug.unranked.hasLabPage, false);
+test("same-day releases keep their own impact", () => {
+  const rows = releaseHistory(
+    {
+      small: release("Small", "a", "2026-01-02", impact(4, { siblings: 1, solo: 9 })),
+      big: release("Big", "a", "2026-01-02", impact(12, { siblings: 1, solo: 17 })),
+      debut: release("Debut", "b", "2026-01-01", impact(40, { rank_without: null })),
+      old: release("Old", "a", "2024-12-31"),
+      future: release("Future", "a", "2026-01-04", impact(1)),
+    },
+    { a: "Lab A" }, ["a"], "2026-01-03",
+  );
+  assert.deepEqual(rows.map((r) => r.slug), ["big", "small", "debut", "old"]);
+  assert.deepEqual(rows.map((r) => r.impact?.points ?? null), [12, 4, 40, null]);
+  assert.deepEqual(rows.map((r) => r.debut), [false, false, true, false]);
+  assert.equal(rows[2].hasLabPage, false);
+  assert.deepEqual([...rows].sort(byImpact).map((r) => r.slug), ["debut", "big", "small", "old"]);
 });
 
-test("does not label a multi-day gap as a one-day change", () => {
-  const rows = releaseHistory(
-    { gap: release("Gap", "a", "2026-01-03") },
-    { dates: ["2026-01-01", "2026-01-03"], labs: { a: { health: [20, 30] } } },
-    {}, [], "2026-01-03",
+test("race events are per release, and a lead change without a release is kept", () => {
+  const dates = Array.from({ length: 20 }, (_, i) => daysBefore("2026-01-20", 19 - i));
+  const line = (f) => ({ health: dates.map((_, i) => f(i)) });
+  const history = { dates, labs: { a: line((i) => (i >= 1 && i < 15 ? 80 : 40)), b: line(() => 60) } };
+  const events = raceEvents(
+    history,
+    {
+      big: release("Big", "a", dates[1], impact(30, { rank: 1, rank_without: 2, lead_from: "b", siblings: 1 })),
+      side: release("Side", "a", dates[1], impact(16, { rank: 1, rank_without: 1, siblings: 1 })),
+      minor: release("Minor", "a", dates[2], impact(2, { rank: 1, rank_without: 1 })),
+    },
+    (lab) => lab.toUpperCase(),
   );
-  assert.equal(rows[0].healthChange, null);
+  assert.deepEqual(events.map((e) => [e.release, e.kinds, e.dethroned]), [
+    ["Big", ["lead", "surge"], "B"],
+    ["Side", ["surge"], null],
+    [null, ["lead"], "A"],
+  ]);
+});
+
+test("an unpriced release without a measured effect is marked as awaiting a price", () => {
+  const rows = releaseHistory(
+    {
+      unpriced: { ...release("Unpriced", "a", "2026-01-02", impact(0)), tier: null },
+      leads: { ...release("Leads", "a", "2026-01-02", impact(5)), tier: null },
+      priced: release("Priced", "a", "2026-01-02", impact(0)),
+    },
+    { a: "A" },
+    ["a"],
+    "2026-01-03",
+  );
+  assert.deepEqual(rows.filter((r) => r.awaitingPrice).map((r) => r.slug), ["unpriced"]);
 });

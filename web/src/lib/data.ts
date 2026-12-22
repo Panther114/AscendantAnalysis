@@ -80,3 +80,17 @@ export function unrankedLabs(): { lab: string; meta: LabMeta }[] {
 export function labNames(): Record<string, string> {
   return Object.fromEntries(Object.entries(labs).map(([k, v]) => [k, v.name]));
 }
+
+/** Change in a lab's health and rank over the last 7 days; null when it was not ranked then. */
+export function weekChange(s: LabScore): { health: number; rank: number } | null {
+  const then = new Date(Date.parse(`${meta.snapshot_date}T00:00:00Z`) - 7 * 864e5).toISOString().slice(0, 10);
+  const i = history.dates.indexOf(then);
+  const h = history.labs[s.lab]?.health[i];
+  const r = history.labs[s.lab]?.rank[i];
+  return h == null || r == null ? null : { health: s.health - h, rank: r - s.rank };
+}
+
+/** Band cut-offs from the methodology config, e.g. "Ascendant from 75, ..., Peripheral below". */
+export const BAND_TEXT = (meta.methodology_config.bands as unknown as [number, string][])
+  .map(([min, name]) => (min > 0 ? `${name} from ${min}` : `${name} below`))
+  .join(", ");
