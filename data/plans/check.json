@@ -237,29 +237,45 @@
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "baidu-token-lite",
       "verified": "2026-10-20"
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "baidu-token-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "baidu-token-mini",
       "verified": "2026-10-20"
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://cloud.baidu.com/doc/qianfan/s/Fmrexuejc"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "baidu-token-pro",
       "verified": "2026-10-20"
     },
@@ -1493,57 +1509,97 @@
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-max-china",
       "verified": "2026-10-20"
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-max-global",
       "verified": "2026-10-20"
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-mini-china",
       "verified": "2026-10-20"
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-mini-global",
       "verified": "2026-10-20"
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-plus-china",
       "verified": "2026-10-20"
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-plus-global",
       "verified": "2026-10-20"
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-pro-china",
       "verified": "2026-10-20"
     },
     {
       "age_days": 68,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-pro-global",
       "verified": "2026-10-20"
     },
@@ -1714,10 +1770,11 @@
     {
       "age_days": 68,
       "dead_sources": [
-        "https://linux.do/t/topic/2134094"
+        "https://linux.do/t/topic/2134094",
+        "https://post.smzdm.com/p/agg48d5w/"
       ],
       "flags": [
-        "1 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "volcengine-ark-coding-lite",
       "verified": "2026-10-20"
@@ -1725,10 +1782,11 @@
     {
       "age_days": 68,
       "dead_sources": [
-        "https://linux.do/t/topic/2134094"
+        "https://linux.do/t/topic/2134094",
+        "https://post.smzdm.com/p/agg48d5w/"
       ],
       "flags": [
-        "1 source URL(s) unreachable"
+        "2 source URL(s) unreachable"
       ],
       "id": "volcengine-ark-coding-pro",
       "verified": "2026-10-20"
@@ -1897,7 +1955,7 @@
   ],
   "sources": {
     "total": 189,
-    "unreachable": 17
+    "unreachable": 21
   },
   "stale_after_days": 90
 }
