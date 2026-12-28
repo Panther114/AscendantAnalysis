@@ -348,8 +348,13 @@
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.codebuddy.ai/docs/ide/Account/pricing",
+        "https://www.codebuddy.ai/docs/ide/Account/credits"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "codebuddy-intl-pro",
       "verified": "2026-10-20"
     },
@@ -1120,29 +1125,45 @@
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://github.com/Fei2411/real-api-pricing/issues/99"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "meta-muse-code-everyday",
       "verified": "2026-10-20"
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://github.com/Fei2411/real-api-pricing/issues/99"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "meta-muse-code-high",
       "verified": "2026-10-20"
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://github.com/Fei2411/real-api-pricing/issues/99"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "meta-muse-code-max",
       "verified": "2026-10-20"
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://github.com/Fei2411/real-api-pricing/issues/99"
+      ],
+      "flags": [
+        "1 source URL(s) unreachable"
+      ],
       "id": "meta-muse-code-power",
       "verified": "2026-10-20"
     },
@@ -1472,57 +1493,97 @@
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-max-china",
       "verified": "2026-10-20"
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-max-global",
       "verified": "2026-10-20"
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-mini-china",
       "verified": "2026-10-20"
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-mini-global",
       "verified": "2026-10-20"
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-plus-china",
       "verified": "2026-10-20"
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-plus-global",
       "verified": "2026-10-20"
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-pro-china",
       "verified": "2026-10-20"
     },
     {
       "age_days": 69,
-      "dead_sources": [],
-      "flags": [],
+      "dead_sources": [
+        "https://www.locdd.com/t/topic/99641",
+        "https://www.locdd.com/t/topic/98591"
+      ],
+      "flags": [
+        "2 source URL(s) unreachable"
+      ],
       "id": "stepfun-step-plan-pro-global",
       "verified": "2026-10-20"
     },
@@ -1606,11 +1667,12 @@
     {
       "age_days": 69,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-lite",
       "verified": "2026-10-20"
@@ -1618,11 +1680,12 @@
     {
       "age_days": 69,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-pro",
       "verified": "2026-10-20"
@@ -1630,11 +1693,12 @@
     {
       "age_days": 69,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-pro-plus",
       "verified": "2026-10-20"
@@ -1642,11 +1706,12 @@
     {
       "age_days": 69,
       "dead_sources": [
+        "https://www.trae.cn/pricing",
         "https://www.china-ai-arbitrage.xyz/zh/blog/trae-credits-real-cost",
         "https://zhuanlan.zhihu.com/p/2066687263707238910"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "3 source URL(s) unreachable"
       ],
       "id": "trae-cn-ultra",
       "verified": "2026-10-20"
@@ -1872,7 +1937,7 @@
   ],
   "sources": {
     "total": 189,
-    "unreachable": 13
+    "unreachable": 19
   },
   "stale_after_days": 90
 }
