@@ -1,8 +1,8 @@
 {
   "date": "2026-12-31",
   "files": {
-    "api_models.json.gz": "bf177c935378345c3a72d753823a7332411912936923f84609d71ca7545c9fdf",
-    "leaderboard.json.gz": "059500611b8be913057b6f601d104c42f8f65daf0da162029af2e462588f22c9"
+    "api_models.json.gz": "fdcb88f9cbfefa0b49546d9a47930ac07ca132285c58ab9cf19d87a691588ce1",
+    "leaderboard.json.gz": "206820c9c066b68a5ef70078276e1f3e5ba7ef66fd787f83fda27f97a813b77c"
   },
-  "hash": "1f68000cc32897dccb682751270544e67b234473d265bf86175aaf9f35793356"
+  "hash": "2b2c0597664efbb25d4224af8c7bce58fe947f84e2a756891f7fa9f7036f4c0e"
 }
