@@ -55,6 +55,10 @@
   "file": "china-mobile.png",
   "source": "artificialanalysis"
  },
+ "china-telecom-ai": {
+  "file": "china-telecom-ai.svg",
+  "source": "artificialanalysis"
+ },
  "cohere": {
   "file": "cohere.svg",
   "source": "lobehub:cohere-color"
