@@ -1714,11 +1714,10 @@
     {
       "age_days": 73,
       "dead_sources": [
-        "https://linux.do/t/topic/2134094",
-        "https://post.smzdm.com/p/agg48d5w/"
+        "https://linux.do/t/topic/2134094"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "volcengine-ark-coding-lite",
       "verified": "2026-10-20"
@@ -1726,11 +1725,10 @@
     {
       "age_days": 73,
       "dead_sources": [
-        "https://linux.do/t/topic/2134094",
-        "https://post.smzdm.com/p/agg48d5w/"
+        "https://linux.do/t/topic/2134094"
       ],
       "flags": [
-        "2 source URL(s) unreachable"
+        "1 source URL(s) unreachable"
       ],
       "id": "volcengine-ark-coding-pro",
       "verified": "2026-10-20"
@@ -1899,7 +1897,7 @@
   ],
   "sources": {
     "total": 189,
-    "unreachable": 18
+    "unreachable": 17
   },
   "stale_after_days": 90
 }
